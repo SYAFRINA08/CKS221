@@ -205,8 +205,8 @@ body.high-contrast button:hover {
 }
 
 .preference-buttons button img {
-    width: 35px;
-    height: 35px;
+    width: 20px;
+    height: 20px;
     object-fit: contain;
 }
 
@@ -214,3 +214,4 @@ body.high-contrast button:hover {
     transform: scale(1.03);
     transition: 0.2s ease;
 }
+
