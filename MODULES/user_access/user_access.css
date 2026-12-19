@@ -185,3 +185,32 @@ body.high-contrast button:hover {
     font-weight: 700;
     color: #222;
 }
+.preference-buttons {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.preference-buttons button {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 15px 25px;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 18px;
+    font-weight: bold;
+    border-radius: 12px;
+    cursor: pointer;
+}
+
+.preference-buttons button img {
+    width: 35px;
+    height: 35px;
+    object-fit: contain;
+}
+
+.preference-buttons button:hover {
+    transform: scale(1.03);
+    transition: 0.2s ease;
+}
