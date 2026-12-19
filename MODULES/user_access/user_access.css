@@ -9,6 +9,37 @@ body {
     padding: 20px;
 }
 
+body.dark-theme {
+    background-color: #222831;
+    color: #eeeeee;
+}
+
+body.dark-theme .container {
+    background-color: #393e46;
+    color: #eeeeee;
+}
+
+body.dark-theme h1,
+body.dark-theme h2,
+body.dark-theme p {
+    color: #eeeeee;
+}
+
+body.dark-theme button {
+    background-color: #526d82;
+    color: white;
+    border: 2px solid #9db2bf;
+}
+
+body.dark-theme button:hover {
+    background-color: #748da6;
+}
+
+body.dark-theme input {
+    background-color: #393e46;
+    color: white;
+    border: 2px solid #9db2bf;
+}
 .container {
     width: 80%;
     min-height: 400px;
