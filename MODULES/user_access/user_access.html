@@ -1,0 +1,59 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PPDK Learning System - User Access</title>
+    <link rel="stylesheet" href="user_access.css">
+</head>
+<body>
+
+    <div class="container">
+        <h1>Welcome PPDK Learning System!</h1>
+        <p class="profile-text">Choose your profile</p>
+
+
+        <div class="profile-selection">
+
+    <button class="profile-btn" onclick="selectRole('student')">
+        <img src="images/student.png" alt="Student">
+        Student
+    </button>
+
+    <button class="profile-btn" onclick="selectRole('teacher')">
+        <img src="images/teacher.png" alt="Teacher">
+        Teacher
+    </button>
+
+</div>
+
+        <div id="login-section" style="display: none;">
+            <h2 id="login-title">Login</h2>
+
+            <form id="login-form">
+                <label for="username">Username</label>
+                <input type="text" id="username" required>
+
+                <label for="password">Password</label>
+                <input type="password" id="password" required>
+
+                <button type="submit">Login</button>
+            </form>
+
+            <p id="message"></p>
+        </div>
+
+        <div class="accessibility">
+            <h2 class="preference-title">Preference</h2>
+            <button onclick="toggleHighContrast()">High Contrast</button>
+            <button onclick="readPage()">Text to Speech</button>
+            <button onclick="toggleTheme()">Change Theme</button>
+        </div>
+    </div>
+
+    <script src="user_access_service.js"></script>
+    <script src="user_access.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,156 @@
+
+body {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 36px;
+    font-weight: 700;
+    background-color: #c0d6ec;
+    color: #222;
+    margin: 0;
+    padding: 20px;
+}
+
+.container {
+    width: 80%;
+    min-height: 400px;
+    margin: 50px auto;
+    padding: 30px;
+    background-color: rgb(182, 238, 191);
+    border-radius: 15px;
+    text-align: center;
+}
+
+h1 {
+    color: #032838;
+}
+.profile-btn {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+    width: 250px;
+    min-height: 200px;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 25px;
+    font-weight: 700;
+    background-color: #efc6dd;
+    color: #1310a8;
+    border-radius: 15px;
+    cursor: pointer;
+}
+
+.profile-btn img {
+    width: 100px;
+    height: 100px;
+    object-fit: contain;
+}
+button {
+    padding: 20px 35px;
+    margin: 10px;
+    font-size: 30px;
+    min-height: 70px;
+    min-width: 180px;
+    cursor: pointer;
+    border: none;
+    border-radius: 8px;
+    background-color: #efc6dd;
+    color: rgb(19, 16, 168);
+}
+
+button:hover {
+    background-color: #1a365d;
+}
+
+input {
+    font-size: 18px;
+    min-height: 25px;
+}
+
+button {
+    min-height: 50px;
+    font-size: 20px;
+}
+
+input:focus {
+    outline: 3px solid #f5dd09;
+    outline-offset: 2px;
+}
+
+button:focus {
+    outline: 3px solid #f5dd09;
+    outline-offset: 3px;
+}
+
+input, button {
+    box-sizing: border-box;
+}
+
+label {
+    display: block;
+    text-align: left;
+    margin-left: 5%;
+}
+
+.accessibility {
+    margin-top: 30px;
+}
+
+body.high-contrast {
+    background-color: black !important;
+    color: yellow !important;
+}
+
+body.high-contrast .container {
+    background-color: black !important;
+    color: yellow !important;
+    border: 3px solid yellow;
+}
+
+body.high-contrast h1,
+body.high-contrast h2,
+body.high-contrast p,
+body.high-contrast label {
+    color: yellow !important;
+}
+
+body.high-contrast button {
+    background-color: black !important;
+    color: yellow !important;
+    border: 2px solid yellow;
+}
+
+body.high-contrast input {
+    background-color: black !important;
+    color: yellow !important;
+    border: 2px solid yellow;
+}
+
+body.high-contrast button:hover {
+    background-color: yellow !important;
+    color: black !important;
+}
+
+.dark-theme {
+    background-color: #a0e99b;
+    color: white;
+}
+
+.dark-theme .container {
+    background-color: #333;
+    color: white;
+}
+.preference-title {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 35px;
+    font-weight: 700;
+    color: #032838;
+    margin-top: 35px;
+    margin-bottom: 20px;
+}
+
+.profile-text {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 35px;
+    font-weight: 700;
+    color: #222;
+}
