@@ -1,0 +1,39 @@
+[
+  {
+    "id": 1,
+    "category": "HTML Basics",
+    "question": "Which HTML tag is used to create a clickable link?",
+    "options": ["<link>", "<a>", "<href>", "<url>"],
+    "answerIndex": 1,
+    "points": 10
+  },
+  {
+    "id": 2,
+    "category": "CSS Styling",
+    "question": "Which CSS property changes the text color of an element?",
+    "options": ["font-color", "text-color", "color", "background-color"],
+    "answerIndex": 2,
+    "points": 10
+  },
+  {
+    "id": 3,
+    "category": "JavaScript",
+    "question": "Which keyword declares a variable that cannot be reassigned?",
+    "options": ["var", "let", "const", "static"],
+    "answerIndex": 2,
+    "points": 15
+  },
+  {
+    "id": 4,
+    "category": "Web Dev",
+    "question": "What does DOM stand for?",
+    "options": [
+      "Document Object Model",
+      "Data Order Management",
+      "Digital Output Module",
+      "Display Object Method"
+    ],
+    "answerIndex": 0,
+    "points": 15
+  }
+]

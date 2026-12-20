@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Game Engine | CKS221</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="game-container">
+    <header class="game-header">
+      <h1>Interactive Learning Game</h1>
+      <div class="stats-bar">
+        <span id="question-counter">Question 0 / 0</span>
+        <span id="score-display">Score: 0</span>
+      </div>
+      <div class="progress-track">
+        <div id="progress-bar" class="progress-fill"></div>
+      </div>
+    </header>
+
+    <section id="quiz-screen" class="card">
+      <p id="category-badge" class="badge">Loading...</p>
+      <h2 id="question-text">Loading activity...</h2>
+      <div id="options-container" class="options-grid"></div>
+      <p id="feedback-text" class="feedback"></p>
+      <button id="next-btn" class="btn primary hidden">Next Question</button>
+    </section>
+
+    <section id="result-screen" class="card hidden">
+      <h2>Activity Complete!</h2>
+      <p class="final-score-text">Your Final Score: <strong id="final-score">0</strong></p>
+      <p id="result-message"></p>
+      <button id="restart-btn" class="btn primary">Play Again</button>
+    </section>
+  </main>
+
+  <script src="activityController.js"></script>
+</body>
+</html>
