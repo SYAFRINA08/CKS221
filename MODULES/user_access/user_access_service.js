@@ -3,12 +3,12 @@ const users = [
     {
         username: "student1",
         password: "1234",
-        role: "Student"
+        role: "student"
     },
     {
         username: "teacher1",
         password: "4567",
-        role: "Teacher"
+        role: "teacher"
     }
 ];
 

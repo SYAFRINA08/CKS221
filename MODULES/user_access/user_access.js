@@ -22,6 +22,9 @@ document.getElementById("login-form").addEventListener("submit", function (event
     if (user) {
         document.getElementById("message").textContent =
             "Login successful! Welcome " + user.role;
+            if (selectedRole === "student") {
+                 window.location.href = "../game_engine/index.html";
+            }
     } else {
         document.getElementById("message").textContent =
             "Invalid username or password.";
