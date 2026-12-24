@@ -18,9 +18,10 @@ const resultMessage = document.getElementById("result-message");
 
 async function loadActivities() {
   try {
-    const response = await fetch("activities.json");
-    if (!response.ok) throw new Error("Could not load activities.json");
-    activities = await response.json();
+    const response = await fetch("../game_engine_service/contentConfig.json");
+    if (!response.ok) throw new Error("Could not load contentConfig.json");
+    const config = await response.json();
+    activities = config.activities;
     startGame();
   } catch (error) {
     questionText.textContent =
