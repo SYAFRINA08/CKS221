@@ -41,11 +41,11 @@ body.dark-theme input {
     border: 2px solid #9db2bf;
 }
 .container {
-    width: 80%;
+    width: 70%;
     min-height: 400px;
     margin: 50px auto;
     padding: 30px;
-    background-color: rgb(182, 238, 191);
+    background-color: rgb(217, 248, 216);
     border-radius: 15px;
     text-align: center;
 }
@@ -64,7 +64,7 @@ h1 {
     font-family: 'Montserrat', sans-serif;
     font-size: 25px;
     font-weight: 700;
-    background-color: #efc6dd;
+    background-color: #f0d9e6;
     color: #1310a8;
     border-radius: 15px;
     cursor: pointer;
@@ -78,8 +78,8 @@ h1 {
 button {
     padding: 20px 35px;
     margin: 10px;
-    font-size: 30px;
-    min-height: 70px;
+    font-size: 20px;
+    min-height: 50px;
     min-width: 180px;
     cursor: pointer;
     border: none;
@@ -194,6 +194,7 @@ body.high-contrast button:hover {
 
 .preference-buttons button {
     display: flex;
+    flex-direction: column;
     align-items: center;
     gap: 12px;
     padding: 15px 25px;
@@ -205,9 +206,11 @@ body.high-contrast button:hover {
 }
 
 .preference-buttons button img {
-    width: 20px;
-    height: 20px;
+    width: 40px !important;
+    height: 40px !important;
     object-fit: contain;
+    max-width: 40px;
+    flex-shrink: 0;
 }
 
 .preference-buttons button:hover {
@@ -215,3 +218,4 @@ body.high-contrast button:hover {
     transition: 0.2s ease;
 }
 
+//login page 

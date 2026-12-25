@@ -1,0 +1,60 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PPDK Learning System - Login</title>
+    <link rel="stylesheet" href="user_access.css">
+</head>
+<body>
+
+    <div class="container">
+        <h1 id="login-title">Login</h1>
+
+        <form id="login-form">
+            <label for="username">Username</label>
+            <input type="text" id="username" required>
+
+            <label for="password" id="password-label">Password</label>
+            <input type="password" id="password" required>
+
+            <div class="login-buttons">
+                <button type="submit">Login</button>
+
+                <button type="button" onclick="goBack()">
+                    Back
+                </button>
+            </div>
+        </form>
+
+        <p id="message" role="status"></p>
+
+        <div class="accessibility">
+            <h2 class="preference-title">Preference</h2>
+
+            <div class="preference-buttons">
+                <button onclick="toggleHighContrast()">
+                    <img src="images/contrast.png" alt="">
+                    High Contrast
+                </button>
+
+                <button onclick="toggleTheme()">
+                    <img src="images/dark mode 1.0.png" alt="">
+                    Dark Theme
+                </button>
+
+                <button onclick="readPage()">
+                    <img src="images/TEXT TO SPEECH 1.0.png" alt="">
+                    Text to Speech
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="user_access_service.js"></script>
+    <script src="login.js"></script>
+    <script src="accessibility.js"></script>
+
+</body>
+</html>
