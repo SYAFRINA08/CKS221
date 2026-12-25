@@ -218,4 +218,27 @@ body.high-contrast button:hover {
     transition: 0.2s ease;
 }
 
+#login-form {
+    width: 90%;
+    max-width: 400px;
+    margin: 30px auto;
+}
+
+#login-form label {
+    display: block;
+    text-align: left;
+    font-size: 22px;
+    margin-left: 0;
+    margin-bottom: 10px;
+}
+
+#login-form input {
+    width: 100%;
+    height: 50px;
+    padding: 10px;
+    font-size: 20px;
+    margin-bottom: 25px;
+    border: 2px solid #888;
+    border-radius: 8px;
+}
 //login page 

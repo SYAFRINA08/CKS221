@@ -1,46 +1,54 @@
 
-let selectedRole = "";
+const selectedRole = sessionStorage.getItem("selectedRole");
 
-function selectRole(role) {
-    selectedRole = role;
-
-    document.getElementById("login-section").style.display = "block";
-    document.getElementById("login-title").textContent =
-        role.charAt(0).toUpperCase() + role.slice(1) + " Login";
-
-    document.getElementById("message").textContent = "";
+// Check selected profile
+if (selectedRole !== "Student" && selectedRole !== "Teacher") {
+    window.location.href = "user_access.html";
 }
 
-document.getElementById("login-form").addEventListener("submit", function (event) {
+document.getElementById("login-title").textContent =
+    selectedRole + " Login";
+
+// Student uses PIN instead of password
+if (selectedRole === "Student") {
+    document.getElementById("password-label").textContent = "PIN";
+    document.getElementById("password").inputMode = "numeric";
+    document.getElementById("password").maxLength = 4;
+    document.getElementById("password").pattern = "[0-9]{4}";
+}
+
+// Handle login
+document.getElementById("login-form").addEventListener("submit", function(event) {
     event.preventDefault();
 
-    const username = document.getElementById("username").value;
+    const username = document.getElementById("username").value.trim();
     const password = document.getElementById("password").value;
 
     const user = authenticateUser(username, password, selectedRole);
 
     if (user) {
+        sessionStorage.setItem("currentUser", user.username);
+        sessionStorage.setItem("currentRole", user.role);
+
         document.getElementById("message").textContent =
             "Login successful! Welcome " + user.role;
+
+        if (user.role === "Student") {
+            window.location.href = "student_home.html";
+        } else {
+            window.location.href = "teacher_dashboard.html";
+        }
     } else {
         document.getElementById("message").textContent =
-            "Invalid username or password.";
+            "Please check your login details.";
+
+        document.getElementById("password").value = "";
+        document.getElementById("password").focus();
     }
 });
 
-function toggleHighContrast() {
-    document.body.classList.toggle("high-contrast");
-}
-
-function toggleTheme() {
-    document.body.classList.toggle("dark-theme");
-}
-
-function readPage() {
-    const text = document.querySelector(".container").innerText;
-
-    const speech = new SpeechSynthesisUtterance(text);
-    speech.lang = "en-US";
-
-    window.speechSynthesis.speak(speech);
+// Return to profile selection
+function goBack() {
+    sessionStorage.removeItem("selectedRole");
+    window.location.href = "user_access.html";
 }
