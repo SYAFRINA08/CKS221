@@ -143,8 +143,8 @@ document.getElementById("student-form").addEventListener(
         sessionStorage.setItem("currentUser", user.userName);
         sessionStorage.setItem("currentRole", user.role);
         sessionStorage.setItem("currentName", user.displayName);
-
-        window.location.href = "student_home.html";
+         sessionStorage.setItem("currentImage", user.image);
+        window.location.href = "student_role.html";
 
     } else {
 
