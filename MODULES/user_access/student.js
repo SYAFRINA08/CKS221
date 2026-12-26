@@ -1,5 +1,4 @@
-<script src="student.js"></script>
-<script src="accessibility.js"></script>
+
 // Get student details from login
 const currentUser = sessionStorage.getItem("currentUser");
 const currentRole = sessionStorage.getItem("currentRole");
