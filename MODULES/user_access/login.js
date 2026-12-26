@@ -175,7 +175,7 @@ document.getElementById("login-form").addEventListener(
 
     if (user) {
 
-        sessionStorage.setItem("currentUser", user.username);
+        sessionStorage.setItem("currentUser", user.userName);
         sessionStorage.setItem("currentRole", user.role);
 
         window.location.href = "teacher_dashboard.html";

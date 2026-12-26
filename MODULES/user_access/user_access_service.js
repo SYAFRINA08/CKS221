@@ -35,7 +35,7 @@ const users = [
 function authenticateUser(username, password, selectedRole) {
     const user = users.find(function(user) {
         return user.userName === username &&
-               user.password === password &&
+               user.pinNumber === password &&
                user.role === selectedRole;
     });
 
