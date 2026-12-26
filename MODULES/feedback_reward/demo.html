@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PPDK Feedback &amp; Reward QA4 Demo</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 680px; margin: 32px auto; padding: 0 16px; }
+    .controls { display: flex; gap: 12px; flex-wrap: wrap; margin: 16px 0; }
+    button { padding: 14px 20px; font-size: 1rem; border-radius: 10px; cursor: pointer; }
+    pre { background: #111; color: #eee; padding: 14px; border-radius: 10px; overflow: auto; }
+  </style>
+</head>
+<body>
+  <h1>Member 3: Feedback &amp; Reward Demo</h1>
+  <div id="feedback-mount"></div>
+  <div class="controls">
+    <button id="btn-correct" type="button">Correct Tap (+10 pts)</button>
+    <button id="btn-nudge" type="button">Gentle Nudge Tap</button>
+    <button id="btn-report" type="button">Print Latency Report</button>
+    <button id="btn-reset" type="button">Reset Demo Ledger</button>
+  </div>
+  <pre id="output">Click a button and check DevTools Console for [QA4 Latency] logs.</pre>
+
+  <script src="../feedback_reward_service/milestoneGenerator.js"></script>
+  <script src="../feedback_reward_service/rewardLedger.js"></script>
+  <script src="../feedback_reward_service/feedbackRewardService.js"></script>
+  <script src="./latencyMonitor.js"></script>
+  <script src="./audioPlayer.js"></script>
+  <script src="./index.js"></script>
+  <script>
+    let nudgeCount = 0;
+    const mountEl = document.getElementById("feedback-mount");
+    const outputEl = document.getElementById("output");
+    const controller = new window.FeedbackRewardController({ mountEl });
+
+    document.getElementById("btn-correct").addEventListener("click", () => {
+      const out = controller.handleAnswerResult({
+        childId: "child_01",
+        activityId: "literacy_1",
+        isCorrect: true,
+        attemptIndex: 0
+      });
+      outputEl.textContent = JSON.stringify(out, null, 2);
+    });
+
+    document.getElementById("btn-nudge").addEventListener("click", () => {
+      const out = controller.handleAnswerResult({
+        childId: "child_01",
+        activityId: "literacy_1",
+        isCorrect: false,
+        attemptIndex: nudgeCount++
+      });
+      outputEl.textContent = JSON.stringify(out, null, 2);
+    });
+
+    document.getElementById("btn-report").addEventListener("click", () => {
+      const report = controller.getLatencyReport();
+      console.table([report]);
+      outputEl.textContent = JSON.stringify(report, null, 2);
+    });
+
+    document.getElementById("btn-reset").addEventListener("click", () => {
+      localStorage.removeItem("ppdk_reward_ledger_v1");
+      nudgeCount = 0;
+      mountEl.innerHTML = "";
+      outputEl.textContent = "Ledger reset.";
+    });
+  </script>
+</body>
+</html>
