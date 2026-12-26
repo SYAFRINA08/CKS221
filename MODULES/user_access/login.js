@@ -46,11 +46,11 @@ function displayProfiles() {
         image.src = student.image;
         image.alt = "";
 
-        const name = document.createElement("span");
-        name.textContent = student.name;
+        const displayName = document.createElement("span");
+        displayName.textContent = student.displayName;
 
         button.appendChild(image);
-        button.appendChild(name);
+        button.appendChild(displayName);
 
         button.onclick = function() {
             selectStudent(student);
