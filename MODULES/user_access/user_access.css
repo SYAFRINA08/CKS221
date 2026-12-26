@@ -282,9 +282,16 @@ body.high-contrast button:hover {
     object-fit: cover;
 }
 
-#student-name {
+#student-display-name {
     font-size: 30px;
     margin-bottom: 15px;
+}
+
+.selected-image {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    object-fit: cover;
 }
 
 /* PIN input */
