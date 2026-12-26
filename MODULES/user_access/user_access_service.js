@@ -6,7 +6,7 @@ const users = [
         displayName: "Ahmad",
         pinNumber: "1234",
         role: "Student",
-        image: "images/ahmad.png"
+        image: "images/ahmad.jpg"
     },
     {
         userName: "Student02",
@@ -14,7 +14,7 @@ const users = [
         displayName: "Khadijah",
         pinNumber: "2345",
         role: "Student",
-        image: "images/khadijah.png"
+        image: "images/khadijah.jpeg"
     },
     {
         userName: "Student03",
@@ -22,7 +22,7 @@ const users = [
         displayName: "Steve",
         pinNumber: "3456",
         role: "Student",
-        image: "images/steve.png"
+        image: "images/steve.jpeg"
     },
     {
         userName: "Teacher01",
