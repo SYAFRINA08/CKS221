@@ -1,0 +1,1 @@
+{"name":"ppdk-teacher-dashboard","version":"1.0.0","scripts":{"start":"node server/server.js","seed":"node db/seed.js","test":"node --test"},"dependencies":{"pg":"^8.11.0"}}
