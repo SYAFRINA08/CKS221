@@ -90,7 +90,14 @@ function enterPin(number) {
     }
 
     document.getElementById("message").textContent = "";
+    else {
 
+    clearPin();
+
+    document.getElementById("message").textContent =
+        "Oops! Wrong PIN. Try again.";
+
+    }
 }
 
 // Clear all PIN digits
