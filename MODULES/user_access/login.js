@@ -70,8 +70,8 @@ function selectStudent(student) {
     document.getElementById("profile-back").hidden = true;
     document.getElementById("pin-section").hidden = false;
 
-    document.getElementById("student-name").textContent =
-        "Hello, " + student.name + "!";
+    document.getElementById("student-display-name").textContent =
+        "Hello, " + student.displayName + "!";
 
     document.getElementById("selected-image").src =
         student.image;
@@ -131,16 +131,16 @@ document.getElementById("student-form").addEventListener(
     }
 
     const user = authenticateUser(
-        selectedStudent.username,
+        selectedStudent.userName,
         pin,
         "Student"
     );
 
     if (user) {
 
-        sessionStorage.setItem("currentUser", user.username);
+        sessionStorage.setItem("currentUser", user.userName);
         sessionStorage.setItem("currentRole", user.role);
-        sessionStorage.setItem("currentName", user.name);
+        sessionStorage.setItem("currentName", user.displayName);
 
         window.location.href = "student_home.html";
 
