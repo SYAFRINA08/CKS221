@@ -8,7 +8,7 @@ const users = [
     {
         username: "teacher1",
         password: "4567",
-        role: "teacher"
+        role: "teacher",
         userName: "Student01",
         fullName: "Ahmad Hassan bin Zulkifli",
         displayName: "Ahmad",
