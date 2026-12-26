@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Teacher Dashboard</title>
+  <link rel="stylesheet" href="teacher_dashboard.css">
+</head>
+<body>
+  <h1>Teacher Dashboard</h1>
+  <p>Sample data is included for the demo.</p>
+
+  <label>Student <select id="student"></select></label>
+  <button id="print">Print report</button>
+  <button id="download">Download CSV</button>
+
+  <h2>Summary</h2>
+  <p id="summary"></p>
+
+  <h2>Activity history</h2>
+  <table>
+    <thead><tr><th>Date</th><th>Activity</th><th>Accuracy</th><th>Mistakes</th><th>Minutes</th><th>Points</th></tr></thead>
+    <tbody id="history"></tbody>
+  </table>
+
+  <h2>Lesson plan</h2>
+  <div class="no-print">
+    <select id="activity"><option>Literacy</option><option>Numeracy</option><option>Cognitive</option></select>
+    <input type="date" id="date" aria-label="Lesson date">
+    <button id="add">Add lesson</button>
+  </div>
+  <ul id="lessons"></ul>
+
+  <script src="teacher_dashboard_service.js"></script>
+  <script src="teacher_dashboard.js"></script>
+</body>
+</html>

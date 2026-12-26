@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PPDK Learning System - Login</title>
+    <link rel="stylesheet" href="user_access.css">
+</head>
+<body>
+
+    <div class="container">
+
+        <h1 id="login-title">Login</h1>
+
+        <!-- Student Login -->
+        <div id="student-login" hidden>
+
+            <div id="profile-section">
+                <p>Choose your profile</p>
+
+                <div id="student-profiles"
+                     class="student-profiles">
+                </div>
+            </div>
+
+            <div id="pin-section" hidden>
+
+                <h2 id="student-display-name"></h2>
+
+                <img id="selected-image"
+                     class="selected-image" alt="">
+
+                <p>Enter your PIN</p>
+
+                <form id="student-form">
+
+                    <input type="password"
+                           id="student-pin"
+                           inputmode="numeric"
+                           maxlength="4"
+                           pattern="[0-9]{4}"
+                           aria-label="Enter your four-digit PIN"
+                           readonly required>
+
+                    <div class="keypad">
+
+                        <button type="button" onclick="enterPin('1')">1</button>
+                        <button type="button" onclick="enterPin('2')">2</button>
+                        <button type="button" onclick="enterPin('3')">3</button>
+
+                        <button type="button" onclick="enterPin('4')">4</button>
+                        <button type="button" onclick="enterPin('5')">5</button>
+                        <button type="button" onclick="enterPin('6')">6</button>
+
+                        <button type="button" onclick="enterPin('7')">7</button>
+                        <button type="button" onclick="enterPin('8')">8</button>
+                        <button type="button" onclick="enterPin('9')">9</button>
+
+                        <button type="button" onclick="clearPin()">Clear</button>
+                        <button type="button" onclick="enterPin('0')">0</button>
+                        <button type="button" onclick="deletePin()" aria-label="Delete last digit">⌫</button>
+
+                    </div>
+
+                    <button type="submit">Login</button>
+
+                    <button type="button" onclick="changeProfile()">
+                        Back
+                    </button>
+
+                </form>
+            </div>
+
+            <button type="button"
+                    id="profile-back"
+                    onclick="goBack()">
+                Back
+            </button>
+
+        </div>
+
+        <!-- Teacher Login -->
+        <div id="teacher-login" hidden>
+
+            <form id="login-form">
+
+                <label for="username">Username</label>
+                <input type="text" id="username" required>
+
+                <label for="password">Password</label>
+                <input type="password" id="password" required>
+
+                <div class="login-buttons">
+
+                    <button type="submit">Login</button>
+
+                    <button type="button" onclick="goBack()">
+                        Back
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+        <!-- Error message -->
+        <p id="message" role="status"></p>
+
+    </div>
+
+    <script src="user_access_service.js"></script>
+    <script src="login.js"></script>
+    <script src="accessibility.js"></script>
+
+</body>
+</html>
