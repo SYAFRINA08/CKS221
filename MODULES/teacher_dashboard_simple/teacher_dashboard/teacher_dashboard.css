@@ -1,6 +1,0 @@
-body { font-family: Verdana, sans-serif; max-width: 800px; margin: auto; padding: 16px; }
-button, select, input { font-size: 16px; padding: 10px; margin: 4px; }
-table { width: 100%; border-collapse: collapse; }
-th, td { border: 1px solid #999; padding: 8px; text-align: left; }
-meter { width: 80px; }
-@media print { button, .no-print { display: none; } }
