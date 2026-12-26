@@ -1,53 +1,215 @@
-
-// Get selected profile
 const selectedRole = sessionStorage.getItem("selectedRole");
 
-// Check selected profile
-if (selectedRole !== "Student" && selectedRole !== "Teacher") {
-    window.location.replace("user_access.html");
-} else {
+let selectedStudent = null;
+
+// Display login based on selected role
+if (selectedRole === "Student") {
 
     document.getElementById("login-title").textContent =
-        selectedRole + " Login";
+        "Student Login";
 
-    // Student uses PIN instead of password
-    if (selectedRole === "Student") {
-        document.getElementById("password-label").textContent = "PIN";
-        document.getElementById("password").inputMode = "numeric";
-        document.getElementById("password").maxLength = 4;
-        document.getElementById("password").pattern = "[0-9]{4}";
-    }
+    document.getElementById("student-login").hidden = false;
 
-    // Handle login
-    document.getElementById("login-form").addEventListener("submit", function(event) {
-        event.preventDefault();
+    displayProfiles();
 
-        const username = document.getElementById("username").value.trim();
-        const password = document.getElementById("password").value;
+} else if (selectedRole === "Teacher") {
 
-        const user = authenticateUser(username, password, selectedRole);
+    document.getElementById("login-title").textContent =
+        "Teacher Login";
 
-        if (user) {
-            sessionStorage.setItem("currentUser", user.username);
-            sessionStorage.setItem("currentRole", user.role);
+    document.getElementById("teacher-login").hidden = false;
 
-            if (user.role === "Student") {
-                window.location.href = "student_home.html";
-            } else {
-                window.location.href = "teacher_dashboard.html";
-            }
-        } else {
-            document.getElementById("message").textContent =
-                "Please check your login details.";
+} else {
 
-            document.getElementById("password").value = "";
-            document.getElementById("password").focus();
-        }
+    window.location.replace("user_access.html");
+
+}
+
+// Display student profiles
+function displayProfiles() {
+
+    const profileContainer =
+        document.getElementById("student-profiles");
+
+    const students = users.filter(function(user) {
+        return user.role === "Student";
+    });
+
+    students.forEach(function(student) {
+
+        const button = document.createElement("button");
+
+        button.type = "button";
+        button.className = "student-profile-btn";
+
+        const image = document.createElement("img");
+        image.src = student.image;
+        image.alt = "";
+
+        const name = document.createElement("span");
+        name.textContent = student.name;
+
+        button.appendChild(image);
+        button.appendChild(name);
+
+        button.onclick = function() {
+            selectStudent(student);
+        };
+
+        profileContainer.appendChild(button);
+
     });
 }
 
-// Return to profile selection
+// Select student profile
+function selectStudent(student) {
+
+    selectedStudent = student;
+
+    document.getElementById("profile-section").hidden = true;
+    document.getElementById("profile-back").hidden = true;
+    document.getElementById("pin-section").hidden = false;
+
+    document.getElementById("student-name").textContent =
+        "Hello, " + student.name + "!";
+
+    document.getElementById("selected-image").src =
+        student.image;
+
+    clearPin();
+
+}
+
+// Enter PIN using keypad
+function enterPin(number) {
+
+    const pin = document.getElementById("student-pin");
+
+    if (pin.value.length < 4) {
+        pin.value += number;
+    }
+
+    document.getElementById("message").textContent = "";
+
+}
+
+// Clear all PIN digits
+function clearPin() {
+
+    document.getElementById("student-pin").value = "";
+    document.getElementById("message").textContent = "";
+
+}
+
+// Delete last PIN digit
+function deletePin() {
+
+    const pin = document.getElementById("student-pin");
+
+    pin.value = pin.value.slice(0, -1);
+
+}
+
+// Student login
+document.getElementById("student-form").addEventListener(
+    "submit", function(event) {
+
+    event.preventDefault();
+
+    const pin = document.getElementById("student-pin").value;
+
+    if (!selectedStudent) {
+        return;
+    }
+
+    if (pin.length !== 4) {
+
+        document.getElementById("message").textContent =
+            "Enter 4 numbers.";
+
+        return;
+    }
+
+    const user = authenticateUser(
+        selectedStudent.username,
+        pin,
+        "Student"
+    );
+
+    if (user) {
+
+        sessionStorage.setItem("currentUser", user.username);
+        sessionStorage.setItem("currentRole", user.role);
+        sessionStorage.setItem("currentName", user.name);
+
+        window.location.href = "student_home.html";
+
+    } else {
+
+        clearPin();
+
+        document.getElementById("message").textContent =
+            "Wrong PIN. Try again.";
+
+    }
+
+});
+
+// Teacher login
+document.getElementById("login-form").addEventListener(
+    "submit", function(event) {
+
+    event.preventDefault();
+
+    const username =
+        document.getElementById("username").value.trim();
+
+    const password =
+        document.getElementById("password").value;
+
+    const user = authenticateUser(
+        username,
+        password,
+        "Teacher"
+    );
+
+    if (user) {
+
+        sessionStorage.setItem("currentUser", user.username);
+        sessionStorage.setItem("currentRole", user.role);
+
+        window.location.href = "teacher_dashboard.html";
+
+    } else {
+
+        document.getElementById("message").textContent =
+            "Incorrect username or password.";
+
+        document.getElementById("password").value = "";
+        document.getElementById("password").focus();
+
+    }
+
+});
+
+// Return to student profile selection
+function changeProfile() {
+
+    selectedStudent = null;
+
+    clearPin();
+
+    document.getElementById("pin-section").hidden = true;
+    document.getElementById("profile-section").hidden = false;
+    document.getElementById("profile-back").hidden = false;
+
+}
+
+// Return to role selection
 function goBack() {
+
     sessionStorage.removeItem("selectedRole");
+
     window.location.href = "user_access.html";
+
 }

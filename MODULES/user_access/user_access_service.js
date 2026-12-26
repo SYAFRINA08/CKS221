@@ -1,14 +1,32 @@
-
 // Sample user accounts
 const users = [
     {
-        username: "student1",
-        password: "1234",
-        role: "Student"
+        userName: "Student01",
+        fullName: "Ahmad Hassan bin Zulkifli",
+        displayName: "Ahmad",
+        pinNumber: "1234",
+        role: "Student",
+        image: "images/ahmad.png"
     },
     {
-        username: "teacher1",
-        password: "teacher4567",
+        userName: "Student02",
+        fullName: "Siti Khadijah binti Ariffin",
+        displayName: "Khadijah",
+        pinNumber: "2345",
+        role: "Student",
+        image: "images/khadijah.png"
+    },
+    {
+        userName: "Student03",
+        fullName: "Steve Rogers",
+        displayName: "Steve",
+        pinNumber: "3456",
+        role: "Student",
+        image: "images/steve.png"
+    },
+    {
+        userName: "Teacher01",
+        pinNumber: "teacher4567",
         role: "Teacher"
     }
 ];
@@ -16,11 +34,10 @@ const users = [
 // Check user login details
 function authenticateUser(username, password, selectedRole) {
     const user = users.find(function(user) {
-        return user.username === username &&
+        return user.userName === username &&
                user.password === password &&
                user.role === selectedRole;
     });
 
     return user || null;
 }
-

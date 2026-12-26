@@ -239,4 +239,114 @@ body.high-contrast button:hover {
     border: 2px solid #888;
     border-radius: 8px;
 }
-//login page 
+/* Hide inactive sections */
+[hidden] {
+    display: none !important;
+}
+
+/* Student profile selection */
+.student-profiles {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 20px;
+    margin: 30px 0;
+}
+
+.student-profile-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+    width: 180px;
+    min-height: 200px;
+    padding: 20px;
+    border-radius: 15px;
+    font-size: 25px;
+    font-weight: bold;
+}
+
+.student-profile-btn img {
+    width: 110px;
+    height: 110px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+/* Selected student profile */
+.selected-image {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+#student-name {
+    font-size: 30px;
+    margin-bottom: 15px;
+}
+
+/* PIN input */
+#student-pin {
+    display: block;
+    width: 220px;
+    height: 60px;
+    margin: 20px auto;
+    font-size: 35px;
+    letter-spacing: 15px;
+    text-align: center;
+    border: 2px solid #888;
+    border-radius: 10px;
+}
+
+/* Numeric keypad */
+.keypad {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    max-width: 300px;
+    margin: 20px auto;
+}
+
+.keypad button {
+    width: 100%;
+    min-width: 0;
+    height: 65px;
+    padding: 10px;
+    margin: 0;
+    font-size: 26px;
+    font-weight: bold;
+}
+
+/* Error message */
+#message {
+    color: #c62828;
+    font-size: 20px;
+    font-weight: bold;
+    margin-top: 20px;
+}
+
+body.dark-theme #message {
+    color: #ff9a9a;
+}
+
+/* Responsive layout */
+@media (max-width: 600px) {
+
+    .container {
+        width: 90%;
+        padding: 15px;
+        box-sizing: border-box;
+    }
+
+    .student-profile-btn {
+        width: 140px;
+        min-width: 140px;
+    }
+
+    h1 {
+        font-size: 32px;
+    }
+
+} 
