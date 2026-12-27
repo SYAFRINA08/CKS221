@@ -1,66 +1,147 @@
-// Screen code: shows data and handles buttons.
-const $ = id => document.getElementById(id);
-const names = [...new Set(getAttempts().map(a => a.student))];
-names.forEach(n => $("student").add(new Option(n, n)));
-
-function selected() {
-  return getAttempts().filter(a => a.student === $("student").value);
+// Only teachers can open this page
+if (sessionStorage.getItem("currentRole") !== "Teacher") {
+    window.location.replace("../user_access/user_access.html");
 }
 
-function addCell(row, content) {
-  row.insertCell().append(content);
+const studentList = document.getElementById("student");
+
+// Put student names in the dropdown
+function displayStudents() {
+    getAttempts().forEach(function(record) {
+        // Check the name is not already in the list
+        const found = Array.from(studentList.options).some(function(option) {
+            return option.value === record.student;
+        });
+
+        if (!found) {
+            studentList.add(new Option(record.student, record.student));
+        }
+    });
 }
 
-function show() {
-  const list = selected();
-  const s = summarise(list);
-  $("summary").textContent = `Accuracy ${s.accuracy}%, mistakes ${s.mistakes}, time ${s.minutes} minutes, reward points ${s.points}`;
-
-  $("history").textContent = "";
-  list.forEach(a => {
-    const row = $("history").insertRow();
-    const bar = document.createElement("meter");
-    bar.max = 100;
-    bar.value = accuracy(a);
-    addCell(row, a.date);
-    addCell(row, a.activity);
-    const cell = row.insertCell();
-    cell.append(bar, ` ${accuracy(a)}%`);
-    addCell(row, a.mistakes);
-    addCell(row, a.minutes);
-    addCell(row, a.points);
-  });
-
-  $("lessons").textContent = "";
-  getLessons().forEach((lesson, index) => {
-    if (lesson.student !== $("student").value) return;
-    const item = document.createElement("li");
-    const remove = document.createElement("button");
-    remove.textContent = "Remove";
-    remove.onclick = () => {
-      const all = getLessons();
-      all.splice(index, 1);
-      saveLessons(all);
-      show();
-    };
-    item.append(`${lesson.date}: ${lesson.activity} `, remove);
-    $("lessons").append(item);
-  });
+// Get records of the selected student
+function getStudentRecords() {
+    return getAttempts().filter(function(record) {
+        return record.student === studentList.value;
+    });
 }
 
-$("student").onchange = show;
-$("add").onclick = () => {
-  if (!$("date").value) return alert("Please choose a date.");
-  saveLessons([...getLessons(), { student: $("student").value, activity: $("activity").value, date: $("date").value }]);
-  show();
-};
-$("print").onclick = () => window.print();
-$("download").onclick = () => {
-  const rows = selected().map(a => [a.date, a.activity, accuracy(a), a.mistakes, a.minutes, a.points].join(","));
-  const csv = ["date,activity,accuracy,mistakes,minutes,points", ...rows].join("\n");
-  const link = document.createElement("a");
-  link.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
-  link.download = "report.csv";
-  link.click();
-};
-show();
+// Show summary and history table
+function displayProgress() {
+    const records = getStudentRecords();
+    const total = summarise(records);
+
+    document.getElementById("summary").textContent =
+        "Accuracy: " + total.accuracy + "%, Mistakes: " + total.mistakes +
+        ", Time: " + total.minutes + " minutes, Points: " + total.points;
+
+    const table = document.getElementById("history");
+    table.textContent = "";
+
+    records.forEach(function(record) {
+        const row = table.insertRow();
+
+        row.insertCell().textContent = record.date;
+        row.insertCell().textContent = record.activity;
+
+        // Accuracy bar (chart)
+        const bar = document.createElement("meter");
+        bar.max = 100;
+        bar.value = accuracy(record);
+        row.insertCell().append(bar, " " + accuracy(record) + "%");
+
+        row.insertCell().textContent = record.mistakes;
+        row.insertCell().textContent = record.minutes;
+        row.insertCell().textContent = record.points;
+    });
+}
+
+// Show lesson plan
+function displayLessons() {
+    const list = document.getElementById("lessons");
+    list.textContent = "";
+
+    getLessons().forEach(function(lesson, index) {
+        if (lesson.student !== studentList.value) {
+            return;
+        }
+
+        const item = document.createElement("li");
+        item.textContent = lesson.date + ": " + lesson.activity + " ";
+
+        const button = document.createElement("button");
+        button.textContent = "Remove";
+        button.onclick = function() {
+            removeLesson(index);
+        };
+
+        item.appendChild(button);
+        list.appendChild(item);
+    });
+}
+
+// Add a new lesson
+function addLesson() {
+    const date = document.getElementById("date").value;
+
+    if (date === "") {
+        alert("Please choose a date.");
+        return;
+    }
+
+    const lessons = getLessons();
+    lessons.push({
+        student: studentList.value,
+        activity: document.getElementById("activity").value,
+        date: date
+    });
+
+    saveLessons(lessons);
+    displayLessons();
+}
+
+// Remove a lesson
+function removeLesson(index) {
+    const lessons = getLessons();
+    lessons.splice(index, 1);
+    saveLessons(lessons);
+    displayLessons();
+}
+
+// Download report as CSV file
+function downloadReport() {
+    let csv = "date,activity,accuracy,mistakes,minutes,points\n";
+
+    getStudentRecords().forEach(function(record) {
+        csv += record.date + "," + record.activity + "," + accuracy(record) + "," +
+            record.mistakes + "," + record.minutes + "," + record.points + "\n";
+    });
+
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+    link.download = "report.csv";
+    link.click();
+}
+
+// Log out
+function logout() {
+    sessionStorage.clear();
+    window.location.replace("../user_access/user_access.html");
+}
+
+// Button actions
+studentList.addEventListener("change", function() {
+    displayProgress();
+    displayLessons();
+});
+document.getElementById("add").addEventListener("click", addLesson);
+document.getElementById("download").addEventListener("click", downloadReport);
+document.getElementById("logout").addEventListener("click", logout);
+document.getElementById("print").addEventListener("click", function() {
+    window.print();
+});
+
+// Start the page
+displayStudents();
+displayProgress();
+displayLessons();
