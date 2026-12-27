@@ -1,37 +1,80 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Teacher Dashboard</title>
-  <link rel="stylesheet" href="teacher_dashboard.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PPDK Learning System - Teacher Dashboard</title>
+    <link rel="stylesheet" href="../user_access/user_access.css">
+    <link rel="stylesheet" href="teacher_dashboard.css">
 </head>
 <body>
-  <h1>Teacher Dashboard</h1>
-  <p>Sample data is included for the demo.</p>
 
-  <label>Student <select id="student"></select></label>
-  <button id="print">Print report</button>
-  <button id="download">Download CSV</button>
+    <div class="container">
+        <h1>Teacher Dashboard</h1>
+        <p class="profile-text">View student progress (sample data)</p>
 
-  <h2>Summary</h2>
-  <p id="summary"></p>
+        <label>Student <select id="student"></select></label>
 
-  <h2>Activity history</h2>
-  <table>
-    <thead><tr><th>Date</th><th>Activity</th><th>Accuracy</th><th>Mistakes</th><th>Minutes</th><th>Points</th></tr></thead>
-    <tbody id="history"></tbody>
-  </table>
+        <div class="no-print">
+            <button id="print">Print Report</button>
+            <button id="download">Download CSV</button>
+            <button id="logout">Log Out</button>
+        </div>
 
-  <h2>Lesson plan</h2>
-  <div class="no-print">
-    <select id="activity"><option>Literacy</option><option>Numeracy</option><option>Cognitive</option></select>
-    <input type="date" id="date" aria-label="Lesson date">
-    <button id="add">Add lesson</button>
-  </div>
-  <ul id="lessons"></ul>
+        <h2>Summary</h2>
+        <p id="summary"></p>
 
-  <script src="teacher_dashboard_service.js"></script>
-  <script src="teacher_dashboard.js"></script>
+        <h2>Activity History</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Activity</th>
+                    <th>Accuracy</th>
+                    <th>Mistakes</th>
+                    <th>Minutes</th>
+                    <th>Points</th>
+                </tr>
+            </thead>
+            <tbody id="history"></tbody>
+        </table>
+
+        <h2>Lesson Plan</h2>
+        <div class="no-print">
+            <select id="activity" aria-label="Activity">
+                <option>Literacy</option>
+                <option>Numeracy</option>
+                <option>Cognitive</option>
+            </select>
+            <input type="date" id="date" aria-label="Lesson date">
+            <button id="add">Add Lesson</button>
+        </div>
+        <ul id="lessons"></ul>
+
+        <div class="accessibility no-print">
+            <h2 class="preference-title">Preference</h2>
+
+            <div class="preference-buttons">
+                <button onclick="toggleHighContrast()">
+                    <img src="../user_access/images/contrast.png" alt="">
+                    High Contrast
+                </button>
+
+                <button onclick="toggleTheme()">
+                    <img src="../user_access/images/dark mode 1.0.png" alt="">
+                    Dark Theme
+                </button>
+
+                <button onclick="readPage()">
+                    <img src="../user_access/images/TEXT TO SPEECH 1.0.png" alt="">
+                    Text to Speech
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="../user_access/accessibility.js"></script>
+    <script src="teacher_dashboard_service.js"></script>
+    <script src="teacher_dashboard.js"></script>
 </body>
 </html>
