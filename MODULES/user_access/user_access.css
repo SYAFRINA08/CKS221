@@ -267,7 +267,7 @@ body.dark-theme input {
     min-height: 400px;
     margin: 50px auto;
     padding: 30px;
-    background-color: rgb(217, 248, 216);
+    background-color: rgb(225, 244, 225);
     border-radius: 15px;
     text-align: center;
 }
@@ -286,7 +286,7 @@ h1 {
     font-family: 'Montserrat', sans-serif;
     font-size: 25px;
     font-weight: 700;
-    background-color: #f0d9e6;
+    background-color: #f8e7f1;
     color: #1310a8;
     border-radius: 15px;
     cursor: pointer;
