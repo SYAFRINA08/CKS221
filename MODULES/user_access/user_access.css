@@ -70,7 +70,7 @@
 
 /* Start button */
 .start-btn {
-    background-color: #efc6dd;
+    background-color: #f8e7f1;
     color: #1310a8;
     font-family: 'Montserrat', sans-serif;
     font-size: 26px;
@@ -306,7 +306,7 @@ button {
     cursor: pointer;
     border: none;
     border-radius: 8px;
-    background-color: #efc6dd;
+    background-color: #f3cae1;
     color: rgb(19, 16, 168);
 }
 
@@ -422,6 +422,8 @@ body.high-contrast button:hover {
     font-size: 18px;
     font-weight: bold;
     border-radius: 12px;
+    background-color: #f8e7f1;
+    color: #032838;
     cursor: pointer;
 }
 
@@ -550,7 +552,7 @@ body.high-contrast button:hover {
 
 /* Error message */
 #message {
-    color: #c62828;
+    color: #ef8e8e;
     font-size: 20px;
     font-weight: bold;
     margin-top: 20px;
