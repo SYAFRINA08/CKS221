@@ -1,94 +1,43 @@
-const ProgressTracker = (() => {
-  const API_URL = "http://localhost:3001/api/progress/sync";
+// backend route for receiving synced progress
+const express = require("express");
+const fs = require("fs");
+const path = require("path");
 
-  let syncing = false; //stops 2 syncs run at the same time
+const router = express.Router();
+const DATA_FILE = path.join(__dirname, "progress_data.json");
 
-  //tell the state like offline, syncing,synced and pending to other part
-  function notify(state) {
-    window.dispatchEvent(new CustomEvent("tracker-status", { detail: state }));
+router.post("/sync", (req, res) => {
+  const { records } = req.body;
+  if (!Array.isArray(records)) {
+    return res.status(400).json({ error: "records array required" });
   }
 
-  //avoid duplicates
-  function makeId() {
-    if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
-    return "a-" + Date.now() + "-" + Math.random().toString(16).slice(2);
+  let existing = [];
+  if (fs.existsSync(DATA_FILE)) {
+    existing = JSON.parse(fs.readFileSync(DATA_FILE, "utf-8"));
   }
 
-  //save one record on the tablet (IndexedDB)
-  function saveLocally(record) {
-    return LocalDb.addAttempt(record);
-  }
+  // skip records that were already saved
+  const existingIds = new Set(existing.map((r) => r.attemptId));
+  let addedCount = 0;
 
-  //call game engine when an activity finishes
-  async function recordResult({ childId, activityId, score, mistakes, completionStatus }) {
-    const record = {
-      attemptId: makeId(),
-      childId: childId,
-      activityId: activityId,
-      score: score,
-      mistakes: mistakes || 0,
-      completionStatus: completionStatus || "completed",
-      timestamp: Date.now(),
-      syncStatus: "pending",
-    };
-
-    try {
-      const start = performance.now();
-      await saveLocally(record);
-      const ms = performance.now() - start;
-      console.log("[ProgressTracker] saved locally in " + ms.toFixed(1) + " ms");
-    } catch (err) {
-      //never crash the game because saving failed
-      console.error("[ProgressTracker] could not save locally:", err);
-      return null;
-    }
-
-    notify("pending");
-    syncToCloud(); //try to send, if offline it just stays pending
-    return record;
-  }
-
-  //send all pending records to the server in one batch
-  async function syncToCloud() {
-    if (syncing) return { status: "busy" };
-
-    if (!navigator.onLine) {
-      notify("offline");
-      return { status: "offline" };
-    }
-
-    syncing = true;
-    try {
-      const pending = await LocalDb.getPending();
-      if (pending.length === 0) {
-        notify("synced");
-        return { status: "nothing-to-sync" };
-      }
-
-      notify("syncing");
-      const response = await fetch(API_URL, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ records: pending }),
-      });
-      if (!response.ok) throw new Error("Server replied " + response.status);
-
-      await LocalDb.markSynced(pending.map((r) => r.attemptId));
-      notify("synced");
-      return { status: "synced", count: pending.length };
-    } catch (err) {
-      //server down or Wi-Fi dropped mid-way: records stay pending, nothing is lost
-      console.warn("[ProgressTracker] sync failed, will retry later:", err.message);
-      notify("pending");
-      return { status: "failed" };
-    } finally {
-      syncing = false;
+  for (const rec of records) {
+    if (!existingIds.has(rec.attemptId)) {
+      existing.push({ ...rec, syncStatus: "synced", syncedAt: new Date().toISOString() });
+      addedCount++;
     }
   }
 
-  //when the internet comes back, sync automatically
-  window.addEventListener("online", () => syncToCloud());
-  window.addEventListener("offline", () => notify("offline"));
+  fs.writeFileSync(DATA_FILE, JSON.stringify(existing, null, 2));
+  console.log(`[ProgressTrackerService] synced ${addedCount} new records`);
+  res.json({ success: true, synced: addedCount, total: existing.length });
+});
 
-  return { recordResult, saveLocally, syncToCloud };
-})();
+// teacher dashboard can fetch all synced progress here
+router.get("/all", (req, res) => {
+  if (!fs.existsSync(DATA_FILE)) return res.json([]);
+  const data = JSON.parse(fs.readFileSync(DATA_FILE, "utf-8"));
+  res.json(data);
+});
+
+module.exports = router;
