@@ -62,6 +62,9 @@ app.post("/api/activities/:id/check", (req, res) => {
   }
 });
 
+const progressRoutes = require("../progress_tracker_service/progress_tracker_service");
+app.use("/api/progress", progressRoutes);
+
 app.listen(PORT, () => {
   console.log(`game_engine_service running at http://localhost:${PORT}`);
 });
