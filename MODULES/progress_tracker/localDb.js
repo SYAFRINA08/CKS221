@@ -1,76 +1,51 @@
-// progress_tracker/localDb.js
-// Saves attempt records in the browser (IndexedDB) so nothing is lost when Wi-Fi drops.
-
 const LocalDb = (() => {
-  const DB_NAME = "ppdk_progress";
-  const DB_VERSION = 1;
-  const STORE = "attempts";
+  const DB_NAME = "ppdk_progress_db";
+  const STORE_NAME = "attempts";
+  let dbPromise = null;
 
-  // Part 1: open (or create) the database
   function openDb() {
-    return new Promise((resolve, reject) => {
-      const request = indexedDB.open(DB_NAME, DB_VERSION);
-
-      // Runs only the first time, when the database does not exist yet
-      request.onupgradeneeded = () => {
-        const db = request.result;
-        if (!db.objectStoreNames.contains(STORE)) {
-          const store = db.createObjectStore(STORE, { keyPath: "attemptId" });
+    if (dbPromise) return dbPromise;
+    dbPromise = new Promise((resolve, reject) => {
+      const request = indexedDB.open(DB_NAME, 1);
+      request.onupgradeneeded = (event) => {
+        const db = event.target.result;
+        if (!db.objectStoreNames.contains(STORE_NAME)) {
+          const store = db.createObjectStore(STORE_NAME, { keyPath: "attemptId" });
           store.createIndex("syncStatus", "syncStatus", { unique: false });
         }
       };
-
       request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    return dbPromise;
+  }
+
+  async function addAttempt(record) {
+    const db = await openDb();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(STORE_NAME, "readwrite");
+      tx.objectStore(STORE_NAME).put(record);
+      tx.oncomplete = () => resolve(true);
+      tx.onerror = () => reject(tx.error);
+    });
+  }
+
+  async function getPending() {
+    const db = await openDb();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(STORE_NAME, "readonly");
+      const index = tx.objectStore(STORE_NAME).index("syncStatus");
+      const request = index.getAll("pending");
+      request.onsuccess = () => resolve(request.result || []);
       request.onerror = () => reject(request.error);
     });
   }
 
-  // Part 2: a small helper so every function below stays short
-  async function run(mode, action) {
+  async function markSynced(attemptIds) {
     const db = await openDb();
     return new Promise((resolve, reject) => {
-      const tx = db.transaction(STORE, mode);
-      const store = tx.objectStore(STORE);
-      const request = action(store);
-
-      tx.oncomplete = () => {
-        db.close();
-        resolve(request ? request.result : undefined);
-      };
-      tx.onerror = () => {
-        db.close();
-        reject(tx.error);
-      };
-      tx.onabort = () => {
-        db.close();
-        reject(tx.error);
-      };
-    });
-  }
-
-  // Part 3: the functions the rest of your code will use
-
-  // Save one attempt. "put" means saving the same attemptId twice
-  // just overwrites it, so there are never duplicates.
-  function addAttempt(record) {
-    return run("readwrite", (store) => store.put(record));
-  }
-
-  // Get every record that still needs to be sent to the server
-  function getPending() {
-    return run("readonly", (store) =>
-      store.index("syncStatus").getAll("pending")
-    );
-  }
-
-  // Get everything (handy for the test page)
-  function getAll() {
-    return run("readonly", (store) => store.getAll());
-  }
-
-  // After a successful sync, flip these records from pending to synced
-  function markSynced(attemptIds) {
-    return run("readwrite", (store) => {
+      const tx = db.transaction(STORE_NAME, "readwrite");
+      const store = tx.objectStore(STORE_NAME);
       attemptIds.forEach((id) => {
         const getReq = store.get(id);
         getReq.onsuccess = () => {
@@ -81,8 +56,10 @@ const LocalDb = (() => {
           }
         };
       });
+      tx.oncomplete = () => resolve(true);
+      tx.onerror = () => reject(tx.error);
     });
   }
 
-  return { addAttempt, getPending, getAll, markSynced };
+  return { addAttempt, getPending, markSynced };
 })();
