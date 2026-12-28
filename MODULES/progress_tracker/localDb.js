@@ -1,3 +1,5 @@
+// simple indexeddb wrapper for offline attempts
+
 const LocalDb = (() => {
   const DB_NAME = "ppdk_progress_db";
   const STORE_NAME = "attempts";
@@ -20,6 +22,7 @@ const LocalDb = (() => {
     return dbPromise;
   }
 
+  // add one attempt
   async function addAttempt(record) {
     const db = await openDb();
     return new Promise((resolve, reject) => {
@@ -30,6 +33,7 @@ const LocalDb = (() => {
     });
   }
 
+  // get attempts where syncStatus is pending
   async function getPending() {
     const db = await openDb();
     return new Promise((resolve, reject) => {
@@ -41,6 +45,7 @@ const LocalDb = (() => {
     });
   }
 
+  // mark attempt ids as synced
   async function markSynced(attemptIds) {
     const db = await openDb();
     return new Promise((resolve, reject) => {
