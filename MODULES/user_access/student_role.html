@@ -1,85 +1,55 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <title>PPDK Learning System - Student Home</title>
-
     <link rel="stylesheet" href="user_access.css">
 </head>
-
 <body>
-
     <div class="container student-home-container">
-
-        <!-- Header -->
-        <header class="student-home-header">
-
-            <span>PPDK Learning System</span>
-
-            <button type="button"
-                    class="logout-btn"
-                    onclick="logout()">
-                Logout
-            </button>
-
+        <header class="student-home-header site-header">
+            <div class="brand"><span class="brand-icon" aria-hidden="true">☀️</span><span>PPDK <strong>Learning System</strong></span></div>
+            <button type="button" class="logout-btn small-btn" onclick="logout()">Logout</button>
         </header>
-
-        <!-- Student profile -->
-        <div class="student-welcome">
-
-            <img id="student-profile-image"
-                 class="home-profile-image"
-                 alt="Student profile picture">
-
-            <h1 id="student-greeting"></h1>
-
-            <p>Ready to learn today?</p>
-
-        </div>
-
-        <!-- Main menu -->
-        <div class="student-menu">
-
-            <button type="button"
-                    class="student-menu-btn"
-                    onclick="openLearning()">
-
-                <img src="images/learning.png" alt="">
-
-                <span>Let's Learn!</span>
-
-                <small>Fun learning activities</small>
-
-            </button>
-
-            <button type="button"
-                    class="student-menu-btn"
-                    onclick="openRewards()">
-
-                <img src="images/rewards.png" alt="">
-
-                <span>My Rewards</span>
-
-                <small>See your achievements</small>
-
-            </button>
-
-        </div>
-
-        <p id="message" role="status"></p>
-
-
-        <footer class="student-home-footer">
-            We Are Born to Be Special
-        </footer>
-
+        <main>
+            <section class="adventure-hero student-hero">
+                <div class="hero-panel student-welcome">
+                    <img id="student-profile-image" class="home-profile-image" alt="Student profile picture">
+                    <h1 id="student-greeting">Hello, Student!</h1>
+                    <p>Ready for your next adventure?</p>
+                    <button class="start-btn" onclick="openLearning()">🌟 Let's Learn!</button>
+                </div>
+            </section>
+            <section class="menu-section">
+                <h2>Choose an activity</h2>
+                <div class="student-menu">
+                    <button type="button" class="student-menu-btn learn-card" onclick="openLearning()">
+                        <img src="images/learning.png" alt="">
+                        <span>Let's Learn!</span>
+                        <small>Fun learning activities</small>
+                    </button>
+                    <button type="button" class="student-menu-btn rewards-card" onclick="openRewards()">
+                        <img src="images/rewards.png" alt="">
+                        <span>My Rewards</span>
+                        <small>See your achievements</small>
+                    </button>
+                </div>
+                <p id="message" role="status" aria-live="polite"></p>
+            </section>
+            <section class="accessibility" aria-labelledby="preferences-title">
+                <h2 class="preference-title" id="preferences-title">Learning Preferences</h2>
+                <div class="preference-buttons">
+                    <button type="button" onclick="toggleHighContrast()" data-preference="contrast" aria-pressed="false"><img src="images/contrast.png" alt="">High Contrast</button>
+                    <button type="button" onclick="toggleTheme()" data-preference="dark" aria-pressed="false"><img src="images/dark mode 1.0.png" alt="">Dark Theme</button>
+                    <button type="button" onclick="toggleCalm()" data-preference="calm" aria-pressed="false"><span aria-hidden="true">🌿</span>Calm View</button>
+                    <button type="button" onclick="readPage()"><img src="images/TEXT TO SPEECH 1.0.png" alt="">Read Aloud</button>
+                </div>
+            </section>
+        </main>
+        <footer class="student-home-footer">We Are Born to Be Special</footer>
     </div>
-
     <script src="student.js"></script>
     <script src="accessibility.js"></script>
-
 </body>
 </html>

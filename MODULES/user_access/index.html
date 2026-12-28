@@ -1,90 +1,43 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <title>Welcome - PPDK Learning System</title>
-
     <link rel="stylesheet" href="user_access.css">
 </head>
-
 <body>
-
     <div class="container welcome-container">
-
-        <!-- System name -->
-        <header class="welcome-header">
-            <span>PPDK Learning System</span>
-            <p class="welcome-tagline">
-        We Are Born to Be Special </p>
+        <header class="welcome-header site-header">
+            <div class="brand"><span class="brand-icon" aria-hidden="true">☀️</span><span>PPDK <strong>Learning System</strong></span></div>
+            <p class="welcome-tagline">We Are Born to Be Special</p>
         </header>
 
-        <!-- Welcome section -->
-        <main class="welcome-content">
-
-           <img src="images/PPDK.jpeg"
-     class="welcome-image"
-     alt="PPDK at Universiti Sains Malaysia">
-
-           
-
-            <h1 class="welcome-title">
-                Welcome to Your Learning Journey!
-            </h1>
-
-            
-
-            <button class="start-btn"
-                    onclick="startJourney()">
-                Let's Start! &rarr;
-            </button>
-
+        <main class="welcome-content adventure-hero">
+            <div class="hero-panel">
+                <img src="images/PPDK.jpeg" class="welcome-image" alt="PPDK at Universiti Sains Malaysia">
+                <h1 class="welcome-title">Your learning <span>adventure</span> starts here!</h1>
+                <p>Explore, play and learn at your own pace.</p>
+                <button class="start-btn" onclick="startJourney()">🌟 Let's Start!</button>
+            </div>
         </main>
 
-        <!-- Accessibility preferences -->
-        <div class="accessibility welcome-preferences">
-
-            <h2 class="preference-title">
-                Learning Preferences
-            </h2>
-
+        <section class="accessibility welcome-preferences" aria-labelledby="preferences-title">
+            <h2 id="preferences-title" class="preference-title">Learning Preferences</h2>
             <div class="preference-buttons">
-
-                <button onclick="toggleHighContrast()">
-                    <img src="images/contrast.png" alt="">
-                    High Contrast
-                </button>
-
-                <button onclick="toggleTheme()">
-                    <img src="images/dark mode 1.0.png" alt="">
-                    Dark Theme
-                </button>
-
-                <button onclick="readPage()">
-                    <img src="images/TEXT TO SPEECH 1.0.png" alt="">
-                    Text to Speech
-                </button>
-
+                <button type="button" onclick="toggleHighContrast()" data-preference="contrast" aria-pressed="false"><img src="images/contrast.png" alt="">High Contrast</button>
+                <button type="button" onclick="toggleTheme()" data-preference="dark" aria-pressed="false"><img src="images/dark mode 1.0.png" alt="">Dark Theme</button>
+                <button type="button" onclick="toggleCalm()" data-preference="calm" aria-pressed="false"><span aria-hidden="true">🌿</span>Calm View</button>
+                <button type="button" onclick="readPage()"><img src="images/TEXT TO SPEECH 1.0.png" alt="">Read Aloud</button>
             </div>
-
-        </div>
-
-        <!-- Footer -->
-        <footer class="welcome-footer">
-            Every learner, every step, every achievement.
-        </footer>
-
+        </section>
+        <footer class="welcome-footer">Every learner, every step, every achievement.</footer>
     </div>
-
     <script src="accessibility.js"></script>
-
     <script>
         function startJourney() {
             window.location.href = "user_access.html";
         }
     </script>
-
 </body>
 </html>

@@ -1,14 +1,6 @@
 // Sample user accounts
 const users = [
     {
-        username: "student1",
-        password: "1234",
-        role: "student"
-    },
-    {
-        username: "teacher1",
-        password: "4567",
-        role: "teacher",
         userName: "Student01",
         fullName: "Ahmad Hassan bin Zulkifli",
         displayName: "Ahmad",
@@ -41,10 +33,13 @@ const users = [
 
 // Check user login details
 function authenticateUser(username, password, selectedRole) {
+
     const user = users.find(function(user) {
+
         return user.userName === username &&
                user.pinNumber === password &&
                user.role === selectedRole;
+
     });
 
     return user || null;

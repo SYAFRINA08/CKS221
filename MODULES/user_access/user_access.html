@@ -1,52 +1,45 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>PPDK Learning System</title>
+    <title>PPDK Learning System - Choose Your Profile</title>
     <link rel="stylesheet" href="user_access.css">
 </head>
 <body>
-
-    <div class="container">
-        <h1>Welcome to PPDK Learning System!</h1>
-        <p class="profile-text">Choose your profile</p>
-
-        <div class="profile-selection">
-            <button class="profile-btn" onclick="selectRole('Student')">
-                <img src="images/student.png" alt="">
-                Student
-            </button>
-
-            <button class="profile-btn" onclick="selectRole('Teacher')">
-                <img src="images/teacher.png" alt="">
-                Teacher
-            </button>
-        </div>
- 
-           <div class="accessibility">
-    <h2 class="preference-title">Preference</h2>
-
-    <div class="preference-buttons">
-        <button onclick="toggleHighContrast()">
-            <img src="images/contrast.png" alt="">
-            High Contrast
-        </button>
-
-        <button onclick="toggleTheme()">
-            <img src="images/dark mode 1.0.png" alt="">
-            Dark Theme
-        </button>
-
-        <button onclick="readPage()">
-            <img src="images/TEXT TO SPEECH 1.0.png" alt="">
-            Text to Speech
-        </button>
+    <div class="container access-container">
+        <header class="site-header">
+            <div class="brand"><span class="brand-icon" aria-hidden="true">☀️</span><span>PPDK <strong>Learning System</strong></span></div>
+            <a class="small-btn" href="welcome.html">🏠 Home</a>
+        </header>
+        <main class="adventure-hero role-hero">
+            <section class="hero-panel role-panel">
+                <h1>Who is learning today?</h1>
+                <p class="profile-text">Choose your role.</p>
+                <div class="profile-selection">
+                    <button class="profile-btn student-role" onclick="selectRole('Student')">
+                        <img src="images/student.png" alt="">
+                        <span>Student</span>
+                    </button>
+                    <button class="profile-btn teacher-role" onclick="selectRole('Teacher')">
+                        <img src="images/teacher.png" alt="">
+                        <span>Teacher</span>
+                    </button>
+                </div>
+            </section>
+        </main>
+        <section class="accessibility" aria-labelledby="preferences-title">
+            <h2 class="preference-title" id="preferences-title">Learning Preferences</h2>
+            <div class="preference-buttons">
+                <button type="button" onclick="toggleHighContrast()" data-preference="contrast" aria-pressed="false"><img src="images/contrast.png" alt="">High Contrast</button>
+                <button type="button" onclick="toggleTheme()" data-preference="dark" aria-pressed="false"><img src="images/dark mode 1.0.png" alt="">Dark Theme</button>
+                <button type="button" onclick="toggleCalm()" data-preference="calm" aria-pressed="false"><span aria-hidden="true">🌿</span>Calm View</button>
+                <button type="button" onclick="readPage()"><img src="images/TEXT TO SPEECH 1.0.png" alt="">Read Aloud</button>
+            </div>
+        </section>
+        <footer>We Are Born to Be Special</footer>
     </div>
-</div>      
     <script src="user_access.js"></script>
     <script src="accessibility.js"></script>
-
 </body>
 </html>

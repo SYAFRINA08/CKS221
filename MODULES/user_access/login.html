@@ -7,111 +7,69 @@
     <link rel="stylesheet" href="user_access.css">
 </head>
 <body>
-
-    <div class="container">
-
-        <h1 id="login-title">Login</h1>
-
-        <!-- Student Login -->
-        <div id="student-login" hidden>
-
-            <div id="profile-section">
-                <p>Choose your profile</p>
-
-                <div id="student-profiles"
-                     class="student-profiles">
-                </div>
-            </div>
-
-            <div id="pin-section" hidden>
-
-                <h2 id="student-display-name"></h2>
-
-                <img id="selected-image"
-                     class="selected-image" alt="">
-
-                <p>Enter your PIN</p>
-
-                <form id="student-form">
-
-                    <input type="password"
-                           id="student-pin"
-                           inputmode="numeric"
-                           maxlength="4"
-                           pattern="[0-9]{4}"
-                           aria-label="Enter your four-digit PIN"
-                           readonly required>
-
-                    <div class="keypad">
-
-                        <button type="button" onclick="enterPin('1')">1</button>
-                        <button type="button" onclick="enterPin('2')">2</button>
-                        <button type="button" onclick="enterPin('3')">3</button>
-
-                        <button type="button" onclick="enterPin('4')">4</button>
-                        <button type="button" onclick="enterPin('5')">5</button>
-                        <button type="button" onclick="enterPin('6')">6</button>
-
-                        <button type="button" onclick="enterPin('7')">7</button>
-                        <button type="button" onclick="enterPin('8')">8</button>
-                        <button type="button" onclick="enterPin('9')">9</button>
-
-                        <button type="button" onclick="clearPin()">Clear</button>
-                        <button type="button" onclick="enterPin('0')">0</button>
-                        <button type="button" onclick="deletePin()" aria-label="Delete last digit">⌫</button>
-
+    <div class="container login-container">
+        <header class="site-header">
+            <div class="brand"><span class="brand-icon" aria-hidden="true">☀️</span><span>PPDK <strong>Learning System</strong></span></div>
+            <button class="small-btn" type="button" onclick="readPage()">🔊 Read Aloud</button>
+        </header>
+        <main class="login-layout">
+            <div class="login-scenery" aria-hidden="true"></div>
+            <section class="login-card">
+                <h1 id="login-title">Login</h1>
+                <div id="student-login" hidden>
+                    <div id="profile-section">
+                        <p>Choose your profile.</p>
+                        <div id="student-profiles" class="student-profiles"></div>
                     </div>
-
-                    <button type="submit">Login</button>
-
-                    <button type="button" onclick="changeProfile()">
-                        Back
-                    </button>
-
-                </form>
-            </div>
-
-            <button type="button"
-                    id="profile-back"
-                    onclick="goBack()">
-                Back
-            </button>
-
-        </div>
-
-        <!-- Teacher Login -->
-        <div id="teacher-login" hidden>
-
-            <form id="login-form">
-
-                <label for="username">Username</label>
-                <input type="text" id="username" required>
-
-                <label for="password">Password</label>
-                <input type="password" id="password" required>
-
-                <div class="login-buttons">
-
-                    <button type="submit">Login</button>
-
-                    <button type="button" onclick="goBack()">
-                        Back
-                    </button>
-
+                    <div id="pin-section" hidden>
+                        <img id="selected-image" class="selected-image" alt="">
+                        <h2 id="student-display-name"></h2>
+                        <p>Enter your four-digit PIN.</p>
+                        <form id="student-form" novalidate>
+                            <label for="student-pin" class="sr-only">Four-digit PIN</label>
+                            <input type="password" id="student-pin" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" autocomplete="off" required>
+                            <div class="keypad">
+                                <button type="button" onclick="enterPin('1')">1</button>
+                                <button type="button" onclick="enterPin('2')">2</button>
+                                <button type="button" onclick="enterPin('3')">3</button>
+                                <button type="button" onclick="enterPin('4')">4</button>
+                                <button type="button" onclick="enterPin('5')">5</button>
+                                <button type="button" onclick="enterPin('6')">6</button>
+                                <button type="button" onclick="enterPin('7')">7</button>
+                                <button type="button" onclick="enterPin('8')">8</button>
+                                <button type="button" onclick="enterPin('9')">9</button>
+                                <button type="button" class="key-action" onclick="clearPin()">Clear</button>
+                                <button type="button" onclick="enterPin('0')">0</button>
+                                <button type="button" class="key-action" onclick="deletePin()" aria-label="Delete last digit">⌫</button>
+                            </div>
+                            <div class="login-buttons">
+                                <button type="submit" class="start-btn">Login</button>
+                                <button type="button" class="small-btn" onclick="changeProfile()">Back</button>
+                            </div>
+                        </form>
+                    </div>
+                    <button type="button" class="small-btn" id="profile-back" onclick="goBack()">Back</button>
                 </div>
-
-            </form>
-
-        </div>
-
-        <!-- Error message -->
-        <p id="message" role="status"></p>
-
+                <div id="teacher-login" hidden>
+                    <p>Enter your login details.</p>
+                    <form id="login-form">
+                        <label for="username">Username</label>
+                        <input type="text" id="username" autocomplete="username" required>
+                        <label for="password">Password</label>
+                        <input type="password" id="password" autocomplete="current-password" required>
+                        <div class="login-buttons">
+                            <button type="submit" class="start-btn">Login</button>
+                            <button type="button" class="small-btn" onclick="goBack()">Back</button>
+                        </div>
+                    </form>
+                </div>
+                <p id="message" role="status" aria-live="polite"></p>
+            </section>
+        </main>
+        <footer>We Are Born to Be Special</footer>
     </div>
-
     <script src="user_access_service.js"></script>
     <script src="login.js"></script>
     <script src="accessibility.js"></script>
-
 </body>
 </html>
