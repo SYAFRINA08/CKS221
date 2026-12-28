@@ -1,27 +1,25 @@
 const ProgressTracker = (() => {
-  // Change this to match your team's server address and port
   const API_URL = "http://localhost:3001/api/progress/sync";
 
-  let syncing = false; // stops two syncs running at the same time
+  let syncing = false; //stops 2 syncs run at the same time
 
-  // Tell other parts of the app what is happening (the status badge listens to this)
-  // state: "offline" | "syncing" | "synced" | "pending"
+  //tell the state like offline, syncing,synced and pending to other part
   function notify(state) {
     window.dispatchEvent(new CustomEvent("tracker-status", { detail: state }));
   }
 
-  // Make a unique ID for each attempt (used to avoid duplicates)
+  //avoid duplicates
   function makeId() {
     if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
     return "a-" + Date.now() + "-" + Math.random().toString(16).slice(2);
   }
 
-  // Save one record on the tablet (IndexedDB)
+  //save one record on the tablet (IndexedDB)
   function saveLocally(record) {
     return LocalDb.addAttempt(record);
   }
 
-  // Called by the game engine when an activity finishes
+  //call game engine when an activity finishes
   async function recordResult({ childId, activityId, score, mistakes, completionStatus }) {
     const record = {
       attemptId: makeId(),
@@ -40,17 +38,17 @@ const ProgressTracker = (() => {
       const ms = performance.now() - start;
       console.log("[ProgressTracker] saved locally in " + ms.toFixed(1) + " ms");
     } catch (err) {
-      // Never crash the game because saving failed
+      //never crash the game because saving failed
       console.error("[ProgressTracker] could not save locally:", err);
       return null;
     }
 
     notify("pending");
-    syncToCloud(); // try to send now; if offline it just stays pending
+    syncToCloud(); //try to send, if offline it just stays pending
     return record;
   }
 
-  // Send all pending records to the server in one batch
+  //send all pending records to the server in one batch
   async function syncToCloud() {
     if (syncing) return { status: "busy" };
 
@@ -79,7 +77,7 @@ const ProgressTracker = (() => {
       notify("synced");
       return { status: "synced", count: pending.length };
     } catch (err) {
-      // Server down or Wi-Fi dropped mid-way: records stay pending, nothing is lost
+      //server down or Wi-Fi dropped mid-way: records stay pending, nothing is lost
       console.warn("[ProgressTracker] sync failed, will retry later:", err.message);
       notify("pending");
       return { status: "failed" };
@@ -88,7 +86,7 @@ const ProgressTracker = (() => {
     }
   }
 
-  // When the internet comes back, sync automatically
+  //when the internet comes back, sync automatically
   window.addEventListener("online", () => syncToCloud());
   window.addEventListener("offline", () => notify("offline"));
 
