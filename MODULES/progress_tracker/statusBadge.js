@@ -1,25 +1,26 @@
-// progress_tracker/statusBadge.js
+// status badge at bottom right to show sync state
 window.addEventListener("tracker-status", (e) => {
   let badge = document.getElementById("tracker-badge");
   if (!badge) {
     badge = document.createElement("div");
     badge.id = "tracker-badge";
-    badge.style.cssText = "position:fixed;bottom:12px;right:12px;padding:6px 12px;border-radius:8px;color:white;font-family:sans-serif;font-size:13px;z-index:9999;";
+    badge.style.cssText =
+      "position:fixed;bottom:12px;right:12px;padding:6px 12px;border-radius:8px;color:white;font-family:sans-serif;font-size:13px;z-index:9999;";
     document.body.appendChild(badge);
   }
 
   const state = e.detail;
   if (state === "offline") {
-    badge.textContent = "🔴 Offline Mode – Saving Locally";
+    badge.textContent = "Status: Offline Mode – Saving Locally";
     badge.style.background = "#b71c1c";
   } else if (state === "pending") {
-    badge.textContent = "🟡 Saved Locally – Pending Sync";
+    badge.textContent = "Status: Saved Locally – Pending Sync";
     badge.style.background = "#f57f17";
   } else if (state === "syncing") {
-    badge.textContent = "🔵 Syncing to Cloud...";
+    badge.textContent = "Status: Syncing to Cloud...";
     badge.style.background = "#1565c0";
   } else {
-    badge.textContent = "🟢 Synced to Cloud";
+    badge.textContent = "Status: Synced to Cloud";
     badge.style.background = "#2e7d32";
   }
 });
