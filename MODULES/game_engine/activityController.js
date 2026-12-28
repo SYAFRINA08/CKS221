@@ -1,6 +1,9 @@
 let activities = [];
 let currentIndex = 0;
 let score = 0;
+let totalMistakes = 0;
+const currentChildId = "child_001";
+const currentActivityId = "quiz_activity_01";
 
 const questionCounter = document.getElementById("question-counter");
 const scoreDisplay = document.getElementById("score-display");
@@ -33,6 +36,7 @@ async function loadActivities() {
 function startGame() {
   currentIndex = 0;
   score = 0;
+  totalMistakes = 0;
   quizScreen.classList.remove("hidden");
   resultScreen.classList.add("hidden");
   updateStats();
@@ -83,6 +87,7 @@ function selectAnswer(selectedIndex, selectedBtn) {
     allButtons[current.answerIndex].classList.add("correct");
     feedbackText.textContent = "Not quite! Check the highlighted answer.";
     feedbackText.style.color = "#dc2626";
+    totalMistakes++; 
   }
 
   scoreDisplay.textContent = `Score: ${score}`;
@@ -115,6 +120,16 @@ function showResults() {
   } else {
     resultMessage.textContent = "Good effort! Give it another try.";
   }
+
+  if (typeof ProgressTracker !== "undefined") {
+  ProgressTracker.recordResult({
+    childId: currentChildId,
+    activityId: currentActivityId,
+    score: score,
+    mistakes: totalMistakes,
+    completionStatus: "completed"
+  });
+}
 }
 
 restartBtn.addEventListener("click", startGame);
