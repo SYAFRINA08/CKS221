@@ -1,39 +1,86 @@
+
 {
-  "serviceName": "Game Engine Content Service",
-  "version": "1.0.0",
-  "passingPercentage": 50,
-  "activities": [
-    {
-      "id": 1,
-      "category": "Vocabulary Questions",
-      "question": "When you do not pass a test or exam, you...?",
-      "options": ["fail", "faint", "fall", "lose"],
-      "answerIndex": 0,
-      "points": 5
-    },
-    {
-      "id": 2,
-      "category": "Vocabulary Questions",
-      "question": "The place in a school where food are served?",
-      "options": ["Kitchen", "Canteen", "Buffet", "Dining Room"],
-      "answerIndex": 1,
-      "points": 5
-    },
-    {
-      "id": 3,
-      "category": "Vocabulary Questions",
-      "question": "The place or class to prepare children for school?",
-      "options": ["Clinic", "Childhood", "Kindergarden", "Hospital"],
-      "answerIndex": 2,
-      "points": 5
-    },
-    {
-      "id": 4,
-      "category": "Vocabulary Questions",
-      "question": "Children who study at school are called?",
-      "options": ["Puppets", "Pupils", "Puppils", "Puppies"],
-      "answerIndex": 1,
-      "points": 5
+  "application": {
+    "name": "Sunny Trail",
+    "version": "1.0.0",
+    "description": "Interactive learning adventure for children",
+    "targetAge": {
+      "minimum": 7,
+      "maximum": 13
     }
-  ]
+  },
+
+  "gameSettings": {
+    "allowUnlimitedTime": true,
+    "showTimer": false,
+    "automaticSound": false,
+    "showHints": true,
+    "allowRetry": true,
+    "randomizeQuestions": false
+  },
+
+  "accessibility": {
+    "textToSpeech": true,
+    "calmMode": true,
+    "largeText": true,
+    "reducedMotion": true,
+    "simpleInstructions": true,
+    "positiveFeedback": true
+  },
+
+  "learningCategories": [
+    {
+      "id": "number-forest",
+      "name": "Number Forest",
+      "category": "Mathematics",
+      "icon": "🔢",
+      "enabled": true
+    },
+    {
+      "id": "word-valley",
+      "name": "Word Valley",
+      "category": "Language",
+      "icon": "📚",
+      "enabled": true
+    },
+    {
+      "id": "puzzle-lake",
+      "name": "Puzzle Lake",
+      "category": "Matching",
+      "icon": "🧩",
+      "enabled": true
+    },
+    {
+      "id": "colour-garden",
+      "name": "Colour Garden",
+      "category": "Shapes and Colours",
+      "icon": "🎨",
+      "enabled": true
+    }
+  ],
+
+  "difficultyLevels": [
+    {
+      "id": "easy",
+      "name": "Beginner",
+      "description": "Simple questions with visual support"
+    },
+    {
+      "id": "medium",
+      "name": "Intermediate",
+      "description": "Questions with more challenging activities"
+    },
+    {
+      "id": "hard",
+      "name": "Advanced",
+      "description": "More complex learning activities"
+    }
+  ],
+
+  "rewardSettings": {
+    "enabled": true,
+    "starsPerCorrectAnswer": 1,
+    "showCelebration": true,
+    "penaltyForWrongAnswer": false
+  }
 }

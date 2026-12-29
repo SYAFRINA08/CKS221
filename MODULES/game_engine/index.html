@@ -1,47 +1,204 @@
+
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Game Engine | CKS221</title>
-  <link rel="stylesheet" href="style.css" />
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Sunny Trail - Learning Adventure</title>
+
+    <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
-  <main class="game-container">
-    <header class="game-header">
-      <h1>Interactive Learning Game</h1>
-      <div class="stats-bar">
-        <span id="question-counter">Question 0 / 0</span>
-        <span id="score-display">Score: 0</span>
-      </div>
-      <div class="progress-track">
-        <div id="progress-bar" class="progress-fill"></div>
-      </div>
+
+    <!-- Navigation -->
+    <header class="navbar">
+
+        <div class="logo">
+            ☀️ Sunny Trail
+        </div>
+
+        <nav>
+            <button onclick="showScreen('homeScreen')">
+                🏠 Home
+            </button>
+
+            <button onclick="showScreen('homeScreen')">
+                🗺️ Adventure
+            </button>
+
+            <button onclick="showScreen('rewardsScreen')">
+                🏆 Rewards
+            </button>
+        </nav>
+
+        <div class="star-box">
+            ⭐ <span id="starCount">0</span>
+        </div>
+
     </header>
 
-    <section id="quiz-screen" class="card">
-      <p id="category-badge" class="badge">Loading...</p>
-      <h2 id="question-text">Loading activity...</h2>
-      <div id="options-container" class="options-grid"></div>
-      <p id="feedback-text" class="feedback"></p>
-      <button id="next-btn" class="btn primary hidden">Next Question</button>
-    </section>
+    <main>
 
-    <section id="result-screen" class="card hidden">
-      <h2>Activity Complete!</h2>
-      <p class="final-score-text">Your Final Score: <strong id="final-score">0</strong></p>
-      <p id="result-message"></p>
-      <div class="result-actions">
-        <button id="restart-btn" class="btn primary">Play Again</button>
-        <a href="../user_access/login.html" class="btn secondary">Back to User Profile</a>
-      </div>
-    </section>
-  </main>
+        <!-- HOME SCREEN -->
+        <section id="homeScreen" class="screen">
 
-  <script src="../progress_tracker/localDb.js"></script>
-  <script src="../progress_tracker/progressTracker.js"></script>
-  <script src="../progress_tracker/statusBadge.js"></script>
+            <div class="hero">
 
-  <script src="activityController.js"></script>
+                <div class="hero-content">
+
+                    <h1>
+                        Hello, Explorer! 🦊
+                    </h1>
+
+                    <p>
+                        Are you ready for a fun learning adventure?
+                    </p>
+
+                    <button class="start-button"
+                            onclick="document.getElementById('activityContainer').scrollIntoView()">
+                        🌟 Start Learning
+                    </button>
+
+                </div>
+
+            </div>
+
+            <h2 class="section-title">
+                Choose Your Learning World
+            </h2>
+
+            <div id="activityContainer"
+                 class="activity-grid">
+
+                <p>Loading your learning activities...</p>
+
+            </div>
+
+            <div class="progress-card">
+
+                <h3>🌈 Keep Growing!</h3>
+
+                <p>
+                    You are doing a wonderful job.
+                    Learn at your own pace!
+                </p>
+
+            </div>
+
+        </section>
+
+        <!-- GAME SCREEN -->
+        <section id="gameScreen" class="screen" hidden>
+
+            <div class="game-header">
+
+                <button class="back-button"
+                        onclick="showScreen('homeScreen')">
+                    ← Back to Home
+                </button>
+
+                <button class="break-button"
+                        onclick="showScreen('breakScreen')">
+                    🌿 Take a Break
+                </button>
+
+            </div>
+
+            <div id="questionContainer"
+                 class="question-container">
+
+            </div>
+
+        </section>
+
+        <!-- REWARDS SCREEN -->
+        <section id="rewardsScreen" class="screen" hidden>
+
+            <div class="reward-card">
+
+                <div class="trophy">
+                    🏆
+                </div>
+
+                <h1>My Achievements</h1>
+
+                <h2>
+                    ⭐ <span id="rewardStars">0</span> Stars
+                </h2>
+
+                <p>
+                    Every little step is an achievement!
+                </p>
+
+                <button class="start-button"
+                        onclick="showScreen('homeScreen')">
+                    Continue Learning
+                </button>
+
+            </div>
+
+        </section>
+
+        <!-- BREAK SCREEN -->
+        <section id="breakScreen" class="screen" hidden>
+
+            <div class="reward-card">
+
+                <div class="trophy">🌳</div>
+
+                <h1>Time for a Break!</h1>
+
+                <p>
+                    Relax, take a deep breath
+                    and enjoy your break.
+                </p>
+
+                <button class="start-button"
+                        onclick="showScreen('homeScreen')">
+                    I'm Ready!
+                </button>
+
+            </div>
+
+        </section>
+
+        <!-- ERROR SCREEN -->
+        <section id="errorScreen" class="screen" hidden>
+
+            <div class="reward-card">
+
+                <h1>🌧️ Oops!</h1>
+
+                <p>
+                    Something went wrong.
+                    Let's try again.
+                </p>
+
+                <button class="start-button"
+                        onclick="loadActivities()">
+                    Try Again
+                </button>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <footer>
+
+        <p>
+            🌈 Sunny Trail - Learning at Your Own Pace
+        </p>
+
+    </footer>
+
+    <script src="activityController.js"></script>
+
 </body>
 </html>
