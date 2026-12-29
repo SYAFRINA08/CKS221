@@ -29,18 +29,28 @@ if (selectedRole === "Student") {
 }
 
 // Display student profiles
-function displayProfiles() {
+async function displayProfiles() {
 
     const profileContainer =
         document.getElementById("student-profiles");
 
     profileContainer.innerHTML = "";
 
-    const students = users.filter(function(user) {
+   let students;
 
-        return user.role === "Student";
+try {
 
-    });
+    students = await getStudentProfiles();
+
+}  catch (error) {
+
+    console.error(error);
+
+    message.textContent = "Unable to connect to server.";
+
+    return;
+
+}
 
     students.forEach(function(student) {
 
@@ -140,7 +150,7 @@ pinInput.addEventListener("input", function() {
 
 // Student login
 document.getElementById("student-form").addEventListener(
-    "submit", function(event) {
+    "submit", async function(event) {
 
     event.preventDefault();
 
@@ -162,11 +172,23 @@ document.getElementById("student-form").addEventListener(
 
     }
 
-    const user = authenticateUser(
+    let user;
+
+try {
+
+    user = await authenticateUser(
         selectedStudent.userName,
         pin,
         "Student"
     );
+
+} catch (error) {
+     console.error(error);
+    message.textContent = "Unable to connect to server.";
+
+    return;
+
+}
 
     if (user) {
 
@@ -195,7 +217,7 @@ document.getElementById("student-form").addEventListener(
 
 // Teacher login
 document.getElementById("login-form").addEventListener(
-    "submit", function(event) {
+    "submit", async function(event) {
 
     event.preventDefault();
 
@@ -205,11 +227,23 @@ document.getElementById("login-form").addEventListener(
     const password =
         document.getElementById("password").value;
 
-    const user = authenticateUser(
+    let user;
+
+try {
+
+    user = await authenticateUser(
         username,
         password,
         "Teacher"
     );
+
+} catch (error) {
+
+    message.textContent = "Unable to connect to server.";
+
+    return;
+
+}
 
     if (user) {
 
@@ -221,7 +255,7 @@ document.getElementById("login-form").addEventListener(
 
         sessionStorage.removeItem("currentImage");
 
-        window.location.href = "teacher_dashboard.html";
+        window.location.href = "../teacher_dashboard/teacher_dashboard.html";
 
     } else {
 
