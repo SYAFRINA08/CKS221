@@ -11,6 +11,7 @@
     <title>Sunny Trail - Learning Adventure</title>
 
     <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="../user_access/accessibility.css">
 </head>
 
 <body>
@@ -198,7 +199,16 @@
 
     </footer>
 
-    <script src="activityController.js"></script>
+    <script src="../user_access/auth.js"></script>
 
+<script>
+    requireRole("Student");
+</script>
+
+<script src="../user_access/accessibility.js"></script>
+<script src="activityController.js"></script>
+    
+
+</script>
 </body>
 </html>
