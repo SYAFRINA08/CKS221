@@ -221,7 +221,7 @@ document.getElementById("login-form").addEventListener(
 
         sessionStorage.removeItem("currentImage");
 
-        window.location.href = "teacher_dashboard.html";
+        window.location.href = "../teacher_dashboard/teacher_dashboard.html";
 
     } else {
 
