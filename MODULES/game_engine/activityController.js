@@ -312,9 +312,12 @@ function showCompletion() {
 
 // Update stars
 function updateStars() {
+    document.getElementById("starCount").textContent = stars;
 
-    document.getElementById("starCount").textContent =
-        stars;
+    const rewardStars = document.getElementById("rewardStars");
+    if (rewardStars) {
+        rewardStars.textContent = stars;
+    }
 }
 
 // Save progress
@@ -333,12 +336,15 @@ function saveProgress() {
 
 // Navigation
 function showScreen(screenID) {
-
     document.querySelectorAll(".screen").forEach(screen => {
         screen.hidden = true;
     });
 
     document.getElementById(screenID).hidden = false;
+
+    if (screenID === "rewardsScreen") {
+        updateStars();
+    }
 
     window.scrollTo(0, 0);
 }
