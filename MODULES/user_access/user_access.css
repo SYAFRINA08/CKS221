@@ -111,6 +111,29 @@ footer { padding: 25px 10px 8px; text-align: center; font-size: .95rem; font-wei
 .teacher-role { background: #cdeaff; border-color: #83b9e4; box-shadow: 0 5px #83b9e4; }
 .rewards-card { background: #ffedaf; border-color: #e8b852; box-shadow: 0 5px #e8b852; }
 .login-layout { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); border: 4px solid var(--surface); border-radius: 28px; overflow: hidden; background: var(--surface); box-shadow: 0 6px var(--shadow); }
+/* Center login layout in accessibility modes */
+.calm-mode .login-layout,
+.dark-theme .login-layout,
+.high-contrast .login-layout {
+    grid-template-columns: 1fr;
+}
+
+/* Remove empty scenery section */
+.calm-mode .login-scenery,
+.dark-theme .login-scenery,
+.high-contrast .login-scenery {
+    display: none;
+}
+
+/* Center login content */
+.calm-mode .login-card,
+.dark-theme .login-card,
+.high-contrast .login-card {
+    width: 100%;
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 40px 25px;
+}
 .login-scenery { background: #73cbed url("images/adventure.png") 19% center / cover no-repeat; min-height: 570px; }
 .login-card { padding: clamp(20px, 4vw, 36px); text-align: center; }
 .login-card h1 { font-size: clamp(1.9rem, 3vw, 2.7rem); margin-bottom: 15px; }
@@ -126,6 +149,14 @@ footer { padding: 25px 10px 8px; text-align: center; font-size: .95rem; font-wei
     border-radius: 22px;
     padding: 20px 10px;
     font-size: 1.3rem;
+}
+.student-profile-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    text-align: center;
 }
 .student-profile-btn:nth-child(3n+2) { background: #e6f3ce; }
 .student-profile-btn:nth-child(3n) { background: #ece2ff; }
@@ -158,13 +189,30 @@ body.calm-mode { background: #edf5f2; --surface: #fff; --panel: #f8fbf9; --borde
 .calm-mode .profile-btn, .calm-mode .student-menu-btn, .calm-mode .student-profile-btn, .calm-mode .key-action { background: #e5f0ea; border-color: #b0c8bc; box-shadow: 0 4px #b0c8bc; }
 /* Dark theme and high contrast override the bright palette */
 body.dark-theme { background: #18252e; color: #f0f6fa; --surface: #263945; --panel: #263945; --border: #526d7c; --shadow: #14212b; --green: #435f49; --green-edge: #75937a; --blue: #374d5e; --blue-edge: #6c899a; }
-.dark-theme .adventure-hero, .dark-theme .login-scenery { background: #1b303e; }
+.dark-theme .adventure-hero, .dark-theme .login-scenery { background: #1b303e;}
+.dark-theme .adventure-hero {
+    justify-content: center;
+    align-items: center;
+}
+
+.dark-theme .hero-panel {
+    text-align: center;
+}
 .dark-theme .brand, .dark-theme .brand strong, .dark-theme .hero-panel h1 span { color: #b7e5ff; }
 .dark-theme button, .dark-theme .small-btn { color: #fff; background: #374d5e; border-color: #7996a7; box-shadow: 0 4px #526d7c; }
 .dark-theme .start-btn { background: #435f49; }
 .dark-theme #message { color: #ffb8a7; }
 body.high-contrast { color: #fff937; background: #000; --surface: #000; --panel: #000; --border: #fff937; --shadow: #000; --green: #000; --green-edge: #fff937; --blue: #000; --blue-edge: #fff937; }
 .high-contrast .adventure-hero, .high-contrast .login-scenery { background: #000; }
+.high-contrast .adventure-hero {
+    justify-content: center;
+    align-items: center;
+}
+
+.high-contrast .hero-panel {
+    text-align: center;
+    box-shadow: none;
+}
 .high-contrast .brand, .high-contrast .brand strong, .high-contrast .hero-panel h1 span, .high-contrast #message { color: #fff937; }
 .high-contrast button, .high-contrast .small-btn, .high-contrast input { color: #fff937; background: #000; border: 2px solid #fff937; box-shadow: none; }
 .high-contrast button:focus-visible, .high-contrast input:focus-visible, .high-contrast a:focus-visible { outline-color: #fff; }
@@ -175,6 +223,7 @@ body.high-contrast { color: #fff937; background: #000; --surface: #000; --panel:
     .hero-panel { width: min(100%, 390px); }
     .preference-buttons { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .login-layout { grid-template-columns: 1fr; }
+
     .login-scenery { min-height: 170px; background-position: 10% 47%; }
 }
 @media (max-width: 480px) {
