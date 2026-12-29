@@ -5,15 +5,12 @@ window.AudioFeedbackPlayer = class AudioFeedbackPlayer {
     this.muted = false;
   }
 
-  ensureContext() {
-    if (!this.ctx) {
-      const AudioCtx = window.AudioContext || window.webkitAudioContext;
-      if (AudioCtx) this.ctx = new AudioCtx();
-    }
-    if (this.ctx && this.ctx.state === "suspended") {
-      this.ctx.resume().catch(() => {});
-    }
+ ensureContext() {
+  if (!this.ctx) {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (AudioCtx) this.ctx = new AudioCtx();
   }
+}
 
   async preload(entries = []) {
     this.ensureContext();
@@ -37,6 +34,9 @@ window.AudioFeedbackPlayer = class AudioFeedbackPlayer {
     if (this.muted) return;
     this.ensureContext();
     if (!this.ctx) return;
+if (this.ctx.state === "suspended") {
+  this.ctx.resume().catch(() => {});
+}
 
     const buffer = this.buffers.get(key);
     if (buffer) {
