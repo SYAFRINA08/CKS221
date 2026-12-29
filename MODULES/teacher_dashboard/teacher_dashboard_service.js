@@ -1,10 +1,10 @@
 // Data + offline resilience layer. No screen code here.
 const TeacherService = (() => {
-  const API_BASE = (typeof window !== "undefined" && window.PPDK_CONFIG?.apiBaseUrl) || "http://localhost:3001";
+  const API_BASE = (typeof window !== "undefined" && window.PPDK_CONFIG?.apiBaseUrl) || (typeof location !== "undefined" && location.port === "3001" ? "" : "http://localhost:3001");
   const CACHE_KEY = "ppdk_teacher_cache_v3";
   const STUDENTS_KEY = "ppdk_teacher_students_v3";
   const LESSONS_KEY = "ppdk_lessons_v3";
-  const QUEUE_KEY = "ppdk_teacher_queue_v3";
+  const DIRTY_KEY = "ppdk_teacher_dirty"; // lesson changes not yet on the server
 
   // Local calendar date as YYYY-MM-DD
   function isoDate(d = new Date()) {
@@ -215,53 +215,40 @@ const TeacherService = (() => {
   }
 
   async function getLessons() {
+    await flushQueue(); // send offline edits first so they are not overwritten
+    if (!read(DIRTY_KEY, false)) {
+      try {
+        const server = await api("/api/teacher/lessons");
+        if (Array.isArray(server)) {
+          write(LESSONS_KEY, server);
+          return { lessons: rollSamples(server), source: "live" };
+        }
+      } catch (e) { /* offline or nothing saved yet */ }
+    }
     const local = read(LESSONS_KEY, null);
-    try {
-      const server = await api("/api/teacher/lessons");
-      if (Array.isArray(server) && server.length) {
-        write(LESSONS_KEY, server);
-        return { lessons: server, source: "live" };
-      }
-    } catch (e) { /* offline */ }
-    if (local?.length) return { lessons: rollSamples(local), source: "saved" };
+    if (local) return { lessons: rollSamples(local), source: "saved" }; // may be empty on purpose
     write(LESSONS_KEY, DEFAULT_LESSONS);
     return { lessons: DEFAULT_LESSONS, source: "sample" };
   }
 
+  // real results from the server (or its last copy) plus everything played on this device
   async function getAttempts(childId = null) {
     let server = [];
     let source = "live";
     try {
-      const path = childId
-        ? `/api/teacher/students/${encodeURIComponent(childId)}/progress`
-        : "/api/progress/all";
-      const res = await fetch(apiUrl(path), {
-        headers: authHeaders(),
-        signal: timeoutSignal()
-      });
-      if (!res.ok) throw new Error("Server " + res.status);
-      server = await res.json();
-      if (!Array.isArray(server)) throw new Error("Unexpected server data");
+      server = await api("/api/teacher/progress/all");
       write(CACHE_KEY, server);
     } catch (e) {
-      const cached = read(CACHE_KEY, null);
-      if (cached?.length) { server = cached; source = "saved"; }
-      else { server = DEFAULT_ATTEMPTS; source = "sample"; }
+      server = read(CACHE_KEY, []);
+      source = "saved";
     }
 
-    let pending = [];
-    try { pending = await LocalDb.getPending(); } catch (e) {}
+    let local = [];
+    try { local = await LocalDb.getAll(); } catch (e) {}
 
-    const combined = mergeAttempts(server, pending)
-      .filter(a => !childId || a.childId === childId);
-
-    if (!combined.length) {
-      const fallback = childId
-        ? DEFAULT_ATTEMPTS.filter(a => a.childId === childId)
-        : DEFAULT_ATTEMPTS;
-      return { attempts: fallback, source: "sample" };
-    }
-    return { attempts: combined, source };
+    let combined = mergeAttempts(server, local);
+    if (!combined.length) { combined = DEFAULT_ATTEMPTS; source = "sample"; }
+    return { attempts: combined.filter(a => !childId || a.childId === childId), source };
   }
 
   function accuracy(correct, mistakes) {
@@ -386,72 +373,39 @@ const TeacherService = (() => {
     return [...totals].map(([id, score]) => ({ id, score })).sort((a, b) => b.score - a.score);
   }
 
-  function enqueue(op) {
-    const q = read(QUEUE_KEY, []);
-    q.push(op);
-    write(QUEUE_KEY, q);
+  // the whole lesson list is sent, so repeating a send is harmless
+  async function flushQueue() {
+    if (!read(DIRTY_KEY, false)) return 0;
+    try {
+      await api("/api/teacher/lessons", { method: "PUT", body: JSON.stringify(read(LESSONS_KEY, [])) });
+      write(DIRTY_KEY, false);
+      try { localStorage.removeItem(DIRTY_KEY); } catch (e) {}
+      return 0;
+    } catch (e) { return 1; }
+  }
+
+  async function storeLessons(lessons) {
+    write(LESSONS_KEY, lessons);
+    write(DIRTY_KEY, true);
+    return (await flushQueue()) > 0;
   }
 
   async function saveLesson(lesson) {
     lesson.edited = true;
-    const lessons = read(LESSONS_KEY, DEFAULT_LESSONS);
-    const idx = lessons.findIndex(l => l.id === lesson.id);
-    if (idx >= 0) lessons[idx] = lesson; else lessons.push(lesson);
-    write(LESSONS_KEY, lessons);
-
-    try {
-      await api("/api/teacher/lessons", {
-        method: "POST",
-        body: JSON.stringify(lesson)
-      });
-      return { saved: true, queued: false };
-    } catch (e) {
-      enqueue({ op: "saveLesson", lesson });
-      return { saved: true, queued: true };
-    }
+    const lessons = read(LESSONS_KEY, DEFAULT_LESSONS).filter(l => l.id !== lesson.id);
+    lessons.push({ ...lesson, savedAt: Date.now() });
+    return { saved: true, queued: await storeLessons(lessons) };
   }
 
   async function deleteLesson(id) {
     const lessons = read(LESSONS_KEY, DEFAULT_LESSONS).filter(l => l.id !== id);
-    write(LESSONS_KEY, lessons);
-
-    try {
-      await api(`/api/teacher/lessons/${encodeURIComponent(id)}`, { method: "DELETE" });
-      return { deleted: true, queued: false };
-    } catch (e) {
-      enqueue({ op: "deleteLesson", id });
-      return { deleted: true, queued: true };
-    }
-  }
-
-  async function flushQueue() {
-    const queue = read(QUEUE_KEY, []);
-    if (!queue.length) return 0;
-    const remaining = [];
-    for (const item of queue) {
-      try {
-        if (item.op === "saveLesson") {
-          await api("/api/teacher/lessons", {
-            method: "POST",
-            body: JSON.stringify(item.lesson)
-          });
-        } else if (item.op === "deleteLesson") {
-          await api(`/api/teacher/lessons/${encodeURIComponent(item.id)}`, {
-            method: "DELETE"
-          });
-        }
-      } catch (e) {
-        remaining.push(item);
-      }
-    }
-    write(QUEUE_KEY, remaining);
-    return remaining.length;
+    return { deleted: true, queued: await storeLessons(lessons) };
   }
 
   async function getPendingCount() {
     let local = [];
     try { local = await LocalDb.getPending(); } catch (e) {}
-    return local.length + read(QUEUE_KEY, []).length;
+    return local.length + (read(DIRTY_KEY, false) ? 1 : 0);
   }
 
   function toCsv(rows) {

@@ -1063,3 +1063,198 @@ body.ppdk-app .quiz-row { grid-template-columns: 1fr; justify-items: center; ali
 .pie { width: 120px; height: 120px; border-radius: 50%; background: conic-gradient(#3c9d54 0 var(--right), #e89a2c var(--right) 100%); print-color-adjust: exact; -webkit-print-color-adjust: exact; }
 .high-contrast .pie { background: conic-gradient(#fff937 0 var(--right), #555 var(--right) 100%); border: 2px solid #fff937; }
 .high-contrast .key.bad { background: #555; border: 1px solid #fff937; }
+
+[hidden] { display: none !important; }
+/* ===== top bar ===== */
+.top-bar { justify-content: flex-end; position: relative; z-index: 5; }
+[data-tip] { position: relative; }
+[data-tip]:hover::after, [data-tip]:focus-visible::after { content: attr(data-tip); position: absolute; top: calc(100% + 6px); left: 50%; transform: translateX(-50%); white-space: nowrap; background: #1f2937; color: #fff; font-size: 0.75rem; padding: 4px 10px; border-radius: 8px; }
+.exit-btn { border-radius: 50%; }
+.hero-banner { justify-content: flex-start; min-height: 110px; }
+.hero-photo, .face, img.avatar-dot { object-fit: cover; border-radius: 50%; }
+.hero-photo { width: 96px; height: 96px; border: 4px solid var(--surface); box-shadow: var(--shadow); }
+.face { width: 44px; height: 44px; flex-shrink: 0; }
+.confirm-box { border: 2px solid var(--border); border-radius: var(--radius-xl); background: var(--surface); color: var(--text); padding: 26px 34px; text-align: center; }
+.confirm-box::backdrop { background: rgba(0,0,0,.5); }
+.confirm-box .form-actions { justify-content: center; }
+select, input[type="search"] { font: inherit; min-height: 42px; border-radius: 12px; border: 2px solid var(--border); background: var(--surface); color: var(--text); padding: 6px 12px; max-width: 100%; }
+
+/* ===== calendar ===== */
+.calendar-box { border: 2px solid var(--border); background: var(--surface); }
+.calendar-header { font-size: 1.1rem; }
+.cal-day { aspect-ratio: auto; min-height: 48px; border-radius: 12px; background: var(--surface-soft); align-content: center; }
+.cal-day:hover { border-color: var(--purple); }
+.cal-day.today { box-shadow: none; border-color: var(--purple); }
+.dots { display: flex; gap: 3px; height: 6px; }
+.dots i { width: 6px; height: 6px; border-radius: 50%; background: #e0a100; }
+.day-title { margin: 0 0 10px; }
+.day-lesson-item { border: 0; border-left: 6px solid var(--purple); color: var(--text); font: inherit; text-align: left; width: 100%; }
+.day-lesson-item.green { border-color: #4fc26b; }
+.day-lesson-item.yellow { border-color: #e0a100; }
+.day-lesson-item small { display: block; color: var(--muted); }
+.secondary-grid { align-items: start; grid-template-columns: 1.2fr 1.2fr .8fr; }
+.secondary-grid .cal-day { min-height: 36px; padding: 0; }
+
+/* ===== students, charts, leaderboard ===== */
+.student-prog-row, .leader-row, .student-tab { border: 2px solid transparent; font: inherit; color: var(--text); cursor: pointer; }
+.student-prog-row, .leader-row { width: 100%; text-align: left; }
+.student-tabs { display: flex; flex-wrap: wrap; gap: 12px; }
+.student-tab { display: flex; align-items: center; gap: 10px; background: var(--surface); border-color: var(--border); border-radius: 999px; padding: 6px 18px 6px 6px; font-weight: 800; }
+.student-tab.selected { border-color: var(--purple); background: var(--purple-soft); }
+.stat-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.stat { background: var(--surface); border: 2px solid var(--border); border-radius: var(--radius-lg); padding: 12px; text-align: center; }
+.stat span { display: block; color: var(--muted); font-weight: 800; font-size: .85rem; }
+.stat strong { font-size: 1.6rem; }
+.chart-title { margin: 14px 0 6px; font-size: .95rem; }
+.week-bars { height: auto; align-items: stretch; }
+.week-plot { width: 100%; height: 110px; display: flex; align-items: flex-end; justify-content: center; border-bottom: 2px solid var(--muted); background: repeating-linear-gradient(to top, transparent 0 26px, var(--border) 26px 27.5px); }
+.week-bar { max-width: 34px; }
+.pie { width: 160px; height: 160px; border-radius: 50%; flex-shrink: 0; }
+.class-progress-body { flex-wrap: wrap; margin-bottom: 12px; }
+.leader-row { display: flex; align-items: center; gap: 12px; background: var(--surface-soft); border-radius: 14px; padding: 12px; }
+.medal { font-size: 1.5rem; min-width: 30px; text-align: center; }
+.leader-info { flex: 1; display: grid; gap: 3px; }
+.leader-info .progress-track, .leader-info .progress-fill { display: block; }
+.leader-info .progress-track { flex: none; }
+.points { font-weight: 900; white-space: nowrap; }
+.filter-bar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+.filter-bar input { flex: 1; min-width: 200px; }
+#question-list { overflow-x: auto; }
+.tag { font-size: .72rem; font-weight: 900; border-radius: 999px; padding: 2px 8px; border: 2px solid var(--border); white-space: nowrap; }
+.empty { color: var(--muted); font-weight: 700; }
+@media (max-width: 1100px) { .secondary-grid { grid-template-columns: 1fr; } }
+.dark-theme .learning-map-card, .dark-theme .learning-map-card * { --text: #1f2d3d; }
+.dark-theme .learning-map-card h2, .dark-theme .learning-map-card h3 { color: #1f2d3d; }
+.lesson-illustration span { font-size: 1.7rem; white-space: nowrap; }
+.class-pie { width: 160px; height: 160px; border-radius: 50%; flex-shrink: 0; }
+.quiz-bar .bar { background: var(--blue-edge); }
+.high-contrast .day-lesson-item, .high-contrast .leader-row { border: 2px solid var(--border); }
+
+/* ===== home: medium menu cards and quote note ===== */
+body.ppdk-app .home-grid .home-tile { min-height: 0; padding: 14px 20px; gap: 14px; }
+.home-grid .home-tile .tile-icon { width: 56px; height: 56px; font-size: 1.7rem; }
+.home-grid .home-tile .tile-text strong { font-size: 1.3rem; }
+.home-grid .home-tile .tile-text span { font-size: .9rem; }
+.home-grid .home-tile .tile-count strong { font-size: 1.6rem; }
+.home-grid .home-tile .tile-count span { font-size: .85rem; }
+.home-grid .home-tile .tile-arrow { font-size: 1.3rem; }
+.quote-note { margin: 18px 0 0; padding: 14px 16px 14px 46px; position: relative; background: var(--surface-soft); border: 2px solid var(--border); border-left: 6px solid var(--purple); border-radius: var(--radius-md); color: var(--muted); font-weight: 700; font-size: .9rem; font-style: italic; line-height: 1.5; }
+.quote-note::before { content: "“"; position: absolute; left: 12px; top: 4px; font: normal 2.6rem Georgia, serif; color: var(--purple); }
+
+/* Sidebar dropdowns */
+.nav-group { display: flex; flex-direction: column; gap: 6px; }
+.nav-item .chevron { margin-left: auto; }
+.nav-item[aria-expanded="true"] .chevron { transform: rotate(180deg); }
+.sub-nav { display: flex; flex-direction: column; gap: 4px; margin-left: 22px; padding-left: 10px; border-left: 3px solid var(--border); }
+.sub-nav[hidden] { display: none; }
+body.ppdk-app .sub-item { min-height: 44px; margin: 0; padding: 8px 12px; border: 0; border-radius: 12px; box-shadow: none; background: transparent; color: var(--text); font: inherit; font-weight: 800; text-align: left; cursor: pointer; }
+body.ppdk-app .sub-item:hover { background: var(--surface-soft); }
+body.ppdk-app .sub-item.active { background: var(--purple-soft); outline: 2px solid var(--purple); outline-offset: -2px; }
+body.ppdk-app .link-btn { margin: 0; padding: 6px 0; min-height: 0; border: 0; box-shadow: none; background: none; text-decoration: underline; text-align: left; }
+.quiz-total { margin: 4px 0 8px; font-weight: 900; }
+.table-scroll { overflow-x: auto; }
+.ppdk-table td { vertical-align: top; }
+.ppdk-table summary { cursor: pointer; font-weight: 800; }
+.ppdk-table ol { margin: 8px 0 0; padding-left: 20px; }
+
+/* Student search and single pie chart */
+.student-list { display: flex; flex-wrap: wrap; gap: 10px; max-height: 190px; overflow-y: auto; padding: 4px; margin-bottom: 14px; }
+body.ppdk-app .student-choice { display: flex; align-items: center; gap: 10px; min-height: 52px; margin: 0; padding: 6px 16px 6px 8px; border: 2px solid var(--border); border-radius: 999px; box-shadow: none; background: var(--surface-soft); color: var(--text); font: inherit; font-weight: 800; cursor: pointer; }
+body.ppdk-app .student-choice.active { border-color: var(--purple); background: var(--purple-soft); outline: 2px solid var(--purple); }
+body.ppdk-app .student-choice[hidden] { display: none; }
+.student-choice img { width: 38px; height: 38px; border-radius: 50%; object-fit: cover; }
+.student-pie { display: grid; justify-items: center; gap: 8px; }
+.student-pie .pie { width: 180px; height: 180px; }
+.student-pie strong { font-size: 2rem; }
+
+/* =====================================================================
+   Theme shared with the User Access module (user_access.css).
+   Colours, font, borders and shadows only: no layout changes.
+   High contrast keeps its own rules.
+   ===================================================================== */
+body.ppdk-app:not(.high-contrast) {
+  --bg-sky-1: #e6f8fc; --bg-sky-2: #e6f8fc;
+  --surface: #fff; --surface-soft: #f3fbfd; --panel: #fffef2;
+  --text: #244653; --muted: #4f6b76;
+  --border: #b9e2ec; --card-shadow: #acd5df;
+  --purple: #0f6f9e; --purple-soft: #d9efff; --purple-edge: #0b5679;
+  --green: #83cc40; --green-edge: #4e9e28; --green-soft: #d9f3ad;
+  --yellow-soft: #ffedaf; --yellow-edge: #e8b852;
+  --blue-soft: #d9efff; --blue-edge: #a5cfdf;
+  --radius-xl: 22px; --radius-lg: 18px; --radius-md: 13px;
+}
+body.ppdk-app.dark-theme:not(.high-contrast) {
+  --bg-sky-1: #18252e; --bg-sky-2: #18252e;
+  --surface: #263945; --surface-soft: #2e4453; --panel: #263945;
+  --text: #f0f6fa; --muted: #c2d3de;
+  --border: #526d7c; --card-shadow: #14212b;
+  --purple: #2b7da8; --purple-soft: #374d5e; --purple-edge: #6c899a;
+  --green: #435f49; --green-edge: #75937a; --green-soft: #33493a;
+  --yellow-soft: #4a4028; --blue-soft: #374d5e; --blue-edge: #6c899a;
+}
+body.ppdk-app.calm-mode:not(.dark-theme):not(.high-contrast) {
+  --bg-sky-1: #edf5f2; --bg-sky-2: #edf5f2;
+  --surface-soft: #f8fbf9; --panel: #f8fbf9;
+  --border: #c1d6cc; --card-shadow: #b7cfc3;
+  --purple: #4d6b60; --purple-soft: #e7efeb; --purple-edge: #3c554c;
+  --green: #d5e8dc; --green-edge: #9ebcab; --green-soft: #e5f0ea;
+  --yellow-soft: #e5f0ea; --yellow-edge: #b0c8bc;
+  --blue-soft: #e7efeb; --blue-edge: #b0c8bc;
+}
+
+body.ppdk-app { font-family: "Trebuchet MS", Arial, sans-serif; }
+body.ppdk-app:not(.high-contrast) .bg-scene { display: none; }
+body.ppdk-app:not(.high-contrast) .brand-text strong { color: #41872e; }
+body.ppdk-app.dark-theme:not(.high-contrast) .brand-text strong { color: #b7e5ff; }
+
+/* Cards look like the User Access header and panels */
+body.ppdk-app:not(.high-contrast) :is(.sidebar, .hero-banner, .panel-card) {
+  background: var(--surface); border: 2px solid var(--border); border-radius: 22px; box-shadow: 0 4px var(--card-shadow);
+}
+
+/* Buttons: soft blue with a solid bottom edge */
+body.ppdk-app:not(.high-contrast) :is(.btn, .tab, .icon-btn, .pref-btn, .student-choice) {
+  background: var(--blue-soft); border: 2px solid var(--blue-edge); border-radius: 18px; box-shadow: 0 4px var(--blue-edge); color: var(--text);
+}
+body.ppdk-app:not(.high-contrast) :is(.btn.primary, .btn.green, .tab.active, .nav-item.active) {
+  background: var(--green); border: 2px solid var(--green-edge); box-shadow: 0 4px var(--green-edge); color: #183d21;
+}
+body.ppdk-app.dark-theme:not(.high-contrast) :is(.btn.primary, .btn.green, .tab.active, .nav-item.active) { color: #fff; }
+body.ppdk-app:not(.high-contrast) :is(.sub-item.active, .student-choice.active, .cal-day.selected) {
+  background: var(--green-soft); border-color: var(--green-edge); outline-color: var(--green-edge); color: var(--text);
+}
+body.ppdk-app:not(.high-contrast) button:focus-visible { outline: 4px solid #16658e; outline-offset: 4px; }
+
+/* Coloured cards use the same tints as the role buttons */
+body.ppdk-app:not(.high-contrast) .home-tile.lilac { background: var(--blue-soft); border-color: #83b9e4; box-shadow: 0 5px #83b9e4; color: var(--text); }
+body.ppdk-app:not(.high-contrast) .home-tile.mint { background: var(--green-soft); border-color: #8fc652; box-shadow: 0 5px #8fc652; color: var(--text); }
+body.ppdk-app:not(.high-contrast) .mini-lesson-card.purple { background: var(--blue-soft); border-color: var(--blue-edge); }
+body.ppdk-app:not(.high-contrast) .mini-lesson-card.green { background: var(--green-soft); border-color: var(--green-edge); }
+body.ppdk-app:not(.high-contrast) .mini-lesson-card.yellow { background: var(--yellow-soft); border-color: var(--yellow-edge); }
+body.ppdk-app:not(.high-contrast) .time-pill { background: var(--purple); color: #fff; }
+body.ppdk-app:not(.high-contrast) .progress-fill { background: var(--green-edge); }
+body.ppdk-app:not(.high-contrast) .link-btn { color: var(--text); }
+
+/* Cartoon scenery (same artwork as User Access). Home only: working
+   screens stay plain so nothing competes with the teacher's task.
+   Calm View and High Contrast leave the picture out. */
+body.ppdk-app:not(.high-contrast):not(.calm-mode):has(.nav-item[data-nav="home"].active) .hero-banner {
+  min-height: 300px;
+  align-items: center;
+  justify-content: flex-end;
+  background: #73cbed url("../user_access/images/adventure.png") center 62% / cover no-repeat;
+  border: 5px solid var(--surface);
+  border-radius: 30px;
+  box-shadow: 0 7px var(--card-shadow);
+}
+body.ppdk-app.dark-theme:not(.high-contrast):not(.calm-mode):has(.nav-item[data-nav="home"].active) .hero-banner {
+  background-image: linear-gradient(rgba(24,37,46,.45), rgba(24,37,46,.45)), url("../user_access/images/adventure.png");
+}
+body.ppdk-app:not(.high-contrast):not(.calm-mode):has(.nav-item[data-nav="home"].active) .hero-left {
+  max-width: min(100%, 560px);
+  padding: 16px 22px;
+  background: var(--panel);
+  border: 3px solid var(--surface);
+  border-radius: 26px;
+  box-shadow: 0 6px #294b5530;
+}
