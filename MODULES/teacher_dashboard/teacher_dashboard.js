@@ -41,12 +41,34 @@ function escapeHtml(str) {
     .replace(/"/g, "&quot;");
 }
 
-function setHero(title, subtitle) {
+const PHOTOS = {
+  Student01: "../user_access/images/ahmad.jpg",
+  Student02: "../user_access/images/khadijah.jpeg",
+  Student03: "../user_access/images/steve.jpeg"
+};
+const photo = (id, cls = "face") => `<img class="${cls}" src="${PHOTOS[id] || "../user_access/images/student.png"}" alt="">`;
+
+// avatar: "teacher" (home), a student id (student progress) or nothing
+function setHero(title, subtitle, avatar) {
   $("hero-title").textContent = title;
   $("hero-subtitle").textContent = subtitle;
+  $("hero-teacher").hidden = avatar !== "teacher";
+  $("hero-photo").hidden = !PHOTOS[avatar];
+  if (PHOTOS[avatar]) $("hero-photo").src = PHOTOS[avatar];
 }
 
 function setActiveNav(name) {
+  const current = { lessons: state.lessonTab, progress: state.progressView }[name];
+  document.querySelectorAll(".nav-group").forEach(group => {
+    const open = group.dataset.group === name;
+    group.querySelector(".nav-item").setAttribute("aria-expanded", open);
+    group.querySelector(".sub-nav").hidden = !open;
+    group.querySelectorAll("[data-sub]").forEach(b => {
+      const here = open && b.dataset.sub === current;
+      b.classList.toggle("active", here);
+      if (here) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
+    });
+  });
   state.nav = name;
   document.querySelectorAll(".nav-item").forEach(btn => {
     btn.classList.toggle("active", btn.dataset.nav === name);
@@ -76,7 +98,7 @@ function assignedAvatars(assigned) {
   const list = (!assigned || assigned.includes("all"))
     ? state.students
     : assigned.map(id => state.students.find(s => s.id === id) || { avatar: "🧒", name: id });
-  return list.slice(0, 3).map(s => `<span class="avatar-dot">${s.avatar || "🧒"}</span>`).join("");
+  return list.slice(0, 3).map(s => photo(s.id, "avatar-dot")).join("");
 }
 
 function lessonEmoji(les) {
@@ -95,30 +117,16 @@ async function refreshData() {
   state.students = st.students;
   state.lessons = le.lessons;
   state.attempts = at.attempts;
-  state.source = at.source;
+  $("data-note").hidden = at.source !== "sample";
   if (!state.students.find(s => s.id === state.selectedStudentId)) {
     state.selectedStudentId = state.students[0]?.id || "Student01";
   }
-  updateSyncChip();
-}
-
-async function updateSyncChip() {
-  const pending = await TeacherService.getPendingCount();
-  const chip = $("sync-pill");
-  const live = navigator.onLine && pending === 0 && state.source === "live";
-  chip.dataset.state = live ? "online" : "offline";
-  chip.textContent = pending ? `Sync (${pending})`
-    : !navigator.onLine ? "Offline"
-    : { live: "Synced", saved: "Saved copy", sample: "Sample data" }[state.source];
-  $("sync-status").textContent = pending
-    ? `${pending} pending offline record(s).`
-    : state.source === "live" ? "All records synced." : "Not connected to live records.";
 }
 
 /* ================= HOME ================= */
 function renderHome() {
   setActiveNav("home");
-  setHero("Hi, Teacher!", "Let’s create a fun and inclusive learning journey ✨");
+  setHero("Hi, Teacher!", "Let’s create a fun and inclusive learning journey ✨", "teacher");
   const today = state.lessons.filter(l => l.date === TeacherService.isoDate());
   const { rows, overall } = TeacherService.classSubjectAverages(state.attempts);
   const tile = (go, colour, icon, title, text, count, unit) => `
@@ -151,7 +159,7 @@ function renderHome() {
               <div class="progress-track"><div class="progress-fill" style="width:${r.avg}%"></div></div></div>`).join("")}
           </div>
         </div>
-        <p class="hint">Correct answers ÷ all answers in each subject. Overall is the average of the subjects.</p>
+        <blockquote class="quote-note">Correct answers ÷ all answers in each subject. Overall is the average of the subjects.</blockquote>
       </article>
     </section>`;
   bindGo();
@@ -204,11 +212,10 @@ function renderLessons() {
 
   ROOT.innerHTML = `
     <div class="tab-bar no-print">
-      ${tabs([["today", "Today"], ["students", "Students"], ["calendar", "Calendar"]], tab, "data-tab")}
       <button class="btn primary" id="btn-new-lesson">＋ New</button>
     </div>
     <section class="panel-card">
-      ${tab === "calendar" ? calendarHtml() : `
+      ${tab === "quizzes" ? quizzesHtml() : tab === "calendar" ? calendarHtml() : `
         <div class="filter-bar no-print">
           ${tab === "students" ? `<label>Student
             <select id="lesson-student">
@@ -225,9 +232,9 @@ function renderLessons() {
         <div class="today-lessons-grid" id="lesson-list"></div>`}
     </section>`;
 
-  ROOT.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => { state.lessonTab = b.dataset.tab; renderLessons(); });
   $("btn-new-lesson").onclick = openNewLesson;
   if (tab === "calendar") return bindCalendar();
+  if (tab === "quizzes") return bindQuizzes();
 
   if ($("lesson-student")) $("lesson-student").onchange = e => { state.studentFilter = e.target.value; renderLessonList(); };
   $("lesson-find").oninput = e => { state.find = e.target.value; renderLessonList(); };
@@ -256,7 +263,7 @@ function calendarHtml() {
     const iso = TeacherService.isoDate(new Date(year, month, d));
     const has = state.lessons.some(l => l.date === iso);
     cells.push(`<button class="cal-day ${has ? "has-lessons" : ""} ${state.selectedDate === iso ? "selected" : ""} ${iso === TeacherService.isoDate() ? "today" : ""}"
-      data-cal-date="${iso}" aria-label="${dateLabel(iso)}${has ? ", has lessons" : ""}">${d}</button>`);
+      data-cal-date="${iso}" aria-label="${dateLabel(iso)}${has ? ", has lessons" : ""}">${d}<span class="dots">${has ? "<i></i>" : ""}</span></button>`);
   }
   const dayLessons = TeacherService.filterLessons(state.lessons, { date: state.selectedDate });
   return `
@@ -268,7 +275,7 @@ function calendarHtml() {
           <button class="icon-btn" id="cal-next" aria-label="Next month">›</button>
         </div>
         <div class="calendar-grid">${cells.join("")}</div>
-        <p class="hint">Yellow day = has lessons. Choose a day to list them.</p>
+        <p class="hint">A dot means the day has lessons. Choose a day to list them.</p>
       </div>
       <div>
         <h3>Lessons on ${dateLabel(state.selectedDate)}</h3>
@@ -322,42 +329,48 @@ function renderProgress() {
 function bindViews() {
   ROOT.querySelectorAll("[data-view]").forEach(b => b.onclick = () => { state.progressView = b.dataset.view; renderProgress(); });
 }
-const progressTabs = () => `<div class="tab-bar no-print">${tabs([["student", "Student"], ["class", "Overall"]], state.progressView, "data-view")}</div>`;
 
 function renderStudentDashboard() {
   const student = state.students.find(s => s.id === state.selectedStudentId);
-  setHero(student ? student.name + "’s progress" : "Student progress", "Type or pick a name, then choose a quiz.");
+  setHero(student ? student.name + "’s progress" : "Student progress", "Search or choose a student, then choose a quiz.", student?.id);
   const attempts = state.attempts.filter(a => a.childId === state.selectedStudentId);
   const sum = TeacherService.summariseStudent(attempts);
   const quizzes = TeacherService.studentQuizzes(attempts);
-  const quiz = quizzes.find(q => q.title === state.studentQuiz) || quizzes[0];
+  const quiz = quizzes.find(q => q.title === state.studentQuiz) || quizzes[0]; // one quiz at a time
+  const average = quizzes.length ? Math.round(quizzes.reduce((t, q) => t + q.accuracy, 0) / quizzes.length) : null;
+  const answers = quiz ? quiz.answers : [];
 
   ROOT.innerHTML = `
-    ${progressTabs()}
     <section class="panel-card">
       <div class="filter-bar no-print">
-        <label>Student
-          <input id="student-pick" list="student-names" placeholder="Type or pick a name" value="${escapeHtml(student?.name || "")}">
-          <datalist id="student-names">${state.students.map(s => `<option value="${escapeHtml(s.name)}"></option>`).join("")}</datalist>
+        <label>Search student
+          <input id="student-search" type="search" placeholder="Type a name" autocomplete="off">
         </label>
       </div>
-      <div class="kpi-row">
-        <div class="subject-row"><span>Time</span><strong>${sum.minutes === null ? "-" : sum.minutes + " min"}</strong></div>
-        <div class="subject-row"><span>Accuracy</span><strong>${attempts.length ? sum.accuracy + "%" : "-"}</strong></div>
-        <div class="subject-row"><span>Points</span><strong>${sum.points ?? "-"}</strong></div>
+      <div class="student-list no-print">
+        ${state.students.map(s => `<button type="button" class="student-choice ${s.id === state.selectedStudentId ? "active" : ""}" data-pick="${escapeHtml(s.id)}" aria-pressed="${s.id === state.selectedStudentId}">
+          ${photo(s.id)}<span>${escapeHtml(s.name)}</span></button>`).join("")}
+      </div>
+      <p id="no-student" role="status" hidden>No student with that name.</p>
+      <div class="stat-row">
+        <div class="stat"><span>Time</span><strong>${sum.minutes === null ? "-" : sum.minutes + " min"}</strong></div>
+        <div class="stat"><span>Average accuracy</span><strong>${average === null ? "-" : average + "%"}</strong></div>
+        <div class="stat"><span>Points</span><strong>${sum.points ?? "-"}</strong></div>
       </div>
     </section>
-    ${quiz ? `
+    ${quizzes.length ? `
     <section class="dashboard-row">
       <article class="panel-card">
-        <h2>All quizzes</h2>
-        <div class="quiz-bars">
-          ${quizzes.map(q => `
-            <button class="quiz-bar ${q.title === quiz.title ? "active" : ""}" data-student-quiz="${escapeHtml(q.title)}" aria-pressed="${q.title === quiz.title}">
-              <strong>${q.accuracy}%</strong>
-              <span class="bar" style="height:${Math.max(4, q.accuracy)}px"></span>
-              <span>${escapeHtml(q.title)}</span>
-            </button>`).join("")}
+        <div class="panel-head">
+          <h2>Quiz accuracy</h2>
+          <select id="student-quiz" class="btn" aria-label="Show accuracy for">
+            ${quizzes.map(q => `<option value="${escapeHtml(q.title)}" ${quiz === q ? "selected" : ""}>${escapeHtml(q.title)}</option>`).join("")}
+          </select>
+        </div>
+        <div class="student-pie">
+          <span class="pie" role="img" aria-label="${quiz.accuracy}% accuracy" style="--right:${quiz.accuracy}%"></span>
+          <strong>${quiz.accuracy}%</strong>
+          <p class="legend"><span class="key good"></span>Correct <span class="key bad"></span>Wrong</p>
         </div>
       </article>
       <article class="panel-card">
@@ -374,9 +387,9 @@ function renderStudentDashboard() {
       <h2>Student’s answers</h2>
       <table class="ppdk-table">
         <thead><tr><th>No</th><th>Question</th><th>Result</th></tr></thead>
-        <tbody>${quiz.answers.map((a, i) => `<tr><td>${i + 1}</td><td>${escapeHtml(a.question)}</td>
+        <tbody>${answers.map((a, i) => `<tr><td>${i + 1}</td><td>${escapeHtml(a.question)}</td>
           <td class="${a.correct ? "result-good" : "result-gentle"}">${a.correct ? "Correct" : "Wrong"}</td></tr>`).join("")
-          || `<tr><td colspan="3">No answers recorded for this quiz.</td></tr>`}</tbody>
+          || `<tr><td colspan="3">No answers recorded.</td></tr>`}</tbody>
       </table>
       <div class="form-actions no-print">
         <button class="btn" id="export-student-csv">Download CSV</button>
@@ -385,77 +398,152 @@ function renderStudentDashboard() {
     </section>` : `<section class="panel-card"><p>No quiz records for this student yet.</p></section>`}`;
 
   bindViews();
-  $("student-pick").onchange = e => {
+  const choices = [...ROOT.querySelectorAll("[data-pick]")];
+  const pick = id => { state.selectedStudentId = id; state.studentQuiz = ""; renderStudentDashboard(); };
+  choices.forEach(b => b.onclick = () => pick(b.dataset.pick));
+  $("student-search").oninput = e => {
     const typed = e.target.value.trim().toLowerCase();
-    const found = state.students.find(s => s.name.toLowerCase() === typed)
-      || (typed && state.students.find(s => s.name.toLowerCase().startsWith(typed)));
-    if (!found) { $("status").textContent = "No student with that name."; e.target.value = ""; return; }
-    state.selectedStudentId = found.id;
-    renderStudentDashboard();
+    choices.forEach(b => b.hidden = !b.textContent.trim().toLowerCase().includes(typed));
+    $("no-student").hidden = choices.some(b => !b.hidden);
   };
-  ROOT.querySelectorAll("[data-student-quiz]").forEach(b => b.onclick = () => { state.studentQuiz = b.dataset.studentQuiz; renderStudentDashboard(); });
-  if (!quiz) return;
+  $("student-search").onkeydown = e => {
+    const first = choices.find(b => !b.hidden);
+    if (e.key === "Enter" && first) pick(first.dataset.pick);
+  };
+  if (!quizzes.length) return;
+  $("student-quiz").onchange = e => { state.studentQuiz = e.target.value; renderStudentDashboard(); };
   $("export-student-csv").onclick = () => downloadBlob(TeacherService.toCsv([
     ["Quiz", "No", "Question", "Result"],
-    ...quiz.answers.map((a, i) => [quiz.title, i + 1, a.question, a.correct ? "Correct" : "Wrong"])
+    ...answers.map((a, i) => [quiz.title, i + 1, a.question, a.correct ? "Correct" : "Wrong"])
   ]), `${student?.name || "student"}_answers.csv`);
   $("print-btn").onclick = () => window.print();
 }
 
 function renderClassDashboard() {
-  setHero("Class progress", "Correct and wrong answers for every quiz.");
-  const averages = TeacherService.classQuizAverages(state.attempts);
-  const titles = averages.map(q => q.title);
+  setHero("Class progress", "Right and wrong answers for each quiz, and the class leaderboard.");
+  const titles = TeacherService.classQuizAverages(state.attempts).map(q => q.title);
   if (!titles.includes(state.selectedQuizTitle)) state.selectedQuizTitle = titles[0] || "";
   if (!titles.includes(state.starQuiz)) state.starQuiz = "";
   const stats = TeacherService.classQuestionStats(state.attempts, state.selectedQuizTitle);
-  const stars = TeacherService.topStars(state.attempts, state.starQuiz);
+  const right = stats.reduce((n, r) => n + r.correct, 0);
+  const wrong = stats.reduce((n, r) => n + r.wrong, 0);
+  const pct = right + wrong ? Math.round(right / (right + wrong) * 100) : 0;
+
+  const scores = TeacherService.topStars(state.attempts, state.starQuiz);
+  const board = state.students.map(s => {
+    const mine = state.attempts.filter(a => a.childId === s.id && (!state.starQuiz || (a.title || a.activityId) === state.starQuiz));
+    return { ...s, ...TeacherService.summariseStudent(mine), stars: scores.find(x => x.id === s.id)?.score || 0 };
+  }).sort((a, b) => b.stars - a.stars || b.accuracy - a.accuracy);
 
   ROOT.innerHTML = `
-    ${progressTabs()}
     <section class="dashboard-row">
       <article class="panel-card">
-        <h2>Correct and wrong for each quiz</h2>
-        <p class="legend"><span class="key good"></span>Correct <span class="key bad"></span>Wrong</p>
-        <div class="quiz-chart">
-          ${averages.map(q => {
-            const total = q.correct + q.mistakes || 1;
-            return `
-              <button class="quiz-row ${q.title === state.selectedQuizTitle ? "active" : ""}" data-quiz-title="${escapeHtml(q.title)}" aria-pressed="${q.title === state.selectedQuizTitle}">
-                <span class="pie" role="img" aria-label="${Math.round(q.correct / total * 100)}% correct" style="--right:${q.correct / total * 100}%"></span>
-                <span class="quiz-name">${escapeHtml(q.title)}${q.hardest ? " (hardest)" : ""}</span>
-                <span class="quiz-numbers">✓ ${q.correct} correct · ✕ ${q.mistakes} wrong</span>
-              </button>`;
-          }).join("") || "<p>No quiz results yet.</p>"}
+        <div class="panel-head">
+          <h2>Quiz results</h2>
+          <select id="quiz-select" aria-label="Choose quiz">
+            ${titles.map(t => `<option ${t === state.selectedQuizTitle ? "selected" : ""}>${escapeHtml(t)}</option>`).join("")}
+          </select>
         </div>
-        <p class="hint">Choose a quiz to see each question.</p>
+        <div class="class-progress-body">
+          <div class="class-pie" role="img" aria-label="${right} right, ${wrong} wrong"
+               style="background:${right + wrong ? `conic-gradient(#2563eb 0 ${pct}%, #dc2626 ${pct}% 100%)` : "var(--border)"}"></div>
+          <div class="subject-bars">
+            <div class="subject-row"><span><span class="dot" style="background:#2563eb"></span>Right</span><strong>${right} (${pct}%)</strong></div>
+            <div class="subject-row"><span><span class="dot" style="background:#dc2626"></span>Wrong</span><strong>${wrong} (${right + wrong ? 100 - pct : 0}%)</strong></div>
+          </div>
+        </div>
+        <table class="ppdk-table">
+          <thead><tr><th>Question</th><th>Right</th><th>Wrong</th></tr></thead>
+          <tbody>${stats.map(r => `<tr><td>${escapeHtml(r.question)}</td><td>${r.correct}</td><td>${r.wrong}</td></tr>`).join("") || `<tr><td colspan="3">No question data yet.</td></tr>`}</tbody>
+        </table>
       </article>
-
       <article class="panel-card">
         <div class="panel-head">
-          <h2>⭐ Top stars</h2>
-          <select id="star-quiz" class="btn" aria-label="Stars for">
-            <option value="">Total</option>
+          <h2>🏆 Leaderboard</h2>
+          <select id="star-quiz" aria-label="Stars for">
+            <option value="">All quizzes</option>
             ${titles.map(t => `<option ${t === state.starQuiz ? "selected" : ""}>${escapeHtml(t)}</option>`).join("")}
           </select>
         </div>
-        <div class="subject-bars">
-          ${stars.map((s, i) => `<div class="subject-row star-${i % 3}"><span>${i + 1}. ${escapeHtml(state.students.find(x => x.id === s.id)?.name || s.id)}</span><strong>${s.score}</strong></div>`).join("") || "<p>No scores yet.</p>"}
+        <div class="student-progress-list">
+          ${board.map((s, i) => `
+            <button class="leader-row" data-select-student="${s.id}">
+              <span class="medal">${s.attempts ? ["🥇","🥈","🥉"][i] || i + 1 : "–"}</span>
+              ${photo(s.id)}
+              <span class="leader-info">
+                <strong>${escapeHtml(s.name)}</strong>
+                <small>${s.attempts ? `${s.accuracy}% right` : "Not started yet"}</small>
+                <span class="progress-track"><span class="progress-fill" style="width:${s.accuracy}%"></span></span>
+              </span>
+              <span class="points">⭐ ${s.stars}</span>
+            </button>`).join("")}
         </div>
       </article>
-    </section>
-    <section class="panel-card">
-      <h2>Results per question: ${escapeHtml(state.selectedQuizTitle || "-")}</h2>
-      <table class="ppdk-table">
-        <thead><tr><th>No</th><th>Question</th><th>Students correct</th><th>Students wrong</th></tr></thead>
-        <tbody>${stats.map(r => `<tr><td>${r.no}</td><td>${escapeHtml(r.question)}</td><td class="result-good">${r.correct}</td><td class="result-gentle">${r.wrong}</td></tr>`).join("")
-          || `<tr><td colspan="4">No question data yet.</td></tr>`}</tbody>
-      </table>
     </section>`;
 
   bindViews();
-  ROOT.querySelectorAll("[data-quiz-title]").forEach(b => b.onclick = () => { state.selectedQuizTitle = b.dataset.quizTitle; renderClassDashboard(); });
+  $("quiz-select").onchange = e => { state.selectedQuizTitle = e.target.value; renderClassDashboard(); };
   $("star-quiz").onchange = e => { state.starQuiz = e.target.value; renderClassDashboard(); };
+  ROOT.querySelectorAll("[data-select-student]").forEach(el => el.onclick = () => {
+    state.selectedStudentId = el.dataset.selectStudent;
+    state.progressView = "student";
+    renderProgress();
+  });
+}
+
+/* ================= ALL QUIZZES ================= */
+const filters = { text: "", when: "all", student: "all", subject: "all" };
+
+function quizzesHtml() {
+  const options = (key, list) => `<select data-filter="${key}" aria-label="${key}">${list.map(([v, t]) =>
+    `<option value="${escapeHtml(v)}" ${filters[key] === v ? "selected" : ""}>${escapeHtml(t)}</option>`).join("")}</select>`;
+  return `
+      <div class="filter-bar">
+        <input type="search" data-filter="text" placeholder="Search quiz or question" aria-label="Search" value="${escapeHtml(filters.text)}">
+        ${options("when", [["all","Any time"],["Past","Past"],["Today","Today"],["Upcoming","Upcoming"]])}
+        ${options("student", [["all","All students"], ...state.students.map(s => [s.id, s.name])])}
+        ${options("subject", [["all","All subjects"], ...[...new Set(state.lessons.map(l => l.subject))].map(s => [s, s])])}
+      </div>
+      <div id="quiz-list"></div>`;
+
+}
+
+function bindQuizzes() {
+  ROOT.querySelectorAll("[data-filter]").forEach(el => {
+    el.oninput = () => { filters[el.dataset.filter] = el.value; drawQuizList(); };
+  });
+  drawQuizList();
+}
+
+function drawQuizList() {
+  const today = TeacherService.isoDate();
+  const text = filters.text.trim().toLowerCase();
+  const rows = state.lessons
+    .map(l => ({ l, questions: l.questions || [], when: l.date < today ? "Past" : l.date > today ? "Upcoming" : "Today" }))
+    .filter(({ l, questions, when }) =>
+      (filters.when === "all" || filters.when === when) &&
+      (filters.student === "all" || l.assigned?.includes("all") || l.assigned?.includes(filters.student)) &&
+      (filters.subject === "all" || filters.subject === l.subject) &&
+      [l.title, ...questions.map(x => x.text)].join(" ").toLowerCase().includes(text))
+    .sort((a, b) => b.l.date.localeCompare(a.l.date) || a.l.time.localeCompare(b.l.time));
+
+  $("quiz-list").innerHTML = rows.length ? `
+    <p class="quiz-total">${rows.length} ${rows.length === 1 ? "quiz" : "quizzes"}</p>
+    <div class="table-scroll"><table class="ppdk-table">
+      <thead><tr><th>Quiz</th><th>Subject</th><th>Questions</th><th>Date</th><th>Students</th></tr></thead>
+      <tbody>${rows.map(({ l, questions, when }) => `
+        <tr>
+          <td><button class="link-btn" data-open-lesson="${escapeHtml(l.id)}">${escapeHtml(l.title)}</button></td>
+          <td>${escapeHtml(l.subject)}</td>
+          <td>${questions.length ? `<details><summary>${questions.length} ${questions.length === 1 ? "question" : "questions"}</summary>
+            <ol>${questions.map(x => `<li>${escapeHtml(x.text || "(picture question)")}<br>
+              <small>Answer: ${escapeHtml(x.answers?.find(a => a.correct)?.text || "not set")}</small></li>`).join("")}</ol></details>` : "No questions yet"}</td>
+          <td>${dateLabel(l.date)} <span class="tag ${when}">${when}</span></td>
+          <td>${escapeHtml(assignedLabel(l.assigned))}</td>
+        </tr>`).join("")}
+      </tbody>
+    </table></div>` : `<p class="empty">No quizzes match.</p>`;
+  bindLessonOpeners();
 }
 
 /* ================= LESSON DETAILS ================= */
@@ -832,29 +920,42 @@ function downloadBlob(text, filename) {
   URL.revokeObjectURL(link.href);
 }
 
-/* Sidebar nav bindings */
+/* Sidebar nav bindings: Lessons and Progress open a dropdown */
 document.querySelectorAll(".nav-item").forEach(btn => {
   btn.onclick = () => {
-    if (btn.dataset.nav === "progress") state.progressView = "menu";
-    navigate(btn.dataset.nav);
+    const group = btn.closest(".nav-group");
+    if (!group) return navigate(btn.dataset.nav);
+    const menu = group.querySelector(".sub-nav");
+    menu.hidden = !menu.hidden;
+    btn.setAttribute("aria-expanded", !menu.hidden);
+  };
+});
+document.querySelectorAll("[data-sub]").forEach(btn => {
+  btn.onclick = () => {
+    const page = btn.closest(".nav-group").dataset.group;
+    if (page === "lessons") state.lessonTab = btn.dataset.sub;
+    else state.progressView = btn.dataset.sub;
+    navigate(page);
   };
 });
 
-$("logout").onclick = () => {
+$("logout").onclick = () => $("logout-dialog").showModal();
+$("logout-no").onclick = () => $("logout-dialog").close();
+$("logout-yes").onclick = () => {
   sessionStorage.clear();
   window.location.replace("../user_access/user_access.html");
 };
 
-$("sync-pill").onclick = async () => {
-  await TeacherService.flushQueue();
+// pick up new results when the teacher returns, without discarding a half-filled form
+window.addEventListener("focus", async () => {
+  if ($("save-lesson-btn") || $("save-q-btn")) return;
   await refreshData();
   navigate(state.nav);
-};
-
-window.addEventListener("online", updateSyncChip);
-window.addEventListener("offline", updateSyncChip);
+});
+window.addEventListener("online", () => TeacherService.flushQueue());
 
 (async function init() {
   await refreshData();
+  ProgressTracker.syncToCloud();
   renderHome();
 })();
