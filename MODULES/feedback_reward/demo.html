@@ -33,6 +33,10 @@
     const mountEl = document.getElementById("feedback-mount");
     const outputEl = document.getElementById("output");
     const controller = new window.FeedbackRewardController({ mountEl });
+controller.preloadAssets([
+  { key: "success", url: "./assets/success.wav" },
+  { key: "nudge", url: "./assets/nudge.wav" }
+]);
 
     document.getElementById("btn-correct").addEventListener("click", () => {
       const out = controller.handleAnswerResult({
