@@ -1,5 +1,6 @@
 
 const gameRoutes = require("../game_engine_service/server");
+
 const progressRoutes = require("../progress_tracker_service/progress_tracker_service");
 const teacherRoutes = require("../teacher_dashboard_service/teacher_routes");
 const express = require("express");
@@ -14,6 +15,7 @@ const app = express();
 const PORT = 3000;
 
 // Read JSON request
+
 // lessons with pictures are bigger than the default 100 KB limit
 app.use("/api/teacher", express.json({ limit: "5mb" }));
 app.use(express.json());
@@ -70,7 +72,6 @@ app.use("/api/progress", requireLogin, progressRoutes);
 
 // Connect Teacher Dashboard service (teachers only)
 app.use("/api/teacher", requireRole("Teacher"), teacherRoutes);
-
 
 // Retrieve student profiles
 app.get("/api/students", function(req, res) {

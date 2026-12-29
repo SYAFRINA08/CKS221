@@ -2,11 +2,16 @@
 const express = require("express");
 const fs = require("fs");
 const dataPath = require("../data_path");
+const users = require("../user_access_service/users");
 
 const router = express.Router();
 const lessonsFile = () => dataPath("lessons.json");
 const progressFile = () => dataPath("progress_data.json");
 const readJson = file => JSON.parse(fs.readFileSync(file, "utf-8"));
+
+router.get("/students", (req, res) =>
+  res.json(users.filter(u => u.role === "Student")
+    .map(u => ({ id: u.userName, name: u.displayName, avatar: "🧒" }))));
 
 // 404 means "nothing saved yet", which is different from an empty list
 router.get("/lessons", (req, res) => {

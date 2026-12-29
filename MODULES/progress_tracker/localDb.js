@@ -1,4 +1,4 @@
-// simple indexeddb wrapper for offline attempts
+// for offline attempts
 
 const LocalDb = (() => {
   const DB_NAME = "ppdk_progress_db";
