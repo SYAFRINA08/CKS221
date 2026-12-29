@@ -1,0 +1,71 @@
+/* Calm View */
+body.calm-mode {
+    background: #edf5f2;
+    color: #244653;
+}
+
+.calm-mode button {
+    background: #e5f0ea;
+    color: #244653;
+    border-color: #b0c8bc;
+}
+
+.calm-mode *,
+.calm-mode *::before,
+.calm-mode *::after {
+    animation: none !important;
+    transition: none !important;
+}
+
+/* Dark Theme */
+body.dark-theme {
+    background: #18252e;
+    color: #f0f6fa;
+}
+
+.dark-theme button,
+.dark-theme input,
+.dark-theme select {
+    background: #374d5e;
+    color: #ffffff;
+    border-color: #7996a7;
+}
+
+/* High Contrast */
+body.high-contrast {
+    background: #000000;
+    color: #fff937;
+}
+
+.high-contrast button,
+.high-contrast input,
+.high-contrast select {
+    background: #000000;
+    color: #fff937;
+    border: 2px solid #fff937;
+    box-shadow: none;
+}
+
+.high-contrast a {
+    color: #fff937;
+}
+
+.high-contrast button:focus-visible,
+.high-contrast input:focus-visible,
+.high-contrast a:focus-visible {
+    outline: 3px solid #ffffff;
+}
+
+/* Selected preference button */
+[data-preference][aria-pressed="true"] {
+    outline: 3px solid currentColor;
+    outline-offset: 3px;
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+    }
+}

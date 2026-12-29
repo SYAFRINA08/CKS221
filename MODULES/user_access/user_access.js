@@ -7,3 +7,9 @@ function selectRole(role) {
     window.location.href = "login.html";
 
 }
+function openRewards() {
+
+    window.location.href =
+        "../feedback_reward/demo.html";
+
+}
