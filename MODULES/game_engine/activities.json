@@ -117,6 +117,23 @@
           "correctAnswer": "🔴",
           "feedback": "Perfect! The pattern repeats!",
           "hint": "Look carefully at the colours."
+        },
+        {
+          "id": "puzzle-003",
+          "question": "Which one is a lion?",
+          "image": "🐘🦁🐼🐊",
+          "options": ["🐘", "🦁", "🐼", "🐊"],
+          "correctAnswer": "🦁",
+          "feedback": "Perfect! That is a lion!",
+          "hint": "Very hairy one."
+        },
+        {
+          "id": "puzzle-004",
+          "question": "2, 4, 6, 8, _?",
+          "options": ["12", "9", "14", "10"],
+          "correctAnswer": "10",
+          "feedback": "Correct! This is multiplication of 2.",
+          "hint": "Add 2 to 8."
         }
       ]
     },
@@ -146,6 +163,24 @@
           "correctAnswer": "🟡",
           "feedback": "Amazing! You found yellow!",
           "hint": "Think of the colour of the sun."
+        },
+        {
+          "id": "colour-003",
+          "question": "Find the green square.",
+          "image": "🟩",
+          "options": ["🔺", "🟩", "🔵", "⭐"],
+          "correctAnswer": "🟩",
+          "feedback": "Awesome! You found the green square!",
+          "hint": "A square has 4 equal sides and is the colour of grass."
+        },
+        {
+          "id": "colour-004",
+          "question": "Which shape is a triangle?",
+          "image": "🔺",
+          "options": ["⭐", "🟢", "🔺", "🟧"],
+          "correctAnswer": "🔺",
+          "feedback": "Great job! That is a red triangle!",
+          "hint": "Look for the shape with 3 pointy corners."
         }
       ]
     }
