@@ -44,16 +44,4 @@ async function authenticateUser(username, password, selectedRole) {
 
 }
 
-// Check user login details
-function authenticateUser(username, password, selectedRole) {
 
-    const user = users.find(function(user) {
-
-        return user.userName === username &&
-               user.pinNumber === password &&
-               user.role === selectedRole;
-
-    });
-
-    return user || null;
-}

@@ -42,9 +42,11 @@ try {
 
     students = await getStudentProfiles();
 
-} catch (error) {
+}  catch (error) {
 
-    message.textContent = "Unable to load student profiles.";
+    console.error(error);
+
+    message.textContent = "Unable to connect to server.";
 
     return;
 
@@ -181,7 +183,7 @@ try {
     );
 
 } catch (error) {
-
+     console.error(error);
     message.textContent = "Unable to connect to server.";
 
     return;
