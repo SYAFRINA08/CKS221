@@ -1,5 +1,5 @@
 const ProgressTracker = (() => {
-  const API_URL = "http://localhost:3001/api/progress/sync";
+  const API_URL = "http://localhost:3000/api/progress/sync";
 
   let syncing = false; // prevent overlapping sync calls
 
