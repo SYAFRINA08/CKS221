@@ -26,6 +26,23 @@
           "correctAnswer": "4",
           "feedback": "Wonderful! 2 plus 2 equals 4!",
           "hint": "Count all four stars."
+        },
+        {
+          "id": "num-003",
+          "question": "How many chicken are there?",
+          "image": "🐥🐥🐥🐥🐥 + 🐥🐥🐥",
+          "options": ["10", "7", "8", "9"],
+          "correctAnswer": "8",
+          "feedback": "Wonderful! 5 plus 3 equals 8!",
+          "hint": "Count all chicken."
+        },
+        {
+          "id": "num-004",
+          "question": "12 + _ = 15?",
+          "options": ["5", "3", "4", "2"],
+          "correctAnswer": "3",
+          "feedback": "Good Job! 12 + 3 = 15.",
+          "hint": "Count from 12 to 15, how many fingers do you close."
         }
       ]
     },
@@ -55,6 +72,22 @@
           "correctAnswer": "Cat",
           "feedback": "Great work! This is a cat!",
           "hint": "The animal says meow."
+        },
+        {
+          "id": "word-003",
+          "question": "What comes after the letter H?",
+          "options": ["G", "J", "K", "I"],
+          "correctAnswer": "I",
+          "feedback": "Great work! G, H, I, J, ...!",
+          "hint": "Sing the ABC song!"
+        },
+        {
+          "id": "word-004",
+          "question": "What is the French word for 'Thank You' ?",
+          "options": ["Hola", "Xie Xie", "Terima Kasih", "Merci"],
+          "correctAnswer": "Merci",
+          "feedback": "Great work! Merci!",
+          "hint": "It starts with M."
         }
       ]
     },
