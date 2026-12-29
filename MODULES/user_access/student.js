@@ -50,26 +50,44 @@ function openRewards() {
 }
 
 // Logout
-function logout() {
+async function logout() {
 
-    // Stop text-to-speech
+    try {
+
+        const response = await fetch("/api/logout", {
+
+            method: "POST"
+
+        });
+
+        if (!response.ok) {
+            throw new Error("Logout failed.");
+        }
+
+    } catch (error) {
+
+        document.getElementById("message").textContent =
+            "Unable to logout. Please try again.";
+
+        return;
+
+    }
+
     if ("speechSynthesis" in window) {
 
         window.speechSynthesis.cancel();
 
     }
 
-    // Remove session details
     sessionStorage.removeItem("currentUser");
-
     sessionStorage.removeItem("currentRole");
-
     sessionStorage.removeItem("currentName");
-
     sessionStorage.removeItem("currentImage");
-
     sessionStorage.removeItem("selectedRole");
 
     window.location.replace("user_access.html");
 
 }
+
+  
+
