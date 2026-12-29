@@ -1,137 +1,352 @@
+
+const API_URL = "http://localhost:3000/api";
+
 let activities = [];
-let currentIndex = 0;
-let score = 0;
-let totalMistakes = 0;
-const currentChildId = "child_001";
-const currentActivityId = "quiz_activity_01";
+let currentActivity = null;
+let currentQuestionIndex = 0;
+let stars = 0;
+let completedQuestions = new Set();
 
-const questionCounter = document.getElementById("question-counter");
-const scoreDisplay = document.getElementById("score-display");
-const progressBar = document.getElementById("progress-bar");
-const quizScreen = document.getElementById("quiz-screen");
-const resultScreen = document.getElementById("result-screen");
-const categoryBadge = document.getElementById("category-badge");
-const questionText = document.getElementById("question-text");
-const optionsContainer = document.getElementById("options-container");
-const feedbackText = document.getElementById("feedback-text");
-const nextBtn = document.getElementById("next-btn");
-const restartBtn = document.getElementById("restart-btn");
-const finalScore = document.getElementById("final-score");
-const resultMessage = document.getElementById("result-message");
+const activityContainer =
+    document.getElementById("activityContainer");
 
+const questionContainer =
+    document.getElementById("questionContainer");
+
+// Load saved progress
+const savedProgress = JSON.parse(
+    localStorage.getItem("sunnyTrailProgress") || "{}"
+);
+
+stars = savedProgress.stars || 0;
+
+completedQuestions = new Set(
+    savedProgress.completedQuestions || []
+);
+
+// Load activities from backend
 async function loadActivities() {
-  try {
-    const response = await fetch("../game_engine_service/contentConfig.json");
-    if (!response.ok) throw new Error("Could not load contentConfig.json");
-    const config = await response.json();
-    activities = config.activities;
-    startGame();
-  } catch (error) {
-    questionText.textContent =
-      "Failed to load activities. Open this page using VS Code Live Server.";
-    console.error(error);
-  }
+    try {
+        const response = await fetch(`${API_URL}/activities`);
+
+        if (!response.ok) {
+            throw new Error("Unable to load activities.");
+        }
+
+        const data = await response.json();
+
+        activities = data.activities;
+
+        displayActivities();
+
+        updateStars();
+
+    } catch (error) {
+        console.error(error);
+
+        activityContainer.innerHTML = `
+            <div class="error-message">
+                <h3>🌧️ Oops!</h3>
+                <p>We cannot load the activities right now.</p>
+                <button onclick="loadActivities()">
+                    Try Again
+                </button>
+            </div>
+        `;
+    }
 }
 
-function startGame() {
-  currentIndex = 0;
-  score = 0;
-  totalMistakes = 0;
-  quizScreen.classList.remove("hidden");
-  resultScreen.classList.add("hidden");
-  updateStats();
-  showQuestion();
+// Display all activities
+function displayActivities() {
+
+    activityContainer.innerHTML = "";
+
+    activities.forEach(activity => {
+
+        const card = document.createElement("button");
+
+        card.className = `activity-card ${activity.color}`;
+
+        card.innerHTML = `
+            <span class="activity-icon">
+                ${activity.icon}
+            </span>
+
+            <h3>${activity.title}</h3>
+
+            <p>${activity.description}</p>
+
+            <span class="play-label">
+                Let's Play! →
+            </span>
+        `;
+
+        card.addEventListener("click", () => {
+            startActivity(activity.id);
+        });
+
+        activityContainer.appendChild(card);
+    });
 }
 
-function updateStats() {
-  questionCounter.textContent = `Question ${Math.min(
-    currentIndex + 1,
-    activities.length
-  )} / ${activities.length}`;
-  scoreDisplay.textContent = `Score: ${score}`;
-  const progress =
-    activities.length > 0 ? (currentIndex / activities.length) * 100 : 0;
-  progressBar.style.width = `${progress}%`;
+// Start selected activity
+function startActivity(activityID) {
+
+    currentActivity = activities.find(
+        activity => activity.id === activityID
+    );
+
+    if (!currentActivity) return;
+
+    currentQuestionIndex = 0;
+
+    showScreen("gameScreen");
+
+    displayQuestion();
 }
 
-function showQuestion() {
-  feedbackText.textContent = "";
-  nextBtn.classList.add("hidden");
-  optionsContainer.innerHTML = "";
+// Display current question
+function displayQuestion() {
 
-  const current = activities[currentIndex];
-  categoryBadge.textContent = `${current.category} • ${current.points} pts`;
-  questionText.textContent = current.question;
+    const question =
+        currentActivity.questions[currentQuestionIndex];
 
-  current.options.forEach((option, index) => {
-    const btn = document.createElement("button");
-    btn.classList.add("option-btn");
-    btn.textContent = option;
-    btn.addEventListener("click", () => selectAnswer(index, btn));
-    optionsContainer.appendChild(btn);
-  });
+    questionContainer.innerHTML = "";
+
+    const questionTitle = document.createElement("h2");
+
+    questionTitle.textContent = question.question;
+
+    const image = document.createElement("div");
+
+    image.className = "question-image";
+    image.textContent = question.image;
+
+    const instruction = document.createElement("p");
+
+    instruction.textContent = "Choose one answer.";
+
+    const optionsContainer = document.createElement("div");
+
+    optionsContainer.className = "answer-options";
+
+    question.options.forEach(option => {
+
+        const button = document.createElement("button");
+
+        button.className = "answer-button";
+        button.textContent = option;
+
+        button.addEventListener("click", () => {
+            checkAnswer(option, button);
+        });
+
+        optionsContainer.appendChild(button);
+    });
+
+    const feedback = document.createElement("div");
+
+    feedback.id = "feedback";
+    feedback.setAttribute("role", "status");
+    feedback.setAttribute("aria-live", "polite");
+
+    const hintButton = document.createElement("button");
+
+    hintButton.textContent = "💡 Show Hint";
+    hintButton.className = "hint-button";
+
+    hintButton.addEventListener("click", () => {
+        showHint(question.hint);
+    });
+
+    const readButton = document.createElement("button");
+
+    readButton.textContent = "🔊 Read Question";
+    readButton.className = "hint-button";
+
+    readButton.addEventListener("click", () => {
+        readText(question.question);
+    });
+
+    const nextButton = document.createElement("button");
+
+    nextButton.textContent = "Continue →";
+    nextButton.className = "continue-button";
+    nextButton.hidden = true;
+
+    nextButton.addEventListener("click", nextQuestion);
+
+    const progress = document.createElement("p");
+
+    progress.textContent =
+        `Question ${currentQuestionIndex + 1} of ${
+            currentActivity.questions.length
+        }`;
+
+    questionContainer.append(
+        progress,
+        questionTitle,
+        image,
+        instruction,
+        optionsContainer,
+        feedback,
+        hintButton,
+        readButton,
+        nextButton
+    );
 }
 
-function selectAnswer(selectedIndex, selectedBtn) {
-  const current = activities[currentIndex];
-  const allButtons = optionsContainer.querySelectorAll(".option-btn");
-  allButtons.forEach((btn) => (btn.disabled = true));
+// Check answer
+function checkAnswer(selectedAnswer, selectedButton) {
 
-  if (selectedIndex === current.answerIndex) {
-    selectedBtn.classList.add("correct");
-    score += current.points;
-    feedbackText.textContent = `Correct! +${current.points} points`;
-    feedbackText.style.color = "#16a34a";
-  } else {
-    selectedBtn.classList.add("wrong");
-    allButtons[current.answerIndex].classList.add("correct");
-    feedbackText.textContent = "Not quite! Check the highlighted answer.";
-    feedbackText.style.color = "#dc2626";
-    totalMistakes++; 
-  }
+    const question =
+        currentActivity.questions[currentQuestionIndex];
 
-  scoreDisplay.textContent = `Score: ${score}`;
-  nextBtn.classList.remove("hidden");
+    const feedback = document.getElementById("feedback");
+
+    const allButtons =
+        document.querySelectorAll(".answer-button");
+
+    if (selectedAnswer === question.correctAnswer) {
+
+        const questionKey =
+            `${currentActivity.id}-${question.id}`;
+
+        if (!completedQuestions.has(questionKey)) {
+
+            completedQuestions.add(questionKey);
+
+            stars++;
+
+            saveProgress();
+        }
+
+        feedback.textContent =
+            `🌟 ${question.feedback}`;
+
+        feedback.className = "success-feedback";
+
+        selectedButton.classList.add("correct");
+
+        allButtons.forEach(button => {
+            button.disabled = true;
+        });
+
+        document.querySelector(".continue-button").hidden = false;
+
+        updateStars();
+
+    } else {
+
+        feedback.textContent =
+            "Good try! You can try again. 💚";
+
+        feedback.className = "try-feedback";
+    }
 }
 
-nextBtn.addEventListener("click", () => {
-  currentIndex++;
-  if (currentIndex < activities.length) {
-    updateStats();
-    showQuestion();
-  } else {
-    showResults();
-  }
+// Display hint
+function showHint(hint) {
+
+    const feedback = document.getElementById("feedback");
+
+    feedback.textContent = `💡 Hint: ${hint}`;
+
+    feedback.className = "hint-feedback";
+}
+
+// Text to speech
+function readText(text) {
+
+    if (!("speechSynthesis" in window)) return;
+
+    window.speechSynthesis.cancel();
+
+    const speech = new SpeechSynthesisUtterance(text);
+
+    speech.rate = 0.85;
+    speech.lang = "en-US";
+
+    window.speechSynthesis.speak(speech);
+}
+
+// Move to next question
+function nextQuestion() {
+
+    currentQuestionIndex++;
+
+    if (
+        currentQuestionIndex <
+        currentActivity.questions.length
+    ) {
+
+        displayQuestion();
+
+    } else {
+
+        showCompletion();
+    }
+}
+
+// Activity completion
+function showCompletion() {
+
+    questionContainer.innerHTML = `
+        <div class="completion-box">
+
+            <div class="completion-icon">🏆</div>
+
+            <h2>Wonderful Work!</h2>
+
+            <p>You completed ${currentActivity.title}!</p>
+
+            <h3>⭐ ${stars} Stars</h3>
+
+            <button onclick="showScreen('homeScreen')">
+                Back to Home
+            </button>
+
+        </div>
+    `;
+}
+
+// Update stars
+function updateStars() {
+
+    document.getElementById("starCount").textContent =
+        stars;
+}
+
+// Save progress
+function saveProgress() {
+
+    localStorage.setItem(
+        "sunnyTrailProgress",
+        JSON.stringify({
+            stars: stars,
+            completedQuestions: [
+                ...completedQuestions
+            ]
+        })
+    );
+}
+
+// Navigation
+function showScreen(screenID) {
+
+    document.querySelectorAll(".screen").forEach(screen => {
+        screen.hidden = true;
+    });
+
+    document.getElementById(screenID).hidden = false;
+
+    window.scrollTo(0, 0);
+}
+
+// Load activities when page opens
+document.addEventListener("DOMContentLoaded", () => {
+
+    loadActivities();
+
+    showScreen("homeScreen");
 });
-
-function showResults() {
-  progressBar.style.width = "100%";
-  quizScreen.classList.add("hidden");
-  resultScreen.classList.remove("hidden");
-
-  const maxScore = activities.reduce((sum, item) => sum + item.points, 0);
-  finalScore.textContent = `${score} / ${maxScore}`;
-
-  const percentage = (score / maxScore) * 100;
-  if (percentage === 100) {
-    resultMessage.textContent = "Perfect score! Great job!";
-  } else if (percentage >= 50) {
-    resultMessage.textContent = "Well done! Try again to hit 100%.";
-  } else {
-    resultMessage.textContent = "Good effort! Give it another try.";
-  }
-
-  if (typeof ProgressTracker !== "undefined") {
-  ProgressTracker.recordResult({
-    childId: currentChildId,
-    activityId: currentActivityId,
-    score: score,
-    mistakes: totalMistakes,
-    completionStatus: "completed"
-  });
-}
-}
-
-restartBtn.addEventListener("click", startGame);
-
-loadActivities();

@@ -1,39 +1,121 @@
-[
-  {
-    "id": 1,
-    "category": "HTML Basics",
-    "question": "Which HTML tag is used to create a clickable link?",
-    "options": ["<link>", "<a>", "<href>", "<url>"],
-    "answerIndex": 1,
-    "points": 10
-  },
-  {
-    "id": 2,
-    "category": "CSS Styling",
-    "question": "Which CSS property changes the text color of an element?",
-    "options": ["font-color", "text-color", "color", "background-color"],
-    "answerIndex": 2,
-    "points": 10
-  },
-  {
-    "id": 3,
-    "category": "JavaScript",
-    "question": "Which keyword declares a variable that cannot be reassigned?",
-    "options": ["var", "let", "const", "static"],
-    "answerIndex": 2,
-    "points": 15
-  },
-  {
-    "id": 4,
-    "category": "Web Dev",
-    "question": "What does DOM stand for?",
-    "options": [
-      "Document Object Model",
-      "Data Order Management",
-      "Digital Output Module",
-      "Display Object Method"
-    ],
-    "answerIndex": 0,
-    "points": 15
-  }
-]
+
+{
+  "activities": [
+    {
+      "id": "number-forest",
+      "title": "Number Forest",
+      "category": "Mathematics",
+      "icon": "🔢",
+      "color": "green",
+      "description": "Explore numbers and counting!",
+      "difficulty": "easy",
+      "questions": [
+        {
+          "id": "num-001",
+          "question": "How many apples are there?",
+          "image": "🍎 🍎 🍎",
+          "options": ["2", "3", "4", "5"],
+          "correctAnswer": "3",
+          "feedback": "Amazing! There are 3 apples!",
+          "hint": "Count each apple one by one."
+        },
+        {
+          "id": "num-002",
+          "question": "What is 2 + 2?",
+          "image": "⭐ ⭐ + ⭐ ⭐",
+          "options": ["3", "4", "5", "6"],
+          "correctAnswer": "4",
+          "feedback": "Wonderful! 2 plus 2 equals 4!",
+          "hint": "Count all four stars."
+        }
+      ]
+    },
+    {
+      "id": "word-valley",
+      "title": "Word Valley",
+      "category": "Language",
+      "icon": "📚",
+      "color": "blue",
+      "description": "Discover letters and words!",
+      "difficulty": "easy",
+      "questions": [
+        {
+          "id": "word-001",
+          "question": "Which letter starts the word Apple?",
+          "image": "🍎",
+          "options": ["A", "B", "C", "D"],
+          "correctAnswer": "A",
+          "feedback": "Excellent! Apple starts with A!",
+          "hint": "Apple begins with the first letter of the alphabet."
+        },
+        {
+          "id": "word-002",
+          "question": "Which word matches this animal?",
+          "image": "🐱",
+          "options": ["Dog", "Cat", "Bird", "Fish"],
+          "correctAnswer": "Cat",
+          "feedback": "Great work! This is a cat!",
+          "hint": "The animal says meow."
+        }
+      ]
+    },
+    {
+      "id": "puzzle-lake",
+      "title": "Puzzle Lake",
+      "category": "Matching",
+      "icon": "🧩",
+      "color": "purple",
+      "description": "Match pictures and patterns!",
+      "difficulty": "easy",
+      "questions": [
+        {
+          "id": "puzzle-001",
+          "question": "Find the matching panda.",
+          "image": "🐼",
+          "options": ["🐶", "🐼", "🐱", "🐰"],
+          "correctAnswer": "🐼",
+          "feedback": "Fantastic! You found the panda!",
+          "hint": "Look for the animal with black and white fur."
+        },
+        {
+          "id": "puzzle-002",
+          "question": "What comes next in the pattern?",
+          "image": "🔴 🔵 🔴 🔵",
+          "options": ["🔴", "🟡", "🔵", "🟢"],
+          "correctAnswer": "🔴",
+          "feedback": "Perfect! The pattern repeats!",
+          "hint": "Look carefully at the colours."
+        }
+      ]
+    },
+    {
+      "id": "colour-garden",
+      "title": "Colour Garden",
+      "category": "Shapes and Colours",
+      "icon": "🎨",
+      "color": "yellow",
+      "description": "Explore shapes and beautiful colours!",
+      "difficulty": "easy",
+      "questions": [
+        {
+          "id": "colour-001",
+          "question": "Find the circle.",
+          "image": "🔵",
+          "options": ["🔺", "🟩", "🔵", "⭐"],
+          "correctAnswer": "🔵",
+          "feedback": "Wonderful! You found the circle!",
+          "hint": "A circle is round."
+        },
+        {
+          "id": "colour-002",
+          "question": "Which colour is yellow?",
+          "image": "🌈",
+          "options": ["🔴", "🔵", "🟡", "🟢"],
+          "correctAnswer": "🟡",
+          "feedback": "Amazing! You found yellow!",
+          "hint": "Think of the colour of the sun."
+        }
+      ]
+    }
+  ]
+}

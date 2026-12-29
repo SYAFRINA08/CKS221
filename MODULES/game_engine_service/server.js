@@ -1,70 +1,171 @@
+
 const express = require("express");
 const cors = require("cors");
 const fs = require("fs");
 const path = require("path");
 
 const app = express();
-const PORT = process.env.PORT || 3001;
 
+const PORT = process.env.PORT || 3000;
+
+// Middleware
 app.use(cors());
+
 app.use(express.json());
 
-const configPath = path.join(__dirname, "contentConfig.json");
+// JSON file locations
+const activitiesPath = path.join(
+    __dirname,
+    "../game_engine/activities.json"
+);
 
-function loadContentConfig() {
-  const rawData = fs.readFileSync(configPath, "utf-8");
-  return JSON.parse(rawData);
+const configPath = path.join(
+    __dirname,
+    "contentConfig.json"
+);
+
+// Read JSON files
+function readJSON(filePath) {
+
+    try {
+
+        const data = fs.readFileSync(
+            filePath,
+            "utf8"
+        );
+
+        return JSON.parse(data);
+
+    } catch (error) {
+
+        console.error(
+            "Error reading JSON file:",
+            error.message
+        );
+
+        throw error;
+    }
 }
 
-// Health check route
-app.get("/", (req, res) => {
-  const config = loadContentConfig();
-  res.json({
-    status: "ok",
-    service: config.serviceName,
-    version: config.version,
-  });
+// Health check
+app.get("/api/health", (req, res) => {
+
+    res.json({
+        success: true,
+        message: "Sunny Trail service is running!",
+        status: "online"
+    });
+
 });
 
-// Get all game activities
-app.get("/api/activities", (req, res) => {
-  try {
-    const config = loadContentConfig();
-    res.json(config.activities);
-  } catch (error) {
-    console.error("Error reading contentConfig.json:", error);
-    res.status(500).json({ error: "Failed to load game activities." });
-  }
-});
+// Get game configuration
+app.get("/api/config", (req, res) => {
 
-// Optional: Check an answer via the backend
-app.post("/api/activities/:id/check", (req, res) => {
-  try {
-    const activityId = Number(req.params.id);
-    const { selectedIndex } = req.body;
-    const config = loadContentConfig();
-    const activity = config.activities.find((item) => item.id === activityId);
+    try {
 
-    if (!activity) {
-      return res.status(404).json({ error: "Activity not found." });
+        const config = readJSON(configPath);
+
+        res.json({
+            success: true,
+            config: config
+        });
+
+    } catch (error) {
+
+        res.status(500).json({
+            success: false,
+            message: "Unable to load game configuration."
+        });
+
     }
 
-    const isCorrect = selectedIndex === activity.answerIndex;
-    res.json({
-      id: activity.id,
-      isCorrect,
-      correctIndex: activity.answerIndex,
-      pointsEarned: isCorrect ? activity.points : 0,
-    });
-  } catch (error) {
-    console.error("Error checking answer:", error);
-    res.status(500).json({ error: "Failed to check answer." });
-  }
 });
 
-const progressRoutes = require("../progress_tracker_service/progress_tracker_service");
-app.use("/api/progress", progressRoutes);
+// Get all learning activities
+app.get("/api/activities", (req, res) => {
 
+    try {
+
+        const data = readJSON(activitiesPath);
+
+        res.json({
+            success: true,
+            total: data.activities.length,
+            activities: data.activities
+        });
+
+    } catch (error) {
+
+        res.status(500).json({
+            success: false,
+            message: "Unable to load activities."
+        });
+
+    }
+
+});
+
+// Get activity by ID
+app.get("/api/activities/:id", (req, res) => {
+
+    try {
+
+        const data = readJSON(activitiesPath);
+
+        const activity = data.activities.find(
+            item => item.id === req.params.id
+        );
+
+        if (!activity) {
+
+            return res.status(404).json({
+                success: false,
+                message: "Activity not found."
+            });
+
+        }
+
+        res.json({
+            success: true,
+            activity: activity
+        });
+
+    } catch (error) {
+
+        res.status(500).json({
+            success: false,
+            message: "Unable to retrieve activity."
+        });
+
+    }
+
+});
+
+// Handle unknown routes
+app.use((req, res) => {
+
+    res.status(404).json({
+        success: false,
+        message: "API endpoint not found."
+    });
+
+});
+
+// Start server
 app.listen(PORT, () => {
-  console.log(`game_engine_service running at http://localhost:${PORT}`);
+
+    console.log("--------------------------------");
+
+    console.log("🌈 SUNNY TRAIL GAME SERVICE");
+
+    console.log("--------------------------------");
+
+    console.log(
+        `Server running at http://localhost:${PORT}`
+    );
+
+    console.log(
+        "API: http://localhost:3000/api/activities"
+    );
+
 });
