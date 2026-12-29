@@ -25,9 +25,9 @@ test("merges server and local attempts without duplicates", () => {
 
 test("computes class subject averages and overall", () => {
   const res = s.classSubjectAverages([
-    { activityId: "Numeracy", score: 8, mistakes: 2 },
-    { activityId: "Literacy", score: 7, mistakes: 3 },
-    { activityId: "Social", score: 8, mistakes: 2 }
+    { activityId: "Mathematics", score: 8, mistakes: 2 },
+    { activityId: "Language", score: 7, mistakes: 3 },
+    { activityId: "Matching", score: 8, mistakes: 2 }
   ]);
   assert.strictEqual(res.rows.length, 3);
   assert.ok(res.overall >= 70 && res.overall <= 85);
@@ -54,7 +54,7 @@ test("computes per-question class correct and wrong counts", () => {
 
 test("offline lesson save queues for later sync", async () => {
   global.fetch = async () => { throw new Error("offline"); };
-  const res = await s.saveLesson({ id: "l1", title: "Test", subject: "Numeracy" });
+  const res = await s.saveLesson({ id: "l1", title: "Test", subject: "Mathematics" });
   assert.deepStrictEqual([res.saved, res.queued], [true, true]);
   const pending = await s.getPendingCount();
   assert.ok(pending >= 1);
@@ -71,8 +71,8 @@ test("shows no invented values when there is no data", () => {
 
 test("filters lessons by student and search text", () => {
   const lessons = [
-    { id: "1", date: "2027-01-05", time: "10:00", subject: "Literacy", title: "Letters", assigned: ["Student02"] },
-    { id: "2", date: "2027-01-05", time: "09:00", subject: "Numeracy", title: "Apples", assigned: ["all"] }
+    { id: "1", date: "2027-01-05", time: "10:00", subject: "Language", title: "Letters", assigned: ["Student02"] },
+    { id: "2", date: "2027-01-05", time: "09:00", subject: "Mathematics", title: "Apples", assigned: ["all"] }
   ];
   assert.deepStrictEqual(s.filterLessons(lessons, { studentId: "Student01" }).map(l => l.id), ["2"]);
   assert.deepStrictEqual(s.filterLessons(lessons, { query: "lett" }).map(l => l.id), ["1"]);

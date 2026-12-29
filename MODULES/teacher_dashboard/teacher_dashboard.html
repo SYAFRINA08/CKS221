@@ -120,7 +120,7 @@
     </header>
 
     <!-- DYNAMIC SCREEN ROOT -->
-    <p id="data-note" class="tag" hidden>Showing sample results. Real results appear after a student finishes an activity.</p>
+    <p id="data-note" class="tag" hidden>No results yet. They appear after a student finishes an activity.</p>
     <div id="screen-root"></div>
 
     <!-- STATUS REGION FOR SCREEN READERS -->
@@ -143,5 +143,10 @@
 <script src="../progress_tracker/progress_tracker.js"></script>
 <script src="teacher_dashboard_service.js"></script>
 <script src="teacher_dashboard.js"></script>
+<script src="../user_access/auth.js"></script>
+
+<script>
+    requireRole("Teacher");
+</script>
 </body>
 </html>
