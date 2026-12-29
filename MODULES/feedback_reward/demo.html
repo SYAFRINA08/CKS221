@@ -3,16 +3,104 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PPDK Feedback &amp; Reward QA4 Demo</title>
-  <style>
-    body { font-family: system-ui, sans-serif; max-width: 680px; margin: 32px auto; padding: 0 16px; }
-    .controls { display: flex; gap: 12px; flex-wrap: wrap; margin: 16px 0; }
-    button { padding: 14px 20px; font-size: 1rem; border-radius: 10px; cursor: pointer; }
-    pre { background: #111; color: #eee; padding: 14px; border-radius: 10px; overflow: auto; }
-  </style>
+  <title>PPDK Learning Adventure</title>
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0 auto;
+  padding: 30px 20px;
+  max-width: 1100px;
+  min-height: 100vh;
+  font-family: system-ui, sans-serif;
+  color: #1F333D;
+  background:
+    radial-gradient(circle at 10% 15%, #FFFFFF 0 5%, transparent 5.5%),
+    radial-gradient(circle at 90% 20%, #FFFFFF 0 4%, transparent 4.5%),
+    linear-gradient(180deg, #BDE8F5 0%, #E6F4F9 55%, #D8EFC5 100%);
+}
+
+h1 {
+  color: #437C90;
+  font-size: 30px;
+  text-align: center;
+  margin: 10px 0 28px;
+}
+
+#feedback-mount {
+  min-height: 120px;
+}
+
+.controls {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin: 28px 0;
+  padding: 24px;
+  background: #FFFDF5;
+  border: 2px solid #F3E8C9;
+  border-radius: 24px;
+  box-shadow: 0 6px 16px rgba(67, 124, 144, 0.10);
+}
+
+button {
+  padding: 14px 22px;
+  font-size: 1rem;
+  font-weight: 700;
+  border-radius: 16px;
+  border: 2px solid #568E2E;
+  background: #76B843;
+  color: #FFFFFF;
+  cursor: pointer;
+  box-shadow: 0 4px 0 #568E2E;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+button:hover {
+  background: #8ED134;
+  transform: translateY(-2px);
+}
+
+button:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 #568E2E;
+}
+
+button:focus-visible {
+  outline: 3px solid #437C90;
+  outline-offset: 4px;
+}
+
+pre {
+  background: #FFFFFF;
+  color: #2B414D;
+  padding: 18px;
+  border: 1px solid #CDE7F0;
+  border-radius: 18px;
+  overflow: auto;
+  font-size: 13px;
+}
+
+@media (max-width: 600px) {
+  body {
+    padding: 18px 12px;
+  }
+
+  .controls {
+    padding: 18px 12px;
+  }
+
+  button {
+    width: 100%;
+  }
+}
+</style>
 </head>
 <body>
-  <h1>Member 3: Feedback &amp; Reward Demo</h1>
+  <h1>Your Learning Adventure!</h1>
   <div id="feedback-mount"></div>
   <div class="controls">
     <button id="btn-correct" type="button">Correct Tap (+10 pts)</button>
@@ -38,23 +126,24 @@ controller.preloadAssets([
   { key: "nudge", url: "./assets/nudge.wav" }
 ]);
 
-    document.getElementById("btn-correct").addEventListener("click", () => {
-      const out = controller.handleAnswerResult({
-        childId: "child_01",
-        activityId: "literacy_1",
-        isCorrect: true,
-        attemptIndex: 0
-      });
+    document.getElementById("btn-correct").addEventListener("click", () => {const out = controller.handleAnswerResult({
+  childId: "child_01",
+  activityId: "literacy_1",
+  questionId: "question_01",
+  isCorrect: true,
+  attemptIndex: 0
+});
       outputEl.textContent = JSON.stringify(out, null, 2);
     });
 
     document.getElementById("btn-nudge").addEventListener("click", () => {
-      const out = controller.handleAnswerResult({
-        childId: "child_01",
-        activityId: "literacy_1",
-        isCorrect: false,
-        attemptIndex: nudgeCount++
-      });
+     const out = controller.handleAnswerResult({
+  childId: "child_01",
+  activityId: "literacy_1",
+  questionId: "question_01",
+  isCorrect: false,
+  attemptIndex: nudgeCount++
+});
       outputEl.textContent = JSON.stringify(out, null, 2);
     });
 

@@ -20,39 +20,39 @@ window.FeedbackRewardController = class FeedbackRewardController {
 
     style.textContent = `
       .feedback-banner {
-        position: relative;
-        padding: 22px;
-        margin: 15px 0;
-        border-radius: 18px;
-        text-align: center;
-        overflow: hidden;
-        animation: feedbackPop 0.3s ease-out;
-        font-family: inherit;
-      }
+  position: relative;
+  padding: 25px;
+  margin: 15px 0;
+  border-radius: 24px;
+  text-align: center;
+  overflow: hidden;
+  animation: feedbackPop 0.3s ease-out;
+  font-family: inherit;
+  box-shadow: 0 5px 14px rgba(67, 124, 144, 0.12);
+}
+     .feedback-success {
+  background: #FFFDF5;
+  border: 2px solid #F3B73F;
+  color: #1F333D;
+}
 
-      .feedback-success {
-        background: #fff8dc;
-        border: 2px solid #f4c542;
-        color: #73540a;
-      }
-
-      .feedback-nudge {
-        background: #eaf7ee;
-        border: 2px solid #91c9a0;
-        color: #28633c;
-      }
-
+   .feedback-nudge {
+  background: #FFFFFF;
+  border: 2px solid #CDE7F0;
+  color: #2B414D;
+}
       .feedback-icon {
-        font-size: 42px;
-        display: block;
-        margin-bottom: 8px;
-      }
-
-      .feedback-title {
-        font-size: 23px;
-        font-weight: bold;
-        margin-bottom: 8px;
-      }
+  font-size: 46px;
+  display: block;
+  margin-bottom: 10px;
+  filter: drop-shadow(0 3px 2px rgba(243, 183, 63, 0.2));
+}
+     .feedback-title {
+  font-size: 24px;
+  font-weight: 800;
+  margin-bottom: 8px;
+  color: #49823C;
+}
 
       .feedback-message {
         font-size: 16px;
@@ -76,14 +76,15 @@ window.FeedbackRewardController = class FeedbackRewardController {
       }
 
       .milestone-message {
-        margin-top: 12px;
-        padding: 10px;
-        border-radius: 10px;
-        background: #fff0b8;
-        color: #795500;
-        font-weight: bold;
-      }
-
+  margin-top: 14px;
+  padding: 12px 16px;
+  border-radius: 16px;
+  background: #FFF4D6;
+  border: 1.5px solid #F3B73F;
+  color: #49823C;
+  font-weight: bold;
+  box-shadow: 0 3px 8px rgba(243, 183, 63, 0.12);
+}
       @keyframes feedbackPop {
         from {
           opacity: 0;
@@ -117,36 +118,42 @@ window.FeedbackRewardController = class FeedbackRewardController {
     await this.audio.preload(audioEntries);
   }
 
-  handleAnswerResult({
-    childId = "guest",
-    activityId = "activity",
+ handleAnswerResult({
+  childId = "guest",
+  activityId = "activity",
+  questionId,
+  isCorrect,
+  attemptIndex = 0
+}) {
+  const finishMeasure = this.latency.start(
+    isCorrect ? "correct_feedback" : "nudge_feedback"
+  );
+
+  const result = this.service.processAttempt({
+    childId,
+    activityId,
+    questionId,
     isCorrect,
-    attemptIndex = 0
-  }) {
-    const finishMeasure = this.latency.start(
-      isCorrect ? "correct_feedback" : "nudge_feedback"
-    );
+    attemptIndex
+  });
 
-    const result = this.service.processAttempt({
-      childId,
-      activityId,
-      isCorrect,
-      attemptIndex
-    });
-
-    this.audio.play(isCorrect ? "success" : "nudge");
-
-    this.renderBanner(result);
-
-    const metric = finishMeasure();
-
-    return { result, metric };
+  if (result.status === "reward") {
+    this.audio.play("success");
+  } else if (result.status === "gentle_nudge") {
+    this.audio.play("nudge");
   }
 
+  this.renderBanner(result);
+
+  const metric = finishMeasure();
+
+  return { result, metric };
+}
   renderBanner(result) {
     if (!this.mountEl) return;
 
-    const isReward = result.status === "reward";
+const isReward = result.status === "reward";
+const isAlreadyRewarded = result.status === "already_rewarded";
 
     const banner = document.createElement("div");
     banner.className = `feedback-banner ${
@@ -158,11 +165,15 @@ window.FeedbackRewardController = class FeedbackRewardController {
 
     const icon = document.createElement("span");
     icon.className = "feedback-icon";
-    icon.textContent = isReward ? "🌟" : "💚";
+icon.textContent = isReward ? "🌟" : isAlreadyRewarded ? "⭐" : "💚";
 
     const title = document.createElement("div");
     title.className = "feedback-title";
-    title.textContent = isReward ? "Wonderful Job!" : "Keep Trying!";
+    title.textContent = isReward
+  ? "Wonderful Job!"
+  : isAlreadyRewarded
+    ? "Reward Already Earned!"
+    : "Keep Trying!";
 
     const message = document.createElement("div");
     message.className = "feedback-message";
