@@ -13,9 +13,17 @@ const activityContainer =
 const questionContainer =
     document.getElementById("questionContainer");
 
-// Load saved progress
+// Read the logged-in username from sessionStorage (set by login.js)
+const currentUser =
+    sessionStorage.getItem("currentUser") ||
+    localStorage.getItem("currentUser") ||
+    "guest";
+
+const progressKey = `sunnyTrailProgress_${currentUser}`;
+
+// Load saved progress for THIS user only
 const savedProgress = JSON.parse(
-    localStorage.getItem("sunnyTrailProgress") || "{}"
+    localStorage.getItem(progressKey) || "{}"
 );
 
 stars = savedProgress.stars || 0;
@@ -320,16 +328,13 @@ function updateStars() {
     }
 }
 
-// Save progress
+//Save Progress
 function saveProgress() {
-
     localStorage.setItem(
-        "sunnyTrailProgress",
+        progressKey,
         JSON.stringify({
             stars: stars,
-            completedQuestions: [
-                ...completedQuestions
-            ]
+            completedQuestions: [...completedQuestions]
         })
     );
 }
