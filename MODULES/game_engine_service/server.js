@@ -1,17 +1,8 @@
-
 const express = require("express");
-const cors = require("cors");
 const fs = require("fs");
 const path = require("path");
 
-const app = express();
-
-const PORT = process.env.PORT || 3000;
-
-// Middleware
-app.use(cors());
-
-app.use(express.json());
+const router = express.Router();
 
 // JSON file locations
 const activitiesPath = path.join(
@@ -48,7 +39,7 @@ function readJSON(filePath) {
 }
 
 // Health check
-app.get("/api/health", (req, res) => {
+router.get("/health", (req, res) => {
 
     res.json({
         success: true,
@@ -59,7 +50,7 @@ app.get("/api/health", (req, res) => {
 });
 
 // Get game configuration
-app.get("/api/config", (req, res) => {
+router.get("/config", (req, res) => {
 
     try {
 
@@ -82,7 +73,7 @@ app.get("/api/config", (req, res) => {
 });
 
 // Get all learning activities
-app.get("/api/activities", (req, res) => {
+router.get("/activities", (req, res) => {
 
     try {
 
@@ -106,7 +97,7 @@ app.get("/api/activities", (req, res) => {
 });
 
 // Get activity by ID
-app.get("/api/activities/:id", (req, res) => {
+router.get("/activities/:id", (req, res) => {
 
     try {
 
@@ -141,31 +132,4 @@ app.get("/api/activities/:id", (req, res) => {
 
 });
 
-// Handle unknown routes
-app.use((req, res) => {
-
-    res.status(404).json({
-        success: false,
-        message: "API endpoint not found."
-    });
-
-});
-
-// Start server
-app.listen(PORT, () => {
-
-    console.log("--------------------------------");
-
-    console.log("🌈 SUNNY TRAIL GAME SERVICE");
-
-    console.log("--------------------------------");
-
-    console.log(
-        `Server running at http://localhost:${PORT}`
-    );
-
-    console.log(
-        "API: http://localhost:3000/api/activities"
-    );
-
-});
+module.exports = router;

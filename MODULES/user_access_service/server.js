@@ -1,3 +1,5 @@
+
+const gameRoutes = require("../game_engine_service/server");
 const express = require("express");
 const bcrypt = require("bcryptjs");
 const session = require("express-session");
@@ -45,6 +47,11 @@ function requireRole(role) {
         next();
     };
 }
+
+
+// Connect Game Engine module
+app.use("/api", gameRoutes);
+
 
 // Retrieve student profiles
 app.get("/api/students", function(req, res) {
