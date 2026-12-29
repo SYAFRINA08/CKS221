@@ -66,5 +66,15 @@ const LocalDb = (() => {
     });
   }
 
-  return { addAttempt, getPending, markSynced };
+  // every attempt saved on this device (used by the teacher dashboard)
+  async function getAll() {
+    const db = await openDb();
+    return new Promise((resolve, reject) => {
+      const request = db.transaction(STORE_NAME, "readonly").objectStore(STORE_NAME).getAll();
+      request.onsuccess = () => resolve(request.result || []);
+      request.onerror = () => reject(request.error);
+    });
+  }
+
+  return { addAttempt, getPending, markSynced, getAll };
 })();
