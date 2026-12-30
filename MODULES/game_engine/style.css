@@ -84,7 +84,7 @@ main {
 .hero {
     min-height: 430px;
 
-    background-image: url("adventure.png");
+    background-image: url("images/image.png");
 
     background-size: cover;
     background-position: center;

@@ -56,6 +56,8 @@ function requireRole(role) {
 
 
 // Connect Game Engine module
+app.use("/api/activities", requireRole("Student"));
+app.use("/api/config", requireRole("Student"));
 app.use("/api", gameRoutes);
 
 
