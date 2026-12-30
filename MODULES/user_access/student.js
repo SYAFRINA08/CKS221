@@ -1,26 +1,19 @@
-// Get student details from login
-const currentUser = sessionStorage.getItem("currentUser");
+// Check student access, then show the student's details
+async function showStudent() {
 
-const currentRole = sessionStorage.getItem("currentRole");
+    if (!(await requireRole("Student"))) {
 
-const currentName = sessionStorage.getItem("currentName");
+        return;
 
-const currentImage = sessionStorage.getItem("currentImage");
+    }
 
-// Check student access
-if (!currentUser || currentRole !== "Student") {
-
-    window.location.replace("user_access.html");
-
-} else {
-
-    // Display student name
     document.getElementById("student-greeting").textContent =
-        "Hello, " + (currentName || "Student") + "!";
+        "Hello, " + (sessionStorage.getItem("currentName") || "Student") + "!";
 
-    // Display student profile picture
     const profileImage =
         document.getElementById("student-profile-image");
+
+    const currentImage = sessionStorage.getItem("currentImage");
 
     if (currentImage) {
 
@@ -34,6 +27,8 @@ if (!currentUser || currentRole !== "Student") {
 
 }
 
+showStudent();
+
 // Open learning activities
 function openLearning() {
 
@@ -44,8 +39,7 @@ function openLearning() {
 // Open rewards
 function openRewards() {
 
-    document.getElementById("message").textContent =
-        "Rewards are coming soon.";
+    window.location.href = "../game_engine/index.html#rewards";
 
 }
 
@@ -88,6 +82,3 @@ async function logout() {
     window.location.replace("user_access.html");
 
 }
-
-  
-

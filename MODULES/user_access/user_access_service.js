@@ -34,6 +34,13 @@ async function authenticateUser(username, password, selectedRole) {
         return null;
     }
 
+    // too many wrong tries: show the server's message
+    if (response.status === 429) {
+        const error = new Error((await response.json()).message);
+        error.showToUser = true;
+        throw error;
+    }
+
     if (!response.ok) {
         throw new Error("Login service unavailable.");
     }

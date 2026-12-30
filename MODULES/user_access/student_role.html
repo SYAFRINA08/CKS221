@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>PPDK Learning System - Student Home</title>
     <link rel="stylesheet" href="user_access.css">
+    <link rel="manifest" href="../pwa/manifest.json">
 </head>
 <body>
     <div class="container student-home-container">
@@ -25,23 +26,15 @@
                 <h2>Choose an activity</h2>
                 <div class="student-menu">
                     <button type="button" class="student-menu-btn learn-card" onclick="openLearning()">
-
                         <img src="images/LEARNING.jpeg" alt="">
                         <span>Let's Learn!</span>
                         <small>Fun learning activities</small>
-                         <button type="button"
-        class="student-menu-btn rewards-card"
-        onclick="openRewards()">
-
-    <img src="images/rewards.jpeg" alt="">
-
-    <span>My Rewards</span>
-
-    <small>See your achievements</small>
-
-</button>
-
-</button>
+                    </button>
+                    <button type="button" class="student-menu-btn rewards-card" onclick="openRewards()">
+                        <img src="images/rewards.jpeg" alt="">
+                        <span>My Rewards</span>
+                        <small>See your achievements</small>
+                    </button>
                 </div>
                 <p id="message" role="status" aria-live="polite"></p>
             </section>
@@ -57,7 +50,9 @@
         </main>
         <footer class="student-home-footer">We Are Born to Be Special</footer>
     </div>
-    <script src="student.js"></script>
     <script src="accessibility.js"></script>
+    <script src="auth.js"></script>
+    <script src="student.js"></script>
+    <script src="../pwa/register.js"></script>
 </body>
 </html>

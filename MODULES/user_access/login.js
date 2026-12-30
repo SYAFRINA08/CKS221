@@ -183,8 +183,13 @@ try {
     );
 
 } catch (error) {
-     console.error(error);
-    message.textContent = "Unable to connect to server.";
+    console.error(error);
+
+    clearPin();
+
+    message.textContent = error.showToUser
+        ? error.message
+        : "Unable to connect to server.";
 
     return;
 
@@ -239,7 +244,9 @@ try {
 
 } catch (error) {
 
-    message.textContent = "Unable to connect to server.";
+    message.textContent = error.showToUser
+        ? error.message
+        : "Unable to connect to server.";
 
     return;
 

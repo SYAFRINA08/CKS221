@@ -1,24 +1,45 @@
 // Accessibility preferences
-let preferences = {
-    contrast: false,
-    dark: false,
-    calm: false
-};
+let preferences = {};
+
+// Each user has their own settings, because children share the tablets.
+// Before login, the settings of the device are used.
+function preferenceKey() {
+
+    const user = sessionStorage.getItem("currentUser");
+
+    return user ? "ppdk-accessibility-" + user : "ppdk-accessibility";
+
+}
 
 // Load saved preferences
-try {
-
-    const savedPreferences =
-        JSON.parse(localStorage.getItem("ppdk-accessibility") || "{}");
+function loadPreferences() {
 
     preferences = {
-        ...preferences,
-        ...savedPreferences
+        contrast: false,
+        dark: false,
+        calm: false
     };
 
-} catch (error) {
+    try {
 
-    console.log("Unable to load saved preferences.");
+        // first login: start with what was chosen on the welcome page
+        const saved =
+            localStorage.getItem(preferenceKey()) ||
+            localStorage.getItem("ppdk-accessibility") ||
+            "{}";
+
+        preferences = {
+            ...preferences,
+            ...JSON.parse(saved)
+        };
+
+    } catch (error) {
+
+        console.log("Unable to load saved preferences.");
+
+    }
+
+    applyPreferences();
 
 }
 
@@ -57,7 +78,7 @@ function applyPreferences() {
     try {
 
         localStorage.setItem(
-            "ppdk-accessibility",
+            preferenceKey(),
             JSON.stringify(preferences)
         );
 
@@ -156,4 +177,4 @@ window.addEventListener("pagehide", function() {
 });
 
 // Apply saved preferences when the page loads
-applyPreferences();
+loadPreferences();
