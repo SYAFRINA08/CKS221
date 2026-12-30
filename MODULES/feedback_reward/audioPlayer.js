@@ -31,13 +31,20 @@ window.AudioFeedbackPlayer = class AudioFeedbackPlayer {
   }
 
   play(key) {
-    if (this.muted) return;
-    this.ensureContext();
-    if (!this.ctx) return;
-if (this.ctx.state === "suspended") {
-  this.ctx.resume().catch(() => {});
-}
+    if (
+      this.muted ||
+      document.body.classList.contains("calm-mode")
+    ) {
+      return;
+    }
 
+    this.ensureContext();
+
+    if (!this.ctx) return;
+
+    if (this.ctx.state === "suspended") {
+      this.ctx.resume().catch(() => {});
+    }
     const buffer = this.buffers.get(key);
     if (buffer) {
       const src = this.ctx.createBufferSource();
