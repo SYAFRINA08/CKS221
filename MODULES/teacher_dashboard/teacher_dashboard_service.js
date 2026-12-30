@@ -1,6 +1,8 @@
 // Data + offline resilience layer. No screen code here.
 const TeacherService = (() => {
   const API_BASE = (typeof window !== "undefined" && window.PPDK_CONFIG?.apiBaseUrl) || ""; // same server as the pages
+  const CACHE_KEY = "ppdk_teacher_cache_v3";
+  const STUDENTS_KEY = "ppdk_teacher_students_v3";
   const LESSONS_KEY = "ppdk_lessons_v4";
   const PENDING_KEY = "ppdk_lesson_changes_v5"; // { lessonId: lesson, or null when deleted } not yet on the server
   const OLD_DIRTY_KEY = "ppdk_teacher_dirty_v4"; // older versions re-sent the whole list; no longer used
@@ -10,9 +12,11 @@ const TeacherService = (() => {
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
   }
 
-  // Children's names and results are kept in memory only, never on the device
-  let liveStudents = [];
-  let liveAttempts = [];
+  const DEFAULT_STUDENTS = [
+    { id: "Student01", name: "Ahmad", avatar: "👦" },
+    { id: "Student02", name: "Khadijah", avatar: "👧" },
+    { id: "Student03", name: "Steve", avatar: "🧒" }
+  ];
 
   // same ids, titles and categories as ../game_engine/activities.json
   const GAME_ACTIVITIES = {
@@ -32,25 +36,27 @@ const TeacherService = (() => {
   }
 
   function apiUrl(path) { return API_BASE + path; }
-  function timeoutSignal(ms) {
+  function timeoutSignal() {
     return (typeof AbortSignal !== "undefined" && AbortSignal.timeout)
-      ? AbortSignal.timeout(ms)
+      ? AbortSignal.timeout(3000)
       : undefined;
   }
-
-  let loggedOut = false; // the server no longer knows this login
-  const sessionEnded = () => loggedOut;
-
-  async function api(path, { timeout = 3000, ...options } = {}) {
+  function authHeaders() {
+    try {
+      const token = sessionStorage.getItem("authToken");
+      return token ? { Authorization: `Bearer ${token}` } : {};
+    } catch (e) { return {}; }
+  }
+  async function api(path, options = {}) {
     const response = await fetch(apiUrl(path), {
       ...options,
       headers: {
         "Content-Type": "application/json",
+        ...authHeaders(),
         ...(options.headers || {})
       },
-      signal: timeoutSignal(timeout)
+      signal: timeoutSignal()
     });
-    loggedOut = response.status === 401 || response.status === 403;
     if (!response.ok) throw new Error("Server replied " + response.status);
     return response.json();
   }
@@ -64,18 +70,21 @@ const TeacherService = (() => {
     catch (e) { return false; }
   }
 
-  // rewardPoints holds the stars; one star is ten points, as the child sees in the game
-  function pointsOf(attempt) {
-    if (attempt.pointsEarned != null) return Number(attempt.pointsEarned) || 0;
-    return attempt.rewardPoints == null ? null : (Number(attempt.rewardPoints) || 0) * 10;
+  function mergeAttempts(server, local) {
+    const map = new Map();
+    local.concat(server).forEach(a => map.set(a.attemptId, a));
+    return [...map.values()].sort((a, b) => b.timestamp - a.timestamp);
   }
 
   async function getStudents() {
     try {
-      liveStudents = await api("/api/teacher/students");
-      return { students: liveStudents, source: "live" };
+      const students = await api("/api/teacher/students");
+      write(STUDENTS_KEY, students);
+      return { students, source: "live" };
     } catch (e) {
-      return { students: liveStudents, source: "memory" };
+      const cached = read(STUDENTS_KEY, null);
+      if (cached?.length) return { students: cached, source: "saved" };
+      return { students: DEFAULT_STUDENTS, source: "sample" };
     }
   }
 
@@ -102,14 +111,22 @@ const TeacherService = (() => {
     return { lessons: applyChanges(lessons, changes), source, pending: Object.keys(changes).length };
   }
 
-  // results from the server, or the last ones loaded while it cannot be reached
+  // real results from the server (or its last copy) plus everything played on this device
   async function getAttempts(childId = null) {
+    let server = [];
     let source = "live";
     try {
-      liveAttempts = await api("/api/teacher/progress/all");
-    } catch (e) { source = "memory"; }
+      server = await api("/api/teacher/progress/all");
+      write(CACHE_KEY, server);
+    } catch (e) {
+      server = read(CACHE_KEY, []);
+      source = "saved";
+    }
 
-    const combined = liveAttempts.map(fromGame).sort((a, b) => b.timestamp - a.timestamp);
+    let local = [];
+    try { local = await LocalDb.getAll(); } catch (e) {}
+
+    let combined = mergeAttempts(server, local).map(fromGame);
     if (!combined.length) source = "empty";
     return { attempts: combined.filter(a => !childId || a.childId === childId), source };
   }
@@ -125,7 +142,7 @@ const TeacherService = (() => {
       seconds += Number(a.durationSeconds) || 0;
       correct += Number(a.score) || 0;
       mistakes += Number(a.mistakes) || 0;
-      points += pointsOf(a) || 0;
+      points += Number(a.rewardPoints) || 0;
     });
     return {
       minutes: seconds ? Math.max(1, Math.round(seconds / 60)) : null,
@@ -234,7 +251,7 @@ const TeacherService = (() => {
           id: a.attemptId, title: a.title || a.activityId || "Quiz", subject: a.activityId || "Other",
           timestamp: Number(a.timestamp) || 0, right, wrong, total: right + wrong,
           accuracy: accuracy(right, wrong), seconds: Number(a.durationSeconds) || 0,
-          points: pointsOf(a), answers: a.answers || []
+          points: a.rewardPoints ?? null, answers: a.answers || []
         };
       })
       .filter(r => (!quiz || r.title === quiz) && r.timestamp >= from)
@@ -286,13 +303,12 @@ const TeacherService = (() => {
     ];
   }
 
-  // Reward stars per child, for all quizzes or one quiz: the same total the child
-  // sees in the game, so playing a finished quiz again does not add stars
+  // Total score per child, for all quizzes or one quiz
   function topStars(attempts, quizTitle = "") {
     const totals = new Map();
     attempts
       .filter(a => !quizTitle || (a.title || a.activityId) === quizTitle)
-      .forEach(a => totals.set(a.childId, (totals.get(a.childId) || 0) + (Number(a.rewardPoints ?? a.score) || 0)));
+      .forEach(a => totals.set(a.childId, (totals.get(a.childId) || 0) + (Number(a.score) || 0)));
     return [...totals].map(([id, score]) => ({ id, score })).sort((a, b) => b.score - a.score);
   }
 
@@ -305,7 +321,7 @@ const TeacherService = (() => {
       const server = await api("/api/teacher/lessons");
       if (!Array.isArray(server)) return 1;
       const lessons = applyChanges(server, changes);
-      await api("/api/teacher/lessons", { method: "PUT", body: JSON.stringify(lessons), timeout: 20000 });
+      await api("/api/teacher/lessons", { method: "PUT", body: JSON.stringify(lessons) });
       write(LESSONS_KEY, lessons);
       // keep anything that was changed again while this was being sent
       const left = Object.fromEntries(Object.entries(read(PENDING_KEY, {}))
@@ -339,13 +355,11 @@ const TeacherService = (() => {
     return { deleted: saved, queued };
   }
 
-  // The copy of the lessons is not needed after logout.
-  // Lesson changes that are not on the server yet are kept.
-  function clearSavedCopies() {
-    try { localStorage.removeItem(LESSONS_KEY); } catch (e) {}
+  async function getPendingCount() {
+    let local = [];
+    try { local = await LocalDb.getPending(); } catch (e) {}
+    return local.length + Object.keys(read(PENDING_KEY, {})).length;
   }
-
-  const getPendingCount = () => Object.keys(read(PENDING_KEY, {})).length;
 
   function toCsv(rows) {
     const cell = v => {
@@ -379,9 +393,8 @@ const TeacherService = (() => {
     deleteLesson,
     flushQueue,
     getPendingCount,
-    clearSavedCopies,
-    sessionEnded,
-    toCsv
+    toCsv,
+    mergeAttempts
   };
 })();
 

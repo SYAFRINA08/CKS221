@@ -1,4 +1,12 @@
 // Storybook-style PPDK Teacher Panel controller.
+const session = (typeof UserAccess !== "undefined" && UserAccess.requireRole)
+  ? UserAccess.requireRole("Teacher")
+  : (sessionStorage.getItem("currentRole") === "Teacher" ? { role: "Teacher" } : null);
+
+if (!session) {
+  window.location.replace("../user_access/user_access.html");
+}
+
 const $ = id => document.getElementById(id);
 const ROOT = $("screen-root");
 
@@ -12,11 +20,9 @@ const state = {
   source: "empty",
   selectedLesson: null,
   selectedStudentId: "Student01",
-  selectedQuizTitle: "",
-  view: "page", // "page", "details" or "form"
+  selectedQuizTitle: "Count the apples",
   editingLesson: null,
   editingQuestionIndex: 0,
-  questionBefore: null, // copy of the question, to undo with Cancel
   lessonTab: "today",
   find: "",
   sort: "time",
@@ -54,7 +60,6 @@ function setHero(title, subtitle, avatar) {
 }
 
 function setActiveNav(name) {
-  state.view = "page";
   const current = { lessons: state.lessonTab, progress: state.progressView }[name];
   document.querySelectorAll(".nav-group").forEach(group => {
     const open = group.dataset.group === name;
@@ -103,9 +108,6 @@ function lessonEmoji(les) {
   if (les.subject === "Language") return "🔤";
   if (les.subject === "Matching") return "🧩";
   if (les.subject === "Shapes and Colours") return "🎨";
-  if (les.subject === "Communication") return "💬";
-  if (les.subject === "Social Skills") return "🤝";
-  if (les.subject === "Daily Living") return "🏡";
   return "📘";
 }
 
@@ -115,19 +117,12 @@ async function refreshData() {
     TeacherService.getLessons(),
     TeacherService.getAttempts()
   ]);
-  if (TeacherService.sessionEnded()) {
-    // unsent lesson changes are kept in this browser and sent after the next login
-    window.location.replace("../user_access/user_access.html");
-    return;
-  }
   state.students = st.students;
   state.lessons = le.lessons;
   state.attempts = at.attempts;
-  const offline = st.source !== "live";
-  $("data-note").hidden = at.source !== "empty" && !le.pending && !offline;
+  $("data-note").hidden = at.source !== "empty" && !le.pending;
   $("data-note").textContent = le.pending
     ? "Some lesson changes are not on the server yet, so students cannot see them. They will be sent when the server is available."
-    : offline ? "The server cannot be reached. You are looking at the last results that were loaded."
     : "No results yet. They appear after a student finishes an activity.";
   if (!state.students.find(s => s.id === state.selectedStudentId)) {
     state.selectedStudentId = state.students[0]?.id || "Student01";
@@ -535,7 +530,7 @@ function renderClassDashboard() {
         <div class="panel-head">
           <h2>Quiz results</h2>
           <select id="quiz-select" class="no-print" aria-label="Choose quiz">
-            ${titles.map(t => `<option value="${escapeHtml(t)}" ${t === state.selectedQuizTitle ? "selected" : ""}>${escapeHtml(t)}</option>`).join("")}
+            ${titles.map(t => `<option ${t === state.selectedQuizTitle ? "selected" : ""}>${escapeHtml(t)}</option>`).join("")}
           </select>
         </div>
         <div class="class-progress-body">
@@ -556,12 +551,12 @@ function renderClassDashboard() {
           <h2>🏆 Leaderboard</h2>
           <select id="star-quiz" class="no-print" aria-label="Stars for">
             <option value="">All quizzes</option>
-            ${titles.map(t => `<option value="${escapeHtml(t)}" ${t === state.starQuiz ? "selected" : ""}>${escapeHtml(t)}</option>`).join("")}
+            ${titles.map(t => `<option ${t === state.starQuiz ? "selected" : ""}>${escapeHtml(t)}</option>`).join("")}
           </select>
         </div>
         <div class="student-progress-list">
           ${board.map((s, i) => `
-            <button class="leader-row" data-select-student="${escapeHtml(s.id)}">
+            <button class="leader-row" data-select-student="${s.id}">
               <span class="medal">${s.attempts ? ["🥇","🥈","🥉"][i] || i + 1 : "–"}</span>
               ${photo(s.id)}
               <span class="leader-info">
@@ -669,7 +664,6 @@ function renderLessonDetails() {
   setHero("Lesson Details", "Review or edit an activity before assigning it.");
   const l = state.selectedLesson;
   if (!l) return renderHome();
-  state.view = "details";
 
   ROOT.innerHTML = `
     <section class="form-card">
@@ -679,7 +673,7 @@ function renderLessonDetails() {
       </div>
       <div class="form-grid">
         <div class="upload-box">
-          ${l.image?.startsWith("data:") ? `<img src="${escapeHtml(l.image)}" alt="">` : `<span style="font-size:4rem;">${escapeHtml(l.image || lessonEmoji(l))}</span>`}
+          ${l.image?.startsWith("data:") ? `<img src="${l.image}" alt="">` : `<span style="font-size:4rem;">${escapeHtml(l.image || lessonEmoji(l))}</span>`}
         </div>
         <div>
           <div style="display:flex;gap:8px;margin-bottom:10px;">
@@ -739,7 +733,6 @@ function renderCreateLesson() {
   setHero(isEdit ? "Edit Lesson" : "Create New Lesson", "Build an activity and add questions for your learners.");
   const les = state.editingLesson;
   if (!les) return renderLessons();
-  state.view = "form";
 
   ROOT.innerHTML = `
     <section class="form-card">
@@ -751,7 +744,7 @@ function renderCreateLesson() {
           <label class="upload-box" for="lesson-image-input" style="display:grid;">
             ${les.image?.startsWith("data:")
               ? `<div><img src="${escapeHtml(les.image)}" alt="Subject picture"><div class="hint">Tap to change</div></div>`
-              : `<div><div style="font-size:2rem;">🖼️</div><strong>Tap to upload subject picture</strong><div class="hint">PNG / JPG / SVG</div></div>`}
+              : `<div><div style="font-size:2rem;">🖼️</div><strong>Tap to upload subject picture</strong><div class="hint">PNG / JPG / SVG, under 300 KB</div></div>`}
             <input id="lesson-image-input" type="file" accept="image/*" hidden>
           </label>
         </div>
@@ -768,7 +761,7 @@ function renderCreateLesson() {
           <div class="field">
             <label for="les-subject">Subject Name</label>
             <select id="les-subject">
-              ${[...new Set(["Mathematics", "Language", "Matching", "Shapes and Colours", "Communication", "Social Skills", "Daily Living", ...state.lessons.map(l => l.subject)])].map(s =>
+              ${[...new Set(["Mathematics","Language","Matching","Shapes and Colours", ...state.lessons.map(l => l.subject)])].map(s =>
                 `<option ${les.subject === s ? "selected" : ""}>${escapeHtml(s)}</option>`
               ).join("")}
             </select>
@@ -811,7 +804,7 @@ function renderCreateLesson() {
         </div>
         <div class="answer-list">
           ${(les.questions || []).map((q, i) => `
-            <div class="answer-pill" data-edit-q="${i}" role="button" tabindex="0" style="cursor:pointer;">
+            <div class="answer-pill" data-edit-q="${i}" style="cursor:pointer;">
               <strong>Q${i + 1}:</strong>
               <span>${escapeHtml(q.text || "Untitled question")}</span>
               <span style="margin-left:auto;color:var(--muted);font-size:0.8rem;">Correct: ${escapeHtml(q.answers?.find(a => a.correct)?.text || "not set")}</span>
@@ -831,11 +824,10 @@ function renderCreateLesson() {
   $("lesson-image-input").onchange = e => {
     const file = e.target.files?.[0];
     if (!file) return;
-    if (file.size > MAX_UPLOAD) return showFormMessage("Picture is too big. Use one under 10 MB.");
+    if (file.size > MAX_IMAGE) return showFormMessage("Picture is too big. Use one under 300 KB.");
     const reader = new FileReader();
     reader.onload = async () => {
       const picture = await shrinkPicture(reader.result);
-      if (picture.length > MAX_IMAGE) return showFormMessage("This picture cannot be made small enough. Try another one.");
       syncLessonForm(); les.image = picture; renderCreateLesson();
     };
     reader.readAsDataURL(file);
@@ -844,27 +836,28 @@ function renderCreateLesson() {
 
   $("add-question-btn").onclick = () => {
     syncLessonForm();
-    openQuestion(les.questions.length, {
+    state.editingQuestionIndex = les.questions.length;
+    les.questions.push({
       id: "q" + Date.now(),
       text: "",
       isNew: true,
       answers: [{ text: "", correct: true }, { text: "", correct: false }]
     });
+    renderNewQuestion();
   };
 
   ROOT.querySelectorAll("[data-edit-q]").forEach(el => {
     el.onclick = () => {
       syncLessonForm();
-      openQuestion(Number(el.dataset.editQ));
+      state.editingQuestionIndex = Number(el.dataset.editQ);
+      renderNewQuestion();
     };
-    el.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); el.click(); } };
   });
 
   $("cancel-lesson-btn").onclick = () => renderLessons();
   $("save-lesson-btn").onclick = async () => {
     syncLessonForm();
-    les.title = les.title.trim();
-    if (!les.title) {
+    if (!les.title.trim()) {
       showFormMessage("Please add a lesson title.");
       return;
     }
@@ -919,30 +912,18 @@ function bindStudentPicker() {
   count();
 }
 
-/* ================= NEW / EDIT QUESTION ================= */
-// Keep a copy first, because the form is drawn again after each added answer or picture
-function openQuestion(index, newQuestion) {
-  const { questions } = state.editingLesson;
-  if (newQuestion) questions.push(newQuestion);
-  state.editingQuestionIndex = index;
-  state.questionBefore = JSON.parse(JSON.stringify(questions[index]));
-  renderNewQuestion();
-}
-
-const answerKey = q => [q.text, q.image || "", q.answers.find(a => a.correct)?.text].join("|");
-
+/* ================= NEW QUESTION ================= */
 function renderNewQuestion() {
+  setHero("New Question", "Type or add a picture, then tick the correct answer.");
   const les = state.editingLesson;
   const idx = state.editingQuestionIndex ?? 0;
   const q = les?.questions?.[idx];
   if (!q) return renderCreateLesson();
-  const heading = q.isNew ? "New Question" : "Edit Question";
-  setHero(heading, "Type or add a picture, then tick the correct answer.");
 
   ROOT.innerHTML = `
     <section class="form-card">
       <div class="panel-head">
-        <h2>${heading}</h2>
+        <h2>New Question</h2>
       </div>
       <div class="question-builder">
         <div class="q-picture">
@@ -970,7 +951,6 @@ function renderNewQuestion() {
       </div>
       <p id="form-message" class="form-message" role="alert"></p>
       <div class="form-actions">
-        ${q.isNew ? "" : `<button class="btn" id="remove-q-btn">Remove question</button>`}
         <button class="btn" id="cancel-q-btn">Cancel</button>
         <button class="btn primary" id="save-q-btn">Save</button>
       </div>
@@ -986,11 +966,10 @@ function renderNewQuestion() {
   $("q-image").onchange = e => {
     const file = e.target.files?.[0];
     if (!file) return;
-    if (file.size > MAX_UPLOAD) return showFormMessage("Picture is too big. Use one under 10 MB.");
+    if (file.size > MAX_IMAGE) return showFormMessage("Picture is too big. Use one under 300 KB.");
     const reader = new FileReader();
     reader.onload = async () => {
       const picture = await shrinkPicture(reader.result);
-      if (picture.length > MAX_IMAGE) return showFormMessage("This picture cannot be made small enough. Try another one.");
       syncQuestionForm(); q.image = picture; renderNewQuestion();
     };
     reader.readAsDataURL(file);
@@ -1003,21 +982,16 @@ function renderNewQuestion() {
   });
   $("cancel-q-btn").onclick = () => {
     if (q.isNew) les.questions.splice(idx, 1);
-    else les.questions[idx] = state.questionBefore;
     renderCreateLesson();
   };
-  if ($("remove-q-btn")) $("remove-q-btn").onclick = () => {
-    les.questions.splice(idx, 1);
-    renderCreateLesson();
-  };
+  const answerKey = () => q.text + "|" + q.answers.find(a => a.correct)?.text;
+  const before = answerKey();
   $("save-q-btn").onclick = () => {
     syncQuestionForm();
     // an old hint or praise would be wrong for a changed question
-    if (answerKey(q) !== answerKey(state.questionBefore)) { delete q.hint; delete q.feedback; }
+    if (answerKey() !== before) { delete q.hint; delete q.feedback; }
     if (!q.text.trim() && !q.image) return showFormMessage("Type a question or add a picture.");
     if (q.answers.filter(a => a.text.trim()).length < 2) return showFormMessage("Fill in at least two answers.");
-    const typed = q.answers.map(a => a.text.trim().toLowerCase()).filter(Boolean);
-    if (new Set(typed).size < typed.length) return showFormMessage("Two answers are the same. Change one of them.");
     if (!q.answers.some(a => a.correct && a.text.trim())) return showFormMessage("The ticked answer is empty.");
     q.answers = q.answers.filter(a => a.text.trim());
     delete q.isNew;
@@ -1059,8 +1033,7 @@ function bindGo() {
   ROOT.querySelectorAll("[data-go]").forEach(btn => btn.onclick = () => navigate(btn.dataset.go));
 }
 
-const MAX_UPLOAD = 10 * 1024 * 1024; // photo as chosen by the teacher
-const MAX_IMAGE = 300 * 1024; // picture as saved in the lesson
+const MAX_IMAGE = 300 * 1024;
 
 // Resize a picture to 480 px at most, so many lessons fit in the saved list
 async function shrinkPicture(dataUrl) {
@@ -1127,51 +1100,20 @@ $("logout-yes").onclick = async () => {
     $("logout-title").textContent = "Unable to log out. Check the server and try again.";
     return;
   }
-  TeacherService.clearSavedCopies();
   sessionStorage.clear();
   window.location.replace("../user_access/user_access.html");
 };
 
-/* ================= LIVE UPDATES ================= */
-const LIVE_MS = 15000;
-const IDLE_MS = 10 * 60000; // stop after 10 quiet minutes, so an unattended login can end
-
-let shown = "";
-let lastUse = Date.now();
-let updating = false;
-const dataNow = () => JSON.stringify([TeacherService.isoDate(), state.students, state.lessons, state.attempts]);
-
-// Draw the current page again only when something changed, so the page does not
-// jump, and never while the teacher is filling in a form or typing a search.
-const busy = () => state.view === "form" || $("logout-dialog").open ||
-  document.activeElement?.matches('input[type="search"]');
-
-async function updateView() {
-  if (updating || busy()) return;
-  updating = true;
-  try {
-    await refreshData();
-    if (busy() || dataNow() === shown) return;
-    shown = dataNow();
-    if (state.view === "details") {
-      state.selectedLesson = state.lessons.find(l => l.id === state.selectedLesson.id);
-      return state.selectedLesson ? renderLessonDetails() : renderLessons();
-    }
-    navigate(state.nav);
-  } finally { updating = false; }
-}
-
-["pointerdown", "keydown"].forEach(type =>
-  document.addEventListener(type, () => { lastUse = Date.now(); }));
-window.addEventListener("focus", () => { lastUse = Date.now(); updateView(); });
-window.addEventListener("online", updateView);
-setInterval(() => {
-  if (!document.hidden && Date.now() - lastUse < IDLE_MS) updateView();
-}, LIVE_MS);
+// pick up new results when the teacher returns, without discarding a half-filled form
+window.addEventListener("focus", async () => {
+  if ($("save-lesson-btn") || $("save-q-btn")) return;
+  await refreshData();
+  navigate(state.nav);
+});
+window.addEventListener("online", () => TeacherService.flushQueue());
 
 (async function init() {
-  if (!(await requireRole("Teacher"))) return;
   await refreshData();
-  shown = dataNow();
-  renderHome();
+  renderHome(); // draw first, so a missing tracker file cannot leave the page blank
+  if (typeof ProgressTracker !== "undefined") ProgressTracker.syncToCloud();
 })();

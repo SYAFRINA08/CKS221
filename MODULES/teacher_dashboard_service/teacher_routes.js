@@ -10,12 +10,6 @@ const lessonsFile = () => dataPath("lessons.json");
 const progressFile = () => dataPath("progress_data.json");
 const readJson = file => JSON.parse(fs.readFileSync(file, "utf-8"));
 
-// Write to a temporary file first, so a crash cannot leave a half-written file
-function saveJson(file, value) {
-  fs.writeFileSync(file + ".tmp", JSON.stringify(value, null, 2));
-  fs.renameSync(file + ".tmp", file);
-}
-
 router.get("/students", (req, res) =>
   res.json(users.filter(u => u.role === "Student")
     .map(u => ({ id: u.userName, name: u.displayName, avatar: "🧒" }))));
@@ -57,23 +51,16 @@ function loadLessons() {
 
   const lessons = saved.concat(
     fresh.filter(g => !saved.some(l => l.id === g.id)).map(gameToLesson));
-  saveJson(lessonsFile(), lessons);
+  fs.writeFileSync(lessonsFile(), JSON.stringify(lessons, null, 2));
   fs.writeFileSync(importedMarker(), JSON.stringify(done.concat(fresh.map(g => g.id))));
   return lessons;
 }
 
 router.get("/lessons", (req, res) => res.json(loadLessons()));
 
-// one broken lesson would stop the list from opening, so check before saving
-const isLesson = l => !!l && ["id", "title", "subject", "date", "time"].every(k => typeof l[k] === "string") &&
-  Array.isArray(l.assigned) && Array.isArray(l.questions) &&
-  l.questions.every(q => Array.isArray(q?.answers));
-
 router.put("/lessons", (req, res) => {
-  if (!Array.isArray(req.body) || !req.body.every(isLesson)) {
-    return res.status(400).json({ error: "list of complete lessons required" });
-  }
-  saveJson(lessonsFile(), req.body);
+  if (!Array.isArray(req.body)) return res.status(400).json({ error: "lesson array required" });
+  fs.writeFileSync(lessonsFile(), JSON.stringify(req.body, null, 2));
   res.json({ success: true });
 });
 
