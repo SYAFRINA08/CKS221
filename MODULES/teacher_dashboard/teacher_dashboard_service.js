@@ -230,18 +230,77 @@ const TeacherService = (() => {
         : String(a[sort]).localeCompare(String(b[sort])));
   }
 
-  // One row per quiz, using the student's latest try
-  function studentQuizzes(attempts) {
-    const latest = new Map();
-    [...attempts].sort((a, b) => a.timestamp - b.timestamp)
-      .forEach(a => latest.set(a.title || a.activityId || "Quiz", a));
-    return [...latest].map(([title, a]) => {
-      const sum = summariseStudent([a]);
-      return {
-        title, accuracy: sum.accuracy, minutes: sum.minutes, points: sum.points, timestamp: a.timestamp,
-        right: Number(a.score) || 0, wrong: Number(a.mistakes) || 0, answers: a.answers || []
-      };
-    });
+  // Seconds as text, e.g. 72 -> "1 min 12 s"
+  function durationLabel(seconds) {
+    const s = Math.round(Number(seconds) || 0);
+    if (!s) return "-";
+    return s < 60 ? `${s} s` : `${Math.floor(s / 60)} min${s % 60 ? ` ${s % 60} s` : ""}`;
+  }
+
+  // Student history: every try (not only the latest), newest first.
+  // days: 0 = all time, 1 = today, 7 = today and the 6 days before it
+  function studentHistory(attempts, { quiz = "", days = 0, now = new Date() } = {}) {
+    const from = days
+      ? new Date(now.getFullYear(), now.getMonth(), now.getDate() - (days - 1)).getTime()
+      : 0;
+    return attempts
+      .map(a => {
+        const right = Number(a.score) || 0;
+        const wrong = Number(a.mistakes) || 0;
+        return {
+          id: a.attemptId, title: a.title || a.activityId || "Quiz", subject: a.activityId || "Other",
+          timestamp: Number(a.timestamp) || 0, right, wrong, total: right + wrong,
+          accuracy: accuracy(right, wrong), seconds: Number(a.durationSeconds) || 0,
+          points: a.rewardPoints ?? null, answers: a.answers || []
+        };
+      })
+      .filter(r => (!quiz || r.title === quiz) && r.timestamp >= from)
+      .sort((a, b) => b.timestamp - a.timestamp);
+  }
+
+  function timeOf(timestamp) {
+    const d = new Date(timestamp);
+    return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+  }
+
+  // One CSV line per try
+  function historyCsvRows(studentName, rows) {
+    return [
+      ["Student", "Date", "Time", "Activity", "Subject", "Correct", "Mistakes", "Questions",
+        "Accuracy (%)", "Time spent (seconds)", "Points", "Questions to practise"],
+      ...rows.map(r => [
+        studentName, isoDate(new Date(r.timestamp)), timeOf(r.timestamp), r.title, r.subject,
+        r.right, r.wrong, r.total, r.accuracy, r.seconds || "", r.points ?? "",
+        r.answers.filter(a => !a.correct).map(a => a.question).join("; ")
+      ])
+    ];
+  }
+
+  // One CSV line per answered question, for every try in the list
+  function answersCsvRows(studentName, rows) {
+    return [
+      ["Student", "Date", "Time", "Activity", "No", "Question", "Result"],
+      ...rows.flatMap(r => r.answers.map((a, i) => [
+        studentName, isoDate(new Date(r.timestamp)), timeOf(r.timestamp), r.title,
+        i + 1, a.question, a.correct ? "Correct" : "Wrong"
+      ]))
+    ];
+  }
+
+  // Overall page: one CSV line per question
+  function questionCsvRows(quizTitle, stats) {
+    return [
+      ["Quiz", "No", "Question", "Right", "Wrong", "Right (%)"],
+      ...stats.map(r => [quizTitle, r.no, r.question, r.correct, r.wrong, accuracy(r.correct, r.wrong)])
+    ];
+  }
+
+  // Overall page: one CSV line per student, in leaderboard order
+  function leaderboardCsvRows(quizTitle, board) {
+    return [
+      ["Student", "Quiz", "Activities done", "Stars", "Accuracy (%)"],
+      ...board.map(s => [s.name, quizTitle || "All quizzes", s.attempts, s.stars, s.attempts ? s.accuracy : ""])
+    ];
   }
 
   // Total score per child, for all quizzes or one quiz
@@ -318,7 +377,13 @@ const TeacherService = (() => {
     accuracy,
     summariseStudent,
     filterLessons,
-    studentQuizzes,
+    durationLabel,
+    timeOf,
+    studentHistory,
+    historyCsvRows,
+    answersCsvRows,
+    questionCsvRows,
+    leaderboardCsvRows,
     topStars,
     isoDate,
     classSubjectAverages,
