@@ -20,6 +20,15 @@
 </div>
 
 <div class="app-frame">
+  <!-- TOP LINE: display options and log out, above the sidebar and the page -->
+  <div class="top-bar no-print top-controls">
+    <button class="icon-btn" data-preference="contrast" data-tip="High contrast" aria-label="High contrast" onclick="toggleHighContrast()">◐</button>
+    <button class="icon-btn" data-preference="dark" data-tip="Dark theme" aria-label="Dark theme" onclick="toggleTheme()">☾</button>
+    <button class="icon-btn" data-preference="calm" data-tip="Calm view" aria-label="Calm view" onclick="toggleCalm()">🌿</button>
+    <button class="icon-btn" data-tip="Read aloud" aria-label="Read aloud" onclick="readPage()">🔊</button>
+    <div class="profile-chip"><span aria-hidden="true">👤</span><span id="teacher-info">Teacher</span></div>
+    <button id="logout" class="exit-btn" data-tip="Log out" aria-label="Log out">⇥</button>
+  </div>
   <!-- LEFT SIDEBAR -->
   <aside class="sidebar" aria-label="Teacher navigation">
     <div class="brand">
@@ -64,6 +73,7 @@
       </button>
         <div class="sub-nav" id="sub-progress" hidden>
           <button type="button" class="sub-item" data-sub="student">Student</button>
+          <button type="button" class="sub-item" data-sub="history">Student history</button>
           <button type="button" class="sub-item" data-sub="class">Overall</button>
         </div>
       </div>
@@ -85,14 +95,8 @@
 
   <!-- MAIN CONTENT -->
   <main class="main-area">
-    <div class="top-bar no-print top-controls">
-      <button class="icon-btn" data-preference="contrast" data-tip="High contrast" aria-label="High contrast" onclick="toggleHighContrast()">◐</button>
-      <button class="icon-btn" data-preference="dark" data-tip="Dark theme" aria-label="Dark theme" onclick="toggleTheme()">☾</button>
-      <button class="icon-btn" data-preference="calm" data-tip="Calm view" aria-label="Calm view" onclick="toggleCalm()">🌿</button>
-      <button class="icon-btn" data-tip="Read aloud" aria-label="Read aloud" onclick="readPage()">🔊</button>
-      <div class="profile-chip"><span aria-hidden="true">👤</span><span id="teacher-info">Teacher</span></div>
-      <button id="logout" class="exit-btn" data-tip="Log out" aria-label="Log out">⇥</button>
-    </div>
+    <!-- Student search on the history page, level with the sidebar (empty on other pages) -->
+    <div id="top-root" class="no-print"></div>
     <!-- TOP HERO BANNER -->
     <header class="hero-banner">
       <div class="hero-left">

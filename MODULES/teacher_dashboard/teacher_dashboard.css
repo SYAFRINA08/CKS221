@@ -1258,3 +1258,58 @@ body.ppdk-app:not(.high-contrast):not(.calm-mode):has(.nav-item[data-nav="home"]
   border-radius: 26px;
   box-shadow: 0 6px #294b5530;
 }
+
+
+/* ===== top line above everything; sidebar and page start level below it ===== */
+.app-frame > .top-bar { grid-column: 1 / -1; }
+@media (min-width: 1101px) { .sidebar { min-height: calc(100vh - 104px); } }
+
+/* ===== student history ===== */
+#top-root:empty { display: none; }
+#top-root .student-list { margin-bottom: 0; }
+.history-stats { grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); }
+.history-chart { list-style: none; margin: 0; padding: 0; display: flex; gap: 10px; overflow-x: auto; }
+.history-chart li { flex: 1 0 72px; max-width: 120px; display: grid; justify-items: center; align-content: start; gap: 4px; text-align: center; }
+.history-plot { width: 100%; height: 120px; display: flex; align-items: flex-end; justify-content: center; border-bottom: 2px solid var(--muted); }
+.history-bar { width: 60%; background: #3c9d54; border-radius: 8px 8px 0 0; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+.high-contrast .history-bar { background: #fff937; }
+.history-name { font-weight: 800; font-size: .85rem; }
+.history-table td:first-child { white-space: nowrap; }
+
+body.ppdk-app.dark-theme:not(.high-contrast) .result-good { color: #8fdc9f; }
+body.ppdk-app.dark-theme:not(.high-contrast) .result-gentle { color: #ffc27a; }
+
+/* Overall page: choose which CSV to download (opens upwards, it is at the page end) */
+.csv-menu { position: relative; }
+.csv-choices { position: absolute; bottom: calc(100% + 8px); right: 0; z-index: 10; min-width: 100%; display: grid; gap: 4px; padding: 8px; background: var(--surface); border: 2px solid var(--border); border-radius: 16px; box-shadow: var(--shadow); }
+.csv-choices .sub-item { white-space: nowrap; }
+.csv-choices .sub-item:disabled { opacity: .5; cursor: not-allowed; }
+
+/* ===== printed reports: only the report, dark text on white ===== */
+.print-only { display: none; }
+@media print {
+  .no-print, .hero-banner, #data-note { display: none !important; }
+  .print-only { display: block; }
+  .print-heading h1 { margin: 0; font-size: 1.5rem; }
+  .print-heading p { margin: 4px 0 0; }
+  body.ppdk-app, body.ppdk-app.high-contrast, body.ppdk-app.dark-theme:not(.high-contrast), body.ppdk-app:not(.high-contrast) {
+    --surface: #fff; --surface-soft: #fff; --text: #111; --muted: #444; --border: #bbb; --card-shadow: transparent;
+    background: #fff; color: #111;
+  }
+  body.ppdk-app .main-area, body.ppdk-app #screen-root { display: block; padding: 0; }
+  body.ppdk-app #screen-root > * { margin-bottom: 14px; }
+  body.ppdk-app #screen-root .panel-card { background: #fff; box-shadow: none; color: #111; }
+  body.ppdk-app #screen-root :is(h1, h2, p, td, th, strong, small, span) { color: #111; }
+  .high-contrast .pie { background: conic-gradient(#3c9d54 0 var(--right), #e89a2c var(--right) 100%); }
+  .high-contrast .history-bar { background: #3c9d54; }
+  .history-stats .stat strong { font-size: 1.1rem; }
+  .class-pie, .dot { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .key.good, .key.bad { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .high-contrast .key.good { background: #3c9d54; }
+  .high-contrast .key.bad { background: #e89a2c; }
+  .table-scroll, .history-chart { overflow: visible; }
+  .history-chart li { flex-basis: 0; min-width: 0; }
+  body.ppdk-app #screen-root .leader-row { box-shadow: none; border: 1px solid #bbb; background: #fff; }
+  tr, .leader-row, .class-progress-body, .stat-row, .history-chart, .student-pie { break-inside: avoid; }
+  h2 { break-after: avoid; }
+}
