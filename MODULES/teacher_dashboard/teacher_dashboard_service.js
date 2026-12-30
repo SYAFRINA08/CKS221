@@ -4,7 +4,8 @@ const TeacherService = (() => {
   const CACHE_KEY = "ppdk_teacher_cache_v3";
   const STUDENTS_KEY = "ppdk_teacher_students_v3";
   const LESSONS_KEY = "ppdk_lessons_v4";
-  const DIRTY_KEY = "ppdk_teacher_dirty_v4"; // lesson changes not yet on the server
+  const PENDING_KEY = "ppdk_lesson_changes_v5"; // { lessonId: lesson, or null when deleted } not yet on the server
+  const OLD_DIRTY_KEY = "ppdk_teacher_dirty_v4"; // older versions re-sent the whole list; no longer used
 
   // Local calendar date as YYYY-MM-DD
   function isoDate(d = new Date()) {
@@ -87,20 +88,27 @@ const TeacherService = (() => {
     }
   }
 
+  // put this browser's unsent changes on top of a lesson list
+  function applyChanges(lessons, changes) {
+    return lessons.filter(l => !(l.id in changes))
+      .concat(Object.values(changes).filter(Boolean));
+  }
+
   async function getLessons() {
-    await flushQueue(); // send offline edits first so they are not overwritten
-    if (!read(DIRTY_KEY, false)) {
-      try {
-        const server = await api("/api/teacher/lessons");
-        if (Array.isArray(server)) {
-          write(LESSONS_KEY, server);
-          return { lessons: server, source: "live" };
-        }
-      } catch (e) { /* offline or nothing saved yet */ }
-    }
-    const local = read(LESSONS_KEY, null);
-    if (local) return { lessons: local, source: "saved" };
-    return { lessons: [], source: "empty" };
+    try { localStorage.removeItem(OLD_DIRTY_KEY); } catch (e) {}
+    await flushQueue(); // send offline edits first
+    let lessons = read(LESSONS_KEY, []);
+    let source = lessons.length ? "saved" : "empty";
+    try {
+      const server = await api("/api/teacher/lessons");
+      if (Array.isArray(server)) {
+        write(LESSONS_KEY, server);
+        lessons = server;
+        source = "live";
+      }
+    } catch (e) { /* offline: use the last copy */ }
+    const changes = read(PENDING_KEY, {});
+    return { lessons: applyChanges(lessons, changes), source, pending: Object.keys(changes).length };
   }
 
   // real results from the server (or its last copy) plus everything played on this device
@@ -245,39 +253,53 @@ const TeacherService = (() => {
     return [...totals].map(([id, score]) => ({ id, score })).sort((a, b) => b.score - a.score);
   }
 
-  // the whole lesson list is sent, so repeating a send is harmless
-  async function flushQueue() {
-    if (!read(DIRTY_KEY, false)) return 0;
+  // Only the changed lessons are applied to the server's current list,
+  // so an old copy in this browser can never replace newer lessons.
+  async function sendChanges(extra) {
+    const changes = { ...read(PENDING_KEY, {}), ...extra };
+    if (!Object.keys(changes).length) return 0;
     try {
-      await api("/api/teacher/lessons", { method: "PUT", body: JSON.stringify(read(LESSONS_KEY, [])) });
-      write(DIRTY_KEY, false);
-      try { localStorage.removeItem(DIRTY_KEY); } catch (e) {}
-      return 0;
+      const server = await api("/api/teacher/lessons");
+      if (!Array.isArray(server)) return 1;
+      const lessons = applyChanges(server, changes);
+      await api("/api/teacher/lessons", { method: "PUT", body: JSON.stringify(lessons) });
+      write(LESSONS_KEY, lessons);
+      // keep anything that was changed again while this was being sent
+      const left = Object.fromEntries(Object.entries(read(PENDING_KEY, {}))
+        .filter(([id, value]) => JSON.stringify(value) !== JSON.stringify(changes[id])));
+      write(PENDING_KEY, left);
+      return Object.keys(left).length ? 1 : 0;
     } catch (e) { return 1; }
   }
 
-  async function storeLessons(lessons) {
-    write(LESSONS_KEY, lessons);
-    write(DIRTY_KEY, true);
-    return (await flushQueue()) > 0;
+  // one send at a time
+  let sending = Promise.resolve();
+  function flushQueue(extra = {}) {
+    sending = sending.then(() => sendChanges(extra));
+    return sending;
   }
 
-  async function saveLesson(lesson) {
-    lesson.edited = true;
-    const lessons = read(LESSONS_KEY, []).filter(l => l.id !== lesson.id);
-    lessons.push({ ...lesson, savedAt: Date.now() });
-    return { saved: true, queued: await storeLessons(lessons) };
+  // saved is false only when neither the server nor this browser could keep the change
+  async function storeChange(id, value) {
+    const change = { [id]: value };
+    const kept = write(PENDING_KEY, { ...read(PENDING_KEY, {}), ...change });
+    const queued = (await flushQueue(kept ? {} : change)) > 0;
+    return { saved: kept || !queued, queued };
+  }
+
+  function saveLesson(lesson) {
+    return storeChange(lesson.id, { ...lesson, edited: true, savedAt: Date.now() });
   }
 
   async function deleteLesson(id) {
-    const lessons = read(LESSONS_KEY, []).filter(l => l.id !== id);
-    return { deleted: true, queued: await storeLessons(lessons) };
+    const { saved, queued } = await storeChange(id, null);
+    return { deleted: saved, queued };
   }
 
   async function getPendingCount() {
     let local = [];
     try { local = await LocalDb.getPending(); } catch (e) {}
-    return local.length + (read(DIRTY_KEY, false) ? 1 : 0);
+    return local.length + Object.keys(read(PENDING_KEY, {})).length;
   }
 
   function toCsv(rows) {

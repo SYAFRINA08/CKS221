@@ -118,7 +118,10 @@ async function refreshData() {
   state.students = st.students;
   state.lessons = le.lessons;
   state.attempts = at.attempts;
-  $("data-note").hidden = at.source !== "empty";
+  $("data-note").hidden = at.source !== "empty" && !le.pending;
+  $("data-note").textContent = le.pending
+    ? "Some lesson changes are not on the server yet, so students cannot see them. They will be sent when the server is available."
+    : "No results yet. They appear after a student finishes an activity.";
   if (!state.students.find(s => s.id === state.selectedStudentId)) {
     state.selectedStudentId = state.students[0]?.id || "Student01";
   }
@@ -717,7 +720,10 @@ function renderCreateLesson() {
     if (!file) return;
     if (file.size > MAX_IMAGE) return showFormMessage("Picture is too big. Use one under 300 KB.");
     const reader = new FileReader();
-    reader.onload = () => { syncLessonForm(); les.image = reader.result; renderCreateLesson(); };
+    reader.onload = async () => {
+      const picture = await shrinkPicture(reader.result);
+      syncLessonForm(); les.image = picture; renderCreateLesson();
+    };
     reader.readAsDataURL(file);
   };
   bindStudentPicker();
@@ -753,7 +759,16 @@ function renderCreateLesson() {
       showFormMessage("Tick at least one student.");
       return;
     }
+    // the Game Engine hides lessons without questions
+    if (!les.questions.length) {
+      showFormMessage("Add at least one question, or students will not see this lesson.");
+      return;
+    }
     const res = await TeacherService.saveLesson(les);
+    if (!res.saved) {
+      showFormMessage("Lesson NOT saved. Check the server, or use fewer pictures, then try again.");
+      return;
+    }
     await refreshData();
     $("status").textContent = res.queued
       ? "Lesson saved locally; will sync when online."
@@ -847,7 +862,10 @@ function renderNewQuestion() {
     if (!file) return;
     if (file.size > MAX_IMAGE) return showFormMessage("Picture is too big. Use one under 300 KB.");
     const reader = new FileReader();
-    reader.onload = () => { syncQuestionForm(); q.image = reader.result; renderNewQuestion(); };
+    reader.onload = async () => {
+      const picture = await shrinkPicture(reader.result);
+      syncQuestionForm(); q.image = picture; renderNewQuestion();
+    };
     reader.readAsDataURL(file);
   };
   ROOT.querySelectorAll("[data-remove]").forEach(b => b.onclick = () => {
@@ -910,6 +928,23 @@ function bindGo() {
 }
 
 const MAX_IMAGE = 300 * 1024;
+
+// Resize a picture to 480 px at most, so many lessons fit in the saved list
+async function shrinkPicture(dataUrl) {
+  try {
+    const img = new Image();
+    img.src = dataUrl;
+    await img.decode();
+    const scale = Math.min(1, 480 / Math.max(img.width, img.height));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(img.width * scale);
+    canvas.height = Math.round(img.height * scale);
+    canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+    const small = canvas.toDataURL("image/webp", 0.8);
+    return small.length < dataUrl.length ? small : dataUrl;
+  } catch (e) { return dataUrl; }
+}
+
 function showFormMessage(text) {
   $("form-message").textContent = text;
 }
