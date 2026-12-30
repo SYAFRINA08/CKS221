@@ -85,6 +85,19 @@ window.FeedbackRewardController = class FeedbackRewardController {
   font-weight: bold;
   box-shadow: 0 3px 8px rgba(243, 183, 63, 0.12);
 }
+      /* Calm View and reduced motion: no floating stars */
+      .calm-mode .star-overlay { display: none; }
+      @media (prefers-reduced-motion: reduce) {
+        .star-overlay { display: none; }
+      }
+
+      .high-contrast .feedback-banner,
+      .high-contrast .feedback-banner * {
+        background: #000000;
+        color: #fff937;
+        border-color: #fff937;
+      }
+
       @keyframes feedbackPop {
         from {
           opacity: 0;
@@ -123,7 +136,8 @@ window.FeedbackRewardController = class FeedbackRewardController {
   activityId = "activity",
   questionId,
   isCorrect,
-  attemptIndex = 0
+  attemptIndex = 0,
+  praise = "" // the lesson's own message for a correct answer
 }) {
   const finishMeasure = this.latency.start(
     isCorrect ? "correct_feedback" : "nudge_feedback"
@@ -137,11 +151,10 @@ window.FeedbackRewardController = class FeedbackRewardController {
     attemptIndex
   });
 
-  if (result.status === "reward") {
-    this.audio.play("success");
-  } else if (result.status === "gentle_nudge") {
-    this.audio.play("nudge");
-  }
+  if (isCorrect && praise) result.message = praise;
+
+  // a correct answer always gets the happy sound, also when replaying
+  this.audio.play(isCorrect ? "success" : "nudge");
 
   this.renderBanner(result);
 
@@ -157,11 +170,10 @@ const isAlreadyRewarded = result.status === "already_rewarded";
 
     const banner = document.createElement("div");
     banner.className = `feedback-banner ${
-      isReward ? "feedback-success" : "feedback-nudge"
+      isReward || isAlreadyRewarded ? "feedback-success" : "feedback-nudge"
     }`;
 
-    banner.setAttribute("role", "status");
-    banner.setAttribute("aria-live", "polite");
+    // the page element that holds the banner is the live region
 
     const icon = document.createElement("span");
     icon.className = "feedback-icon";
@@ -172,7 +184,7 @@ icon.textContent = isReward ? "🌟" : isAlreadyRewarded ? "⭐" : "💚";
     title.textContent = isReward
   ? "Wonderful Job!"
   : isAlreadyRewarded
-    ? "Reward Already Earned!"
+    ? "Correct!"
     : "Keep Trying!";
 
     const message = document.createElement("div");
@@ -192,6 +204,7 @@ icon.textContent = isReward ? "🌟" : isAlreadyRewarded ? "⭐" : "💚";
       // Star animation
       const overlay = document.createElement("div");
       overlay.className = "star-overlay";
+      overlay.setAttribute("aria-hidden", "true");
 
       for (let i = 0; i < 6; i++) {
         const star = document.createElement("span");
