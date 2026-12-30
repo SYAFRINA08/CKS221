@@ -28,7 +28,6 @@ const state = {
   sort: "time",
   studentFilter: "all",
   progressView: "menu",
-  studentQuiz: "",
   starQuiz: "",
   historyQuiz: "",
   historyDays: 0,
@@ -52,7 +51,7 @@ const photo = (id, cls = "face") => `<img class="${cls}" src="${PHOTOS[id] || ".
 
 // avatar: "teacher" (home), a student id (student progress) or nothing
 function setHero(title, subtitle, avatar) {
-  $("top-root").innerHTML = ""; // only the history page fills this
+  $("top-root").innerHTML = ""; // only the Student page fills this
   $("hero-title").textContent = title;
   $("hero-subtitle").textContent = subtitle;
   $("hero-teacher").hidden = avatar !== "teacher";
@@ -320,18 +319,13 @@ function bindCalendar() {
 function renderProgress() {
   setActiveNav("progress");
   if (state.progressView === "student") return renderStudentDashboard();
-  if (state.progressView === "history") return renderStudentHistory();
   if (state.progressView === "class") return renderClassDashboard();
   setHero("Progress", "Look at one student or the whole class.");
   ROOT.innerHTML = `
     <section class="home-grid">
       <button class="quick-card big" data-view="student">
         <span class="quick-ico pink" aria-hidden="true">🧒</span>
-        <div><strong>Student</strong><span>One learner’s quizzes and answers</span></div>
-      </button>
-      <button class="quick-card big" data-view="history">
-        <span class="quick-ico pink" aria-hidden="true">🕘</span>
-        <div><strong>Student history</strong><span>Every activity a learner has finished</span></div>
+        <div><strong>Student</strong><span>One learner’s results, answers and history</span></div>
       </button>
       <button class="quick-card big" data-view="class">
         <span class="quick-ico blue" aria-hidden="true">👥</span>
@@ -345,78 +339,7 @@ function bindViews() {
   ROOT.querySelectorAll("[data-view]").forEach(b => b.onclick = () => { state.progressView = b.dataset.view; renderProgress(); });
 }
 
-function renderStudentDashboard() {
-  const student = state.students.find(s => s.id === state.selectedStudentId);
-  setHero(student ? student.name + "’s progress" : "Student progress", "Search or choose a student, then choose a quiz.", student?.id);
-  const attempts = state.attempts.filter(a => a.childId === state.selectedStudentId);
-  const sum = TeacherService.summariseStudent(attempts);
-  const quizzes = TeacherService.studentQuizzes(attempts);
-  const quiz = quizzes.find(q => q.title === state.studentQuiz) || quizzes[0]; // one quiz at a time
-  const average = quizzes.length ? Math.round(quizzes.reduce((t, q) => t + q.accuracy, 0) / quizzes.length) : null;
-  const answers = quiz ? quiz.answers : [];
-
-  ROOT.innerHTML = `
-    ${printHeading(`${student?.name || "Student"} – progress report`, quiz ? `Quiz: ${quiz.title}` : "No quiz records")}
-    <section class="panel-card">
-      ${studentPicker()}
-      <div class="stat-row">
-        <div class="stat"><span>Time</span><strong>${sum.minutes === null ? "-" : sum.minutes + " min"}</strong></div>
-        <div class="stat"><span>Average accuracy</span><strong>${average === null ? "-" : average + "%"}</strong></div>
-        <div class="stat"><span>Points</span><strong>${sum.points ?? "-"}</strong></div>
-      </div>
-    </section>
-    ${quizzes.length ? `
-    <section class="dashboard-row">
-      <article class="panel-card">
-        <div class="panel-head">
-          <h2>Quiz accuracy</h2>
-          <select id="student-quiz" class="btn no-print" aria-label="Show accuracy for">
-            ${quizzes.map(q => `<option value="${escapeHtml(q.title)}" ${quiz === q ? "selected" : ""}>${escapeHtml(q.title)}</option>`).join("")}
-          </select>
-        </div>
-        <div class="student-pie">
-          <span class="pie" role="img" aria-label="${quiz.accuracy}% accuracy" style="--right:${quiz.accuracy}%"></span>
-          <strong>${quiz.accuracy}%</strong>
-          <p class="legend"><span class="key good"></span>Correct <span class="key bad"></span>Wrong</p>
-        </div>
-      </article>
-      <article class="panel-card">
-        <h2>Quiz name: ${escapeHtml(quiz.title)}</h2>
-        <div class="kpi-row">
-          <div class="subject-row"><span>Right</span><strong class="result-good">${quiz.right}</strong></div>
-          <div class="subject-row"><span>Wrong</span><strong class="result-gentle">${quiz.wrong}</strong></div>
-        </div>
-        <p>Minutes: ${quiz.minutes ?? "-"} · Points: ${quiz.points ?? "-"}</p>
-        <p class="hint">Latest try on ${new Date(quiz.timestamp).toLocaleDateString("en-GB")}.</p>
-      </article>
-    </section>
-    <section class="panel-card">
-      <h2>Student’s answers</h2>
-      <table class="ppdk-table">
-        <thead><tr><th>No</th><th>Question</th><th>Result</th></tr></thead>
-        <tbody>${answers.map((a, i) => `<tr><td>${i + 1}</td><td>${escapeHtml(a.question)}</td>
-          <td class="${a.correct ? "result-good" : "result-gentle"}">${a.correct ? "Correct" : "Wrong"}</td></tr>`).join("")
-          || `<tr><td colspan="3">No answers recorded.</td></tr>`}</tbody>
-      </table>
-      <div class="form-actions no-print">
-        <button class="btn" id="export-student-csv">Download CSV</button>
-        <button class="btn" id="print-btn">Print</button>
-      </div>
-    </section>` : `<section class="panel-card"><p>No quiz records for this student yet.</p></section>`}`;
-
-  bindViews();
-  bindStudentSearch(renderStudentDashboard);
-  if (!quizzes.length) return;
-  $("student-quiz").onchange = e => { state.studentQuiz = e.target.value; renderStudentDashboard(); };
-  $("export-student-csv").onclick = () => downloadBlob(TeacherService.toCsv([
-    ["Student", "Date", "Quiz", "No", "Question", "Result"],
-    ...answers.map((a, i) => [student?.name || "", TeacherService.isoDate(new Date(quiz.timestamp)),
-      quiz.title, i + 1, a.question, a.correct ? "Correct" : "Wrong"])
-  ]), fileName(student?.name, "answers"));
-  $("print-btn").onclick = () => window.print();
-}
-
-/* ================= PROGRESS: student history ================= */
+/* ================= PROGRESS: one student ================= */
 const PERIODS = [[0, "All time"], [1, "Today"], [7, "Last 7 days"], [30, "Last 30 days"]];
 
 function studentPicker() {
@@ -437,7 +360,6 @@ function bindStudentSearch(redraw) {
   const choices = [...document.querySelectorAll("[data-pick]")];
   const pick = id => {
     state.selectedStudentId = id;
-    state.studentQuiz = "";
     state.historyQuiz = "";
     redraw();
   };
@@ -462,10 +384,10 @@ function printHeading(title, detail) {
 const fileName = (name, what) =>
   `${(name || "student").replace(/[^\p{L}\p{N}]+/gu, "_")}_${what}_${TeacherService.isoDate()}.csv`;
 
-function renderStudentHistory() {
+function renderStudentDashboard() {
   const student = state.students.find(s => s.id === state.selectedStudentId);
   const name = student?.name || "Student";
-  setHero(name + "’s history", "Every activity this student has finished, newest first.", student?.id);
+  setHero(name + "’s progress", "Results, answers and history of every finished activity.", student?.id);
   const attempts = state.attempts.filter(a => a.childId === state.selectedStudentId);
   const titles = [...new Set(TeacherService.studentHistory(attempts).map(r => r.title))].sort();
   if (!titles.includes(state.historyQuiz)) state.historyQuiz = "";
@@ -478,7 +400,7 @@ function renderStudentHistory() {
 
   $("top-root").innerHTML = `<section class="panel-card" aria-label="Choose a student">${studentPicker()}</section>`;
   ROOT.innerHTML = `
-    ${printHeading(`${name} – learning history`, `${state.historyQuiz || "All activities"} · ${period}`)}
+    ${printHeading(`${name} – progress report`, `${state.historyQuiz || "All activities"} · ${period}`)}
     <section class="panel-card">
       ${titles.length ? `<div class="filter-bar no-print">
         <label>Activity
@@ -502,7 +424,8 @@ function renderStudentHistory() {
       </div>
     </section>
     ${!rows.length ? `<section class="panel-card"><p>${titles.length ? "No activities match these filters." : "No activities finished yet."}</p></section>` : `
-    ${recent.length > 1 ? `<section class="panel-card">
+    <section class="dashboard-row student-charts">
+    <article class="panel-card">
       <h2>Accuracy over time</h2>
       <p class="hint">${rows.length > 10 ? "The 10 newest tries" : "All tries shown below"}, oldest on the left.</p>
       <ol class="history-chart">
@@ -513,7 +436,15 @@ function renderStudentHistory() {
           <small>${new Date(r.timestamp).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}</small>
         </li>`).join("")}
       </ol>
-    </section>` : ""}
+    </article>
+    <article class="panel-card">
+      <h2>Right and wrong answers</h2>
+      <div class="student-pie">
+        <span class="pie" role="img" aria-label="${right} right, ${wrong} wrong" style="--right:${TeacherService.accuracy(right, wrong)}%"></span>
+        <p class="legend"><span class="key good"></span>Right ${right} <span class="key bad"></span>Wrong ${wrong}</p>
+      </div>
+    </article>
+    </section>
     <section class="panel-card">
       <h2>Activity history</h2>
       <div class="table-scroll"><table class="ppdk-table history-table">
@@ -531,26 +462,39 @@ function renderStudentHistory() {
         </tr>`).join("")}</tbody>
       </table></div>
       <div class="form-actions no-print">
-        <button class="btn" id="export-history-csv">Download CSV</button>
+        <div class="csv-menu">
+          <button class="btn" id="csv-btn" aria-expanded="false" aria-controls="csv-choices">Download CSV <span aria-hidden="true">▾</span></button>
+          <div id="csv-choices" class="csv-choices" hidden>
+            <button type="button" class="sub-item" id="export-history-csv">Activity history</button>
+            <button type="button" class="sub-item" id="export-answers-csv" ${rows.some(r => r.answers.length) ? "" : "disabled"}>Answers</button>
+          </div>
+        </div>
         <button class="btn" id="print-btn">Print</button>
       </div>
     </section>`}`;
 
-  bindStudentSearch(renderStudentHistory);
+  bindStudentSearch(renderStudentDashboard);
   if ($("history-quiz")) {
-    $("history-quiz").onchange = e => { state.historyQuiz = e.target.value; renderStudentHistory(); $("history-quiz").focus(); };
-    $("history-days").onchange = e => { state.historyDays = Number(e.target.value); renderStudentHistory(); $("history-days").focus(); };
+    $("history-quiz").onchange = e => { state.historyQuiz = e.target.value; renderStudentDashboard(); $("history-quiz").focus(); };
+    $("history-days").onchange = e => { state.historyDays = Number(e.target.value); renderStudentDashboard(); $("history-days").focus(); };
   }
   if (!rows.length) return;
   // keep opened answers open when the page refreshes itself
   ROOT.querySelectorAll("[data-try]").forEach(d => d.ontoggle = () =>
     state.openTries[d.open ? "add" : "delete"](d.dataset.try));
-  $("export-history-csv").onclick = () =>
+  $("csv-btn").onclick = () => showCsvChoices($("csv-choices").hidden);
+  $("export-history-csv").onclick = () => {
+    showCsvChoices(false);
     downloadBlob(TeacherService.toCsv(TeacherService.historyCsvRows(name, rows)), fileName(name, "history"));
+  };
+  $("export-answers-csv").onclick = () => {
+    showCsvChoices(false);
+    downloadBlob(TeacherService.toCsv(TeacherService.answersCsvRows(name, rows)), fileName(name, "answers"));
+  };
   $("print-btn").onclick = () => window.print();
 }
 
-// Overall page: the small menu under Download CSV
+// Student and Overall pages: the small menu under Download CSV
 function showCsvChoices(open) {
   if (!$("csv-choices")) return;
   $("csv-choices").hidden = !open;

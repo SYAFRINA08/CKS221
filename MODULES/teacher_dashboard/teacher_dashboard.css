@@ -1264,9 +1264,10 @@ body.ppdk-app:not(.high-contrast):not(.calm-mode):has(.nav-item[data-nav="home"]
 .app-frame > .top-bar { grid-column: 1 / -1; }
 @media (min-width: 1101px) { .sidebar { min-height: calc(100vh - 104px); } }
 
-/* ===== student history ===== */
+/* ===== student page ===== */
 #top-root:empty { display: none; }
 #top-root .student-list { margin-bottom: 0; }
+.student-charts > * { min-width: 0; }
 .history-stats { grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); }
 .history-chart { list-style: none; margin: 0; padding: 0; display: flex; gap: 10px; overflow-x: auto; }
 .history-chart li { flex: 1 0 72px; max-width: 120px; display: grid; justify-items: center; align-content: start; gap: 4px; text-align: center; }
@@ -1279,7 +1280,7 @@ body.ppdk-app:not(.high-contrast):not(.calm-mode):has(.nav-item[data-nav="home"]
 body.ppdk-app.dark-theme:not(.high-contrast) .result-good { color: #8fdc9f; }
 body.ppdk-app.dark-theme:not(.high-contrast) .result-gentle { color: #ffc27a; }
 
-/* Overall page: choose which CSV to download (opens upwards, it is at the page end) */
+/* Student and Overall pages: choose which CSV to download (opens upwards, it is at the page end) */
 .csv-menu { position: relative; }
 .csv-choices { position: absolute; bottom: calc(100% + 8px); right: 0; z-index: 10; min-width: 100%; display: grid; gap: 4px; padding: 8px; background: var(--surface); border: 2px solid var(--border); border-radius: 16px; box-shadow: var(--shadow); }
 .csv-choices .sub-item { white-space: nowrap; }
@@ -1308,7 +1309,11 @@ body.ppdk-app.dark-theme:not(.high-contrast) .result-gentle { color: #ffc27a; }
   .high-contrast .key.good { background: #3c9d54; }
   .high-contrast .key.bad { background: #e89a2c; }
   .table-scroll, .history-chart { overflow: visible; }
+  .history-chart { gap: 4px; }
   .history-chart li { flex-basis: 0; min-width: 0; }
+  .history-name, .history-chart small { font-size: .65rem; }
+  .student-charts { grid-template-columns: 2fr 1fr; }
+  .student-pie .pie { width: 120px; height: 120px; }
   body.ppdk-app #screen-root .leader-row { box-shadow: none; border: 1px solid #bbb; background: #fff; }
   tr, .leader-row, .class-progress-body, .stat-row, .history-chart, .student-pie { break-inside: avoid; }
   h2 { break-after: avoid; }

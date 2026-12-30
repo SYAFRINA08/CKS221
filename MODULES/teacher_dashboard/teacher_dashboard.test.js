@@ -79,13 +79,12 @@ test("filters lessons by student and search text", () => {
   assert.deepStrictEqual(s.filterLessons(lessons).map(l => l.id), ["2", "1"]);
 });
 
-test("keeps the latest try per quiz and ranks stars", () => {
+test("ranks stars", () => {
   const list = [
     { childId: "a", title: "Q", score: 2, mistakes: 2, timestamp: 1 },
     { childId: "a", title: "Q", score: 4, mistakes: 0, timestamp: 2 },
     { childId: "b", title: "Q", score: 3, mistakes: 1, timestamp: 1 }
   ];
-  assert.strictEqual(s.studentQuizzes(list.filter(a => a.childId === "a"))[0].accuracy, 100);
   assert.deepStrictEqual(s.topStars(list).map(x => x.id), ["a", "b"]);
 });
 
@@ -125,4 +124,13 @@ test("Overall page CSVs list each question and each student", () => {
   const rows = s.leaderboardCsvRows("", [
     { name: "Ahmad", attempts: 2, stars: 5, accuracy: 63 }, { name: "Steve", attempts: 0, stars: 0, accuracy: 0 }]);
   assert.deepStrictEqual(rows.slice(1), [["Ahmad", "All quizzes", 2, 5, 63], ["Steve", "All quizzes", 0, 0, ""]]);
+});
+
+test("answers CSV has one line per question for every try", () => {
+  const rows = s.studentHistory([1, 2].map(n => ({ attemptId: String(n), title: "Q", score: 1, mistakes: 1,
+    timestamp: new Date(2026, 11, 28 + n, 9, 5).getTime(),
+    answers: [{ question: "A?", correct: true }, { question: "B?", correct: false }] })));
+  const csv = s.answersCsvRows("Ahmad", rows);
+  assert.strictEqual(csv.length, 5);
+  assert.deepStrictEqual(csv[2], ["Ahmad", "2026-12-30", "09:05", "Q", 2, "B?", "Wrong"]);
 });

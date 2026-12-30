@@ -230,20 +230,6 @@ const TeacherService = (() => {
         : String(a[sort]).localeCompare(String(b[sort])));
   }
 
-  // One row per quiz, using the student's latest try
-  function studentQuizzes(attempts) {
-    const latest = new Map();
-    [...attempts].sort((a, b) => a.timestamp - b.timestamp)
-      .forEach(a => latest.set(a.title || a.activityId || "Quiz", a));
-    return [...latest].map(([title, a]) => {
-      const sum = summariseStudent([a]);
-      return {
-        title, accuracy: sum.accuracy, minutes: sum.minutes, points: sum.points, timestamp: a.timestamp,
-        right: Number(a.score) || 0, wrong: Number(a.mistakes) || 0, answers: a.answers || []
-      };
-    });
-  }
-
   // Seconds as text, e.g. 72 -> "1 min 12 s"
   function durationLabel(seconds) {
     const s = Math.round(Number(seconds) || 0);
@@ -287,6 +273,17 @@ const TeacherService = (() => {
         r.right, r.wrong, r.total, r.accuracy, r.seconds || "", r.points ?? "",
         r.answers.filter(a => !a.correct).map(a => a.question).join("; ")
       ])
+    ];
+  }
+
+  // One CSV line per answered question, for every try in the list
+  function answersCsvRows(studentName, rows) {
+    return [
+      ["Student", "Date", "Time", "Activity", "No", "Question", "Result"],
+      ...rows.flatMap(r => r.answers.map((a, i) => [
+        studentName, isoDate(new Date(r.timestamp)), timeOf(r.timestamp), r.title,
+        i + 1, a.question, a.correct ? "Correct" : "Wrong"
+      ]))
     ];
   }
 
@@ -380,11 +377,11 @@ const TeacherService = (() => {
     accuracy,
     summariseStudent,
     filterLessons,
-    studentQuizzes,
     durationLabel,
     timeOf,
     studentHistory,
     historyCsvRows,
+    answersCsvRows,
     questionCsvRows,
     leaderboardCsvRows,
     topStars,
