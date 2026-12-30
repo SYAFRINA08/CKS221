@@ -649,8 +649,8 @@ function renderCreateLesson() {
           <div class="field">
             <label for="les-subject">Subject Name</label>
             <select id="les-subject">
-              ${["Mathematics","Language","Matching","Shapes and Colours"].map(s =>
-                `<option ${les.subject === s ? "selected" : ""}>${s}</option>`
+              ${[...new Set(["Mathematics","Language","Matching","Shapes and Colours", ...state.lessons.map(l => l.subject)])].map(s =>
+                `<option ${les.subject === s ? "selected" : ""}>${escapeHtml(s)}</option>`
               ).join("")}
             </select>
           </div>
@@ -803,7 +803,7 @@ function renderNewQuestion() {
       </div>
       <div class="question-builder">
         <div class="q-picture">
-          ${q.image ? `<img src="${escapeHtml(q.image)}" alt="Question picture">` : `<span aria-hidden="true">⭐</span>`}
+          ${q.image?.startsWith("data:") ? `<img src="${escapeHtml(q.image)}" alt="Question picture">` : `<span aria-hidden="true">${escapeHtml(q.image || "⭐")}</span>`}
           <label class="btn">Add picture<input id="q-image" type="file" accept="image/*" hidden></label>
         </div>
         <div>
@@ -857,8 +857,12 @@ function renderNewQuestion() {
     if (q.isNew) les.questions.splice(idx, 1);
     renderCreateLesson();
   };
+  const answerKey = () => q.text + "|" + q.answers.find(a => a.correct)?.text;
+  const before = answerKey();
   $("save-q-btn").onclick = () => {
     syncQuestionForm();
+    // an old hint or praise would be wrong for a changed question
+    if (answerKey() !== before) { delete q.hint; delete q.feedback; }
     if (!q.text.trim() && !q.image) return showFormMessage("Type a question or add a picture.");
     if (q.answers.filter(a => a.text.trim()).length < 2) return showFormMessage("Fill in at least two answers.");
     if (!q.answers.some(a => a.correct && a.text.trim())) return showFormMessage("The ticked answer is empty.");

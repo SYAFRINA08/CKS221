@@ -1,5 +1,8 @@
 
 const gameRoutes = require("../game_engine_service/server");
+
+const progressRoutes = require("../progress_tracker_service/progress_tracker_service");
+const teacherRoutes = require("../teacher_dashboard_service/teacher_routes");
 const express = require("express");
 const bcrypt = require("bcryptjs");
 const session = require("express-session");
@@ -12,6 +15,9 @@ const app = express();
 const PORT = 3000;
 
 // Read JSON request
+
+// lessons with pictures are bigger than the default 100 KB limit
+app.use("/api/teacher", express.json({ limit: "5mb" }));
 app.use(express.json());
 
 // Manage user session
@@ -52,6 +58,20 @@ function requireRole(role) {
 // Connect Game Engine module
 app.use("/api", gameRoutes);
 
+
+// Connect Progress Tracker module (login required)
+function requireLogin(req, res, next) {
+    if (!req.session.user) {
+        return res.status(401).json({ message: "Please login first." });
+    }
+    next();
+}
+
+app.get("/api/progress/all", requireRole("Teacher"));
+app.use("/api/progress", requireLogin, progressRoutes);
+
+// Connect Teacher Dashboard service (teachers only)
+app.use("/api/teacher", requireRole("Teacher"), teacherRoutes);
 
 // Retrieve student profiles
 app.get("/api/students", function(req, res) {
@@ -170,6 +190,16 @@ app.get("/api/student/access",
     }
 );
 
+// Lessons assigned to the logged-in student
+app.get("/api/student/lessons",
+    requireRole("Student"),
+    function(req, res) {
+
+        res.json(teacherRoutes.lessonsFor(req.session.user.userName));
+
+    }
+);
+
 // Check teacher access
 app.get("/api/teacher/access",
     requireRole("Teacher"),
@@ -218,6 +248,10 @@ app.use("/MODULES/feedback_reward",
 
 app.use("/MODULES/teacher_dashboard",
     express.static(path.join(modulesPath, "teacher_dashboard"))
+);
+
+app.use("/MODULES/progress_tracker",
+    express.static(path.join(modulesPath, "progress_tracker"))
 );
 
 // Start from welcome page

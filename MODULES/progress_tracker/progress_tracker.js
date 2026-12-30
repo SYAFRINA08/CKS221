@@ -1,5 +1,5 @@
 const ProgressTracker = (() => {
-  const API_URL = "http://localhost:3000/api/progress/sync";
+  const API_URL = "/api/progress/sync";
 
   let syncing = false; // prevent overlapping sync calls
 
@@ -20,8 +20,9 @@ const ProgressTracker = (() => {
   }
 
   // called by game engine when activity ends
-  async function recordResult({ childId, activityId, score, mistakes, completionStatus }) {
+  async function recordResult({ childId, activityId, score, mistakes, completionStatus, ...details }) {
     const record = {
+      ...details, // title, answers, time taken and points for the dashboard
       attemptId: makeId(),
       childId: childId,
       activityId: activityId,

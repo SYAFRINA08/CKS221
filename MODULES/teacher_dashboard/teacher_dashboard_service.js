@@ -28,7 +28,10 @@ const TeacherService = (() => {
   // results arrive with the game's activity id, so show its title and category
   function fromGame(attempt) {
     const game = GAME_ACTIVITIES[attempt.activityId];
-    return game ? { ...attempt, title: game.title, activityId: game.subject } : attempt;
+    // the name saved with the result wins, so a renamed game shows its new name
+    if (game) return { ...attempt, title: attempt.title || game.title, activityId: attempt.subject || game.subject };
+    // teacher lessons carry their own subject
+    return attempt.subject ? { ...attempt, activityId: attempt.subject } : attempt;
   }
 
   function apiUrl(path) { return API_BASE + path; }
