@@ -474,3 +474,85 @@ body.large-text button {
         flex-wrap: wrap;
     }
 }
+
+
+/* ACHIEVEMENTS */
+
+.milestone-list {
+    list-style: none;
+    padding: 0;
+    font-size: 20px;
+    font-weight: bold;
+    line-height: 1.8;
+}
+
+/* DARK THEME (buttons and page colours come from accessibility.css) */
+
+.dark-theme :is(.navbar, footer, .progress-card, .question-container,
+    .completion-box, .reward-card, .hero-content) {
+    background: #263945;
+    border-color: #526D7C;
+    box-shadow: none;
+    color: #F0F6FA;
+}
+
+.dark-theme :is(.logo, .hero-content h1) {
+    color: #B7E5FF;
+}
+
+.dark-theme .star-box {
+    background: #4A4020;
+    border-color: #E6BE4D;
+    color: #FFF0A8;
+}
+
+.dark-theme .question-image {
+    background: #1B303E;
+}
+
+.dark-theme .answer-button:hover:not(:disabled),
+.dark-theme nav button:hover {
+    background: #48637A;
+}
+
+.dark-theme .answer-button.correct {
+    background: #35602F;
+    border-color: #8FC652;
+    box-shadow: 0 5px #8FC652;
+}
+
+.dark-theme .hint-feedback {
+    color: #D9C8FF;
+}
+
+/* HIGH CONTRAST */
+
+.high-contrast :is(.navbar, footer, .progress-card, .question-container,
+    .completion-box, .reward-card, .hero-content, .star-box,
+    .question-image, .activity-icon) {
+    background: #000000;
+    border: 2px solid #FFF937;
+    box-shadow: none;
+    color: #FFF937;
+}
+
+.high-contrast .hero {
+    background-image: none;
+    box-shadow: none;
+}
+
+.high-contrast :is(.logo, .hero-content h1, .hint-feedback) {
+    color: #FFF937;
+}
+
+.high-contrast .answer-button:hover:not(:disabled),
+.high-contrast nav button:hover {
+    background: #333300;
+}
+
+.high-contrast .answer-button.correct {
+    background: #FFF937;
+    border-color: #FFFFFF;
+    box-shadow: none;
+    color: #000000;
+}

@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>PPDK Learning System - Student Home</title>
     <link rel="stylesheet" href="user_access.css">
+    <link rel="manifest" href="/MODULES/pwa/manifest.json">
+    <script src="/MODULES/pwa/register.js" defer></script>
 </head>
 <body>
     <div class="container student-home-container">
@@ -25,23 +27,15 @@
                 <h2>Choose an activity</h2>
                 <div class="student-menu">
                     <button type="button" class="student-menu-btn learn-card" onclick="openLearning()">
-
                         <img src="images/LEARNING.jpeg" alt="">
                         <span>Let's Learn!</span>
                         <small>Fun learning activities</small>
-                         <button type="button"
-        class="student-menu-btn rewards-card"
-        onclick="openRewards()">
-
-    <img src="images/rewards.jpeg" alt="">
-
-    <span>My Rewards</span>
-
-    <small>See your achievements</small>
-
-</button>
-
-</button>
+                    </button>
+                    <button type="button" class="student-menu-btn rewards-card" onclick="openRewards()">
+                        <img src="images/rewards.jpeg" alt="">
+                        <span>My Rewards</span>
+                        <small>See your achievements</small>
+                    </button>
                 </div>
                 <p id="message" role="status" aria-live="polite"></p>
             </section>

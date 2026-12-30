@@ -12,6 +12,8 @@
 
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="../user_access/accessibility.css">
+    <link rel="manifest" href="/MODULES/pwa/manifest.json">
+    <script src="/MODULES/pwa/register.js" defer></script>
 </head>
 
 <body>
@@ -130,7 +132,10 @@
 
                 <h2>
                     ⭐ <span id="rewardStars">0</span> Stars
+                    · <span id="rewardPoints">0</span> Points
                 </h2>
+
+                <ul id="milestoneList" class="milestone-list"></ul>
 
                 <p>
                     Every little step is an achievement!
@@ -209,9 +214,12 @@
 <script src="../progress_tracker/localDb.js"></script>
 <script src="../progress_tracker/progress_tracker.js"></script>
 <script src="../progress_tracker/statusBadge.js"></script>
+<script src="../feedback_reward_service/milestoneGenerator.js"></script>
+<script src="../feedback_reward_service/rewardLedger.js"></script>
+<script src="../feedback_reward_service/feedbackRewardService.js"></script>
+<script src="../feedback_reward/latencyMonitor.js"></script>
+<script src="../feedback_reward/audioPlayer.js"></script>
+<script src="../feedback_reward/index.js"></script>
 <script src="activityController.js"></script>
-    
-
-</script>
 </body>
 </html>

@@ -189,7 +189,7 @@ try {
     if (error.status === 429) {
 
         message.textContent =
-            "Too many attempts. Try again in 5 minutes.";
+            "Too many attempts. Please wait one minute.";
 
     } else {
 
@@ -256,7 +256,7 @@ try {
     if (error.status === 429) {
 
         message.textContent =
-            "Too many attempts. Try again in 5 minutes.";
+            "Too many attempts. Please wait one minute.";
 
     } else {
 
