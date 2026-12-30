@@ -44,8 +44,7 @@ function openLearning() {
 // Open rewards
 function openRewards() {
 
-    document.getElementById("message").textContent =
-        "Rewards are coming soon.";
+    window.location.href = "../feedback_reward/rewards.html";
 
 }
 

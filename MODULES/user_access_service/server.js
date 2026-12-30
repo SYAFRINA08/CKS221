@@ -246,6 +246,10 @@ app.use("/MODULES/feedback_reward",
     express.static(path.join(modulesPath, "feedback_reward"))
 );
 
+app.use("/MODULES/feedback_reward_service",
+    express.static(path.join(modulesPath, "feedback_reward_service"))
+);
+
 app.use("/MODULES/teacher_dashboard",
     express.static(path.join(modulesPath, "teacher_dashboard"))
 );

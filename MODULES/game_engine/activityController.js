@@ -17,6 +17,23 @@ const activityContainer =
 
 const questionContainer =
     document.getElementById("questionContainer");
+// Initialise Feedback & Reward Module
+const rewardFeedbackContainer = document.createElement("div");
+rewardFeedbackContainer.id = "rewardFeedbackContainer";
+
+const rewardController = new window.FeedbackRewardController({
+    mountEl: rewardFeedbackContainer
+});
+rewardController.preloadAssets([
+    {
+        key: "success",
+        url: "../feedback_reward/assets/success.wav"
+    },
+    {
+        key: "nudge",
+        url: "../feedback_reward/assets/nudge.wav"
+    }
+]);
 
 // Read the logged-in username from sessionStorage (set by login.js)
 const currentUser =
@@ -163,6 +180,7 @@ function displayQuestion() {
         currentActivity.questions[currentQuestionIndex];
 
     questionContainer.innerHTML = "";
+rewardFeedbackContainer.replaceChildren();
 
     const questionTitle = document.createElement("h2");
 
@@ -243,16 +261,17 @@ function displayQuestion() {
         }`;
 
     questionContainer.append(
-        progress,
-        questionTitle,
-        image,
-        instruction,
-        optionsContainer,
-        feedback,
-        hintButton,
-        readButton,
-        nextButton
-    );
+    progress,
+    questionTitle,
+    image,
+    instruction,
+    optionsContainer,
+    feedback,
+    rewardFeedbackContainer,
+    hintButton,
+    readButton,
+    nextButton
+);
 }
 
 // Check answer
@@ -265,6 +284,13 @@ function checkAnswer(selectedAnswer, selectedButton) {
 
     const allButtons =
         document.querySelectorAll(".answer-button");
+
+const { result, metric } = rewardController.handleAnswerResult({
+    childId: currentUser,
+    activityId: currentActivity.id,
+    questionId: String(question.id ?? currentQuestionIndex),
+    isCorrect: selectedAnswer === question.correctAnswer
+});
 
     if (!playAnswers[currentQuestionIndex]) {
         playAnswers[currentQuestionIndex] = {
