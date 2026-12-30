@@ -4,8 +4,10 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>PPDK Teacher Panel - Learning System</title>
+  <link rel="stylesheet" href="../user_access/accessibility.css">
   <link rel="stylesheet" href="../user_access/user_access.css">
   <link rel="stylesheet" href="teacher_dashboard.css">
+  <link rel="manifest" href="/manifest.webmanifest">
 </head>
 <body class="ppdk-app">
 
@@ -141,15 +143,8 @@
 </dialog>
 
 <script src="../user_access/accessibility.js"></script>
-<script src="../user_access/user_access_service.js"></script>
-<script src="../progress_tracker/localDb.js"></script>
-<script src="../progress_tracker/progress_tracker.js"></script>
+<script src="../user_access/auth.js"></script>
 <script src="teacher_dashboard_service.js"></script>
 <script src="teacher_dashboard.js"></script>
-<script src="../user_access/auth.js"></script>
-
-<script>
-    requireRole("Teacher");
-</script>
 </body>
 </html>

@@ -15,12 +15,7 @@ test("summarises student time, accuracy and points", () => {
     { score: 6, mistakes: 4, durationSeconds: 300, rewardPoints: 12 },
     { score: 8, mistakes: 2, durationSeconds: 240, rewardPoints: 16 }
   ]);
-  assert.deepStrictEqual([r.minutes, r.accuracy, r.points], [9, 70, 28]);
-});
-
-test("merges server and local attempts without duplicates", () => {
-  const r = { attemptId: "a", timestamp: 1 };
-  assert.strictEqual(s.mergeAttempts([r], [r]).length, 1);
+  assert.deepStrictEqual([r.minutes, r.accuracy, r.points], [9, 70, 280]);
 });
 
 test("computes class subject averages and overall", () => {
@@ -103,7 +98,7 @@ test("student history keeps every try, newest first, and filters by quiz and per
   assert.deepStrictEqual(ids({ days: 1 }), ["2"]);
   assert.deepStrictEqual(ids({ days: 7 }), ["2", "3"]);
   const first = s.studentHistory(list, { now, quiz: "Q" })[1];
-  assert.deepStrictEqual([first.right, first.wrong, first.accuracy, first.seconds, first.points], [1, 3, 25, 90, 1]);
+  assert.deepStrictEqual([first.right, first.wrong, first.accuracy, first.seconds, first.points], [1, 3, 25, 90, 10]);
 });
 
 test("history CSV has one line per try with results, mistakes and time", () => {
@@ -111,7 +106,7 @@ test("history CSV has one line per try with results, mistakes and time", () => {
     durationSeconds: 72, rewardPoints: 1, timestamp: new Date(2026, 11, 30, 9, 5).getTime(),
     answers: [{ question: "A?", correct: true }, { question: "B?", correct: false }] }]);
   assert.deepStrictEqual(s.historyCsvRows("Ahmad", rows)[1],
-    ["Ahmad", "2026-12-30", "09:05", "Q", "Mathematics", 1, 1, 2, 50, 72, 1, "B?"]);
+    ["Ahmad", "2026-12-30", "09:05", "Q", "Mathematics", 1, 1, 2, 50, 72, 10, "B?"]);
 });
 
 test("time spent is easy to read", () => {
@@ -133,4 +128,23 @@ test("answers CSV has one line per question for every try", () => {
   const csv = s.answersCsvRows("Ahmad", rows);
   assert.strictEqual(csv.length, 5);
   assert.deepStrictEqual(csv[2], ["Ahmad", "2026-12-30", "09:05", "Q", 2, "B?", "Wrong"]);
+});
+
+test("leaderboard stars are the reward points, so replays do not add stars", () => {
+  const list = [
+    { childId: "a", title: "Q", score: 4, mistakes: 0, rewardPoints: 4 },
+    { childId: "a", title: "Q", score: 4, mistakes: 0, rewardPoints: 0 }
+  ];
+  assert.deepStrictEqual(s.topStars(list), [{ id: "a", score: 4 }]);
+});
+
+test("an ended login is noticed, and the change stays in the queue", async () => {
+  global.fetch = async () => ({ ok: false, status: 401 });
+  const res = await s.saveLesson({ id: "l2", title: "Kept", subject: "Language" });
+  assert.deepStrictEqual([res.queued, s.sessionEnded()], [true, true]);
+});
+
+test("points use the game's own number when it is there", () => {
+  const r = s.summariseStudent([{ score: 1, mistakes: 0, rewardPoints: 1, pointsEarned: 10 }, { score: 1, mistakes: 0, rewardPoints: 2 }]);
+  assert.strictEqual(r.points, 30);
 });

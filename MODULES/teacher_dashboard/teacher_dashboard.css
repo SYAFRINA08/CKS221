@@ -1318,3 +1318,6 @@ body.ppdk-app.dark-theme:not(.high-contrast) .result-gentle { color: #ffc27a; }
   tr, .leader-row, .class-progress-body, .stat-row, .history-chart, .student-pie { break-inside: avoid; }
   h2 { break-after: avoid; }
 }
+
+/* Lesson cards that use the game's blue colour (Word Valley) */
+body.ppdk-app:not(.high-contrast) .mini-lesson-card.blue { background: var(--blue-soft); border-color: var(--blue-edge); }
