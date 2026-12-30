@@ -57,6 +57,10 @@ const TeacherService = (() => {
       },
       signal: timeoutSignal()
     });
+    if (response.status === 401 && typeof window !== "undefined") {
+      // the login has ended, for example because the server was restarted
+      window.location.replace("../user_access/user_access.html");
+    }
     if (!response.ok) throw new Error("Server replied " + response.status);
     return response.json();
   }
@@ -127,7 +131,7 @@ const TeacherService = (() => {
     try { local = await LocalDb.getAll(); } catch (e) {}
 
     let combined = mergeAttempts(server, local).map(fromGame);
-    if (!combined.length) source = "empty";
+    if (!combined.length && source === "live") source = "empty"; // "saved" = server not reached
     return { attempts: combined.filter(a => !childId || a.childId === childId), source };
   }
 
