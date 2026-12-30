@@ -124,11 +124,15 @@ async function refreshData() {
   }
 }
 
+// Lessons students can play now. Same date rule as the Game Engine:
+// a lesson stays available from its date onwards.
+const activeLessons = () => state.lessons.filter(l => l.date <= TeacherService.isoDate());
+
 /* ================= HOME ================= */
 function renderHome() {
   setActiveNav("home");
   setHero("Hi, Teacher!", "Let’s create a fun and inclusive learning journey ✨", "teacher");
-  const today = state.lessons.filter(l => l.date === TeacherService.isoDate());
+  const today = activeLessons();
   const { rows, overall } = TeacherService.classSubjectAverages(state.attempts);
   const tile = (go, colour, icon, title, text, count, unit) => `
     <button class="home-tile ${colour}" data-go="${go}">
@@ -245,8 +249,7 @@ function renderLessons() {
 
 function renderLessonList() {
   const tab = state.lessonTab;
-  const list = TeacherService.filterLessons(state.lessons, {
-    date: tab === "today" ? TeacherService.isoDate() : null,
+  const list = TeacherService.filterLessons(tab === "today" ? activeLessons() : state.lessons, {
     studentId: tab === "students" ? state.studentFilter : "all",
     query: state.find,
     sort: state.sort
