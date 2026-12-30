@@ -35,7 +35,9 @@ async function authenticateUser(username, password, selectedRole) {
     }
 
     if (!response.ok) {
-        throw new Error("Login service unavailable.");
+        const problem = new Error("Login service unavailable.");
+        problem.status = response.status;
+        throw problem;
     }
 
     const data = await response.json();

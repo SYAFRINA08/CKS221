@@ -19,7 +19,15 @@ async function requireRole(requiredRole) {
 
     } catch (error) {
 
+        // No connection: keep a user who already logged in on this tab.
+        // The server still checks the role before it gives any data.
         console.log("Unable to verify user access.");
+
+        if (sessionStorage.getItem("currentRole") === requiredRole) {
+
+            return true;
+
+        }
 
     }
 
