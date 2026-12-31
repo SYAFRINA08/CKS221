@@ -145,7 +145,6 @@
       },
       {
         "question": "How many chicken are there?",
-<<<<<<< HEAD
         "correct": true
       },
       {
@@ -215,16 +214,10 @@
         "correct": true
       },
       {
-=======
-        "correct": false
-      },
-      {
->>>>>>> b52bd8828290eb08edd17a5ef3feeddede1a150c
         "question": "12 + _ = 15?",
         "correct": true
       }
     ],
-<<<<<<< HEAD
     "durationSeconds": 12,
     "rewardPoints": 4,
     "attemptId": "c9846e98-b6ba-491a-a71d-14a9eccfefd5",
@@ -302,19 +295,6 @@
     "timestamp": 1798709617369,
     "syncStatus": "synced",
     "syncedAt": "2026-12-31T09:33:37.393Z"
-=======
-    "durationSeconds": 50,
-    "rewardPoints": 40,
-    "attemptId": "b8018c9b-dc4a-4fe1-9384-e8f77583d80e",
-    "childId": "Student01",
-    "activityId": "number-forest",
-    "score": 3,
-    "mistakes": 1,
-    "completionStatus": "completed",
-    "timestamp": 1798695859679,
-    "syncStatus": "synced",
-    "syncedAt": "2026-12-31T05:44:19.699Z"
->>>>>>> b52bd8828290eb08edd17a5ef3feeddede1a150c
   },
   {
     "title": "Colour Garden",
@@ -337,22 +317,14 @@
         "correct": true
       }
     ],
-<<<<<<< HEAD
     "durationSeconds": 12,
     "rewardPoints": 4,
     "attemptId": "3c422c82-6350-4d60-9d2e-b478acdca4e3",
     "childId": "Student02",
-=======
-    "durationSeconds": 34,
-    "rewardPoints": 30,
-    "attemptId": "4c626785-8b4a-4e68-8a8f-366d5d856815",
-    "childId": "Student01",
->>>>>>> b52bd8828290eb08edd17a5ef3feeddede1a150c
     "activityId": "colour-garden",
     "score": 4,
     "mistakes": 0,
     "completionStatus": "completed",
-<<<<<<< HEAD
     "timestamp": 1798709632397,
     "syncStatus": "synced",
     "syncedAt": "2026-12-31T09:33:52.414Z"
@@ -389,10 +361,71 @@
     "timestamp": 1798709649140,
     "syncStatus": "synced",
     "syncedAt": "2026-12-31T09:34:09.160Z"
-=======
+  },
+  {
+    "title": "Number Forest",
+    "subject": "Mathematics",
+    "answers": [
+      {
+        "question": "How many apples are there?",
+        "correct": true
+      },
+      {
+        "question": "What is 2 + 2?",
+        "correct": true
+      },
+      {
+        "question": "How many chicken are there?",
+        "correct": false
+      },
+      {
+        "question": "12 + _ = 15?",
+        "correct": true
+      }
+    ],
+    "durationSeconds": 50,
+    "rewardPoints": 40,
+    "attemptId": "b8018c9b-dc4a-4fe1-9384-e8f77583d80e",
+    "childId": "Student01",
+    "activityId": "number-forest",
+    "score": 3,
+    "mistakes": 1,
+    "completionStatus": "completed",
+    "timestamp": 1798695859679,
+    "syncStatus": "synced",
+    "syncedAt": "2026-12-31T05:44:19.699Z"
+  },
+  {
+    "title": "Colour Garden",
+    "subject": "Shapes and Colours",
+    "answers": [
+      {
+        "question": "Find the circle.",
+        "correct": true
+      },
+      {
+        "question": "Which colour is yellow?",
+        "correct": true
+      },
+      {
+        "question": "Find the green square.",
+        "correct": true
+      },
+      {
+        "question": "Which shape is a triangle?",
+        "correct": true
+      }
+    ],
+    "durationSeconds": 34,
+    "rewardPoints": 30,
+    "attemptId": "4c626785-8b4a-4e68-8a8f-366d5d856815",
+    "childId": "Student01",
+    "activityId": "colour-garden",
+    "score": 4,
+    "mistakes": 0,
+    "completionStatus": "completed",
     "timestamp": 1798695938346,
     "syncStatus": "synced",
     "syncedAt": "2026-12-31T05:45:38.360Z"
->>>>>>> b52bd8828290eb08edd17a5ef3feeddede1a150c
   }
 ]
