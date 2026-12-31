@@ -634,11 +634,18 @@ function loadSoundPreference() {
 }
 
 function toggleSound() {
-
     if (!feedbackController) return;
 
     feedbackController.audio.muted =
         !feedbackController.audio.muted;
+    if (feedbackController.audio.muted) {
+        window.BackgroundMusic.stop();
+    } else if (
+        currentActivity &&
+        !document.getElementById("gameScreen").hidden
+    ) {
+        window.BackgroundMusic.start(currentActivity.subject);
+    }
 
     try {
 
@@ -927,6 +934,16 @@ function showScreen(screenID) {
         });
 
     target.hidden = false;
+    if (
+        screenID === "gameScreen" &&
+        currentActivity &&
+        feedbackController &&
+        !feedbackController.audio.muted
+    ) {
+        window.BackgroundMusic.start(currentActivity.subject);
+    } else {
+        window.BackgroundMusic.stop();
+    }
         window.history.replaceState(
     null,
     "",
