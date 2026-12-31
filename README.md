@@ -52,5 +52,33 @@ These are made-up accounts for the demonstration only.
 | Design | Prototype | Reason |
 |---|---|---|
 | SQLite on the tablet | IndexedDB | It is the database built into web browsers. |
-| PostgreSQL on the server | JSON files in `progress_tracker_service` | No database installation is needed to run the demonstration. |
+| PostgreSQL on the server | Local PostgreSQL database with optional JSON storage | Supports database persistence while allowing the prototype to run without PostgreSQL configuration. |
 | Tablet app over the network | `localhost` | Browsers allow offline pages only on `localhost` or `https`. |
+
+## PostgreSQL Database Setup
+
+The system supports PostgreSQL for storing user accounts,
+learning activities and student progress.
+
+1. Install PostgreSQL and pgAdmin 4.
+2. Create a database named `ppdk_learning`.
+3. Install the required Node.js dependencies.
+4. Set the `DATABASE_URL` environment variable.
+5. Start the server.
+
+```powershell
+cd MODULES
+npm.cmd install
+$env:DATABASE_URL="postgresql://postgres:YOUR_PASSWORD@localhost:5432/ppdk_learning"
+npm.cmd start
+```
+
+Replace `YOUR_PASSWORD` with your PostgreSQL password
+when running the command locally.
+
+The database table is initialized automatically when
+the server starts. Existing JSON data is imported
+during the initial setup.
+
+If `DATABASE_URL` is not configured, the system uses
+local JSON storage instead.
