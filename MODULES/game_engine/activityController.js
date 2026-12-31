@@ -809,33 +809,118 @@ async function showCompletion() {
 // ==============================
 // SAVE STUDENT PROGRESS
 // ==============================
-
 async function saveResult() {
 
-    const score =
-        playAnswers.filter(answer => answer.correct).length;
+    const childId = currentUser;
 
+    const activity = currentActivity;
+
+    const answers = [...playAnswers];
+
+    const score = answers.filter(
+        answer => answer.correct
+    ).length;
+
+    const durationSeconds = Math.round(
+        (Date.now() - playStart) / 1000
+    );
+
+    // Retrieve rewards already earned by the student
+    const ledger = feedbackController.service.ledger
+        .getUserLedger(childId);
+
+    const rewardedIds = new Set(
+        ledger.rewardedIds || []
+    );
+
+    // Identify earned rewards for the current activity
+    const earnedIds = new Set(
+
+        activity.questions.map((question, index) =>
+
+            activity.id + "-" +
+            String(question.id ?? index)
+
+        ).filter(id => rewardedIds.has(id))
+
+    );
+
+    // Each correct answer awards 10 points
+    const totalEarned = earnedIds.size * 10;
+
+    let previousAttempts;
+
+    try {
+
+        previousAttempts = await LocalDb.getAll();
+
+    } catch (error) {
+
+        console.error(
+            "Unable to reconcile rewards:",
+            error
+        );
+
+        return null;
+
+    }
+
+    // Calculate points already saved for this activity
+    const alreadyRecorded = previousAttempts
+
+        .filter(record =>
+
+            record.childId === childId &&
+
+            record.activityId === activity.id
+
+        )
+
+        .reduce((sum, record) => {
+
+            const points = Number(record.rewardPoints);
+
+            return sum + (
+
+                Number.isFinite(points) && points >= 0
+
+                    ? points
+
+                    : 0
+
+            );
+
+        }, 0);
+
+    // Prevent missing points and duplicate rewards
+    const rewardPoints = Math.max(
+
+        0,
+
+        totalEarned - alreadyRecorded
+
+    );
+
+    // Save progress
     return ProgressTracker.recordResult({
 
-        childId: currentUser,
+        childId,
 
-        activityId: currentActivity.id,
+        activityId: activity.id,
 
-        title: currentActivity.title,
+        title: activity.title,
 
-        subject: currentActivity.subject,
+        subject: activity.subject,
 
-        score: score,
+        score,
 
-        mistakes: playAnswers.length - score,
+        mistakes: answers.length - score,
 
-        answers: playAnswers,
+        answers,
 
-        durationSeconds: Math.round(
-            (Date.now() - playStart) / 1000
-        ),
+        durationSeconds,
 
-        rewardPoints: playPoints
+        rewardPoints
 
     });
 
