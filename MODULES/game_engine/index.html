@@ -12,8 +12,7 @@
 
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="../user_access/accessibility.css">
-    <link rel="manifest" href="/MODULES/pwa/manifest.json">
-    <script src="/MODULES/pwa/register.js" defer></script>
+    <link rel="manifest" href="/manifest.webmanifest">
 </head>
 
 <body>
@@ -26,7 +25,7 @@
         </div>
 
         <nav>
-            <button onclick="showScreen('homeScreen')">
+            <button onclick="window.location.href='../user_access/student_role.html'">
                 🏠 Home
             </button>
 
@@ -132,11 +131,10 @@
 
                 <h2>
                     ⭐ <span id="rewardStars">0</span> Stars
-                    · <span id="rewardPoints">0</span> Points
                 </h2>
 
-                <ul id="milestoneList" class="milestone-list"></ul>
-
+                <p><span id="rewardPoints">0</span> points</p>
+                <ul id="rewardMilestones"></ul>
                 <p>
                     Every little step is an achievement!
                 </p>
@@ -205,10 +203,6 @@
     </footer>
 
     <script src="../user_access/auth.js"></script>
-
-<script>
-    requireRole("Student");
-</script>
 
 <script src="../user_access/accessibility.js"></script>
 <script src="../progress_tracker/localDb.js"></script>
