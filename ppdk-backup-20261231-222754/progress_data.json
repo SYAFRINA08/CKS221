@@ -1,0 +1,431 @@
+[
+  {
+    "title": "Number Forest",
+    "subject": "Mathematics",
+    "answers": [
+      {
+        "question": "How many apples are there?",
+        "correct": true
+      },
+      {
+        "question": "What is 2 + 2?",
+        "correct": true
+      },
+      {
+        "question": "How many chicken are there?",
+        "correct": true
+      },
+      {
+        "question": "12 + _ = 15?",
+        "correct": true
+      }
+    ],
+    "durationSeconds": 21,
+    "rewardPoints": 4,
+    "attemptId": "52181e36-42df-4af7-b218-ec0f470bedf5",
+    "childId": "Student01",
+    "activityId": "number-forest",
+    "score": 4,
+    "mistakes": 0,
+    "completionStatus": "completed",
+    "timestamp": 1798610845945,
+    "syncStatus": "synced",
+    "syncedAt": "2026-12-30T06:07:25.991Z"
+  },
+  {
+    "title": "Word Valley",
+    "subject": "Language",
+    "answers": [
+      {
+        "question": "Which letter starts the word Apple?",
+        "correct": true
+      },
+      {
+        "question": "Which word matches this animal?",
+        "correct": true
+      },
+      {
+        "question": "What comes after the letter H?",
+        "correct": true
+      },
+      {
+        "question": "What is the French word for 'Thank You' ?",
+        "correct": true
+      }
+    ],
+    "durationSeconds": 17,
+    "rewardPoints": 4,
+    "attemptId": "bac92a61-9f19-47b0-b3be-bb6533f2ad3c",
+    "childId": "Student01",
+    "activityId": "word-valley",
+    "score": 4,
+    "mistakes": 0,
+    "completionStatus": "completed",
+    "timestamp": 1798610867988,
+    "syncStatus": "synced",
+    "syncedAt": "2026-12-30T06:07:47.994Z"
+  },
+  {
+    "title": "Puzzle Lake",
+    "subject": "Matching",
+    "answers": [
+      {
+        "question": "Find the matching panda.",
+        "correct": true
+      },
+      {
+        "question": "What comes next in the pattern?",
+        "correct": true
+      },
+      {
+        "question": "Which one is a lion?",
+        "correct": true
+      },
+      {
+        "question": "2, 4, 6, 8, _?",
+        "correct": true
+      }
+    ],
+    "durationSeconds": 14,
+    "rewardPoints": 4,
+    "attemptId": "55e42674-f501-4fcd-a9fa-300b71a6d4ee",
+    "childId": "Student01",
+    "activityId": "puzzle-lake",
+    "score": 4,
+    "mistakes": 0,
+    "completionStatus": "completed",
+    "timestamp": 1798610885100,
+    "syncStatus": "synced",
+    "syncedAt": "2026-12-30T06:08:05.108Z"
+  },
+  {
+    "title": "Colour Garden",
+    "subject": "Shapes and Colours",
+    "answers": [
+      {
+        "question": "Find the circle.",
+        "correct": true
+      },
+      {
+        "question": "Which colour is yellow?",
+        "correct": true
+      },
+      {
+        "question": "Find the green square.",
+        "correct": true
+      },
+      {
+        "question": "Which shape is a triangle?",
+        "correct": true
+      }
+    ],
+    "durationSeconds": 12,
+    "rewardPoints": 4,
+    "attemptId": "f27315fa-4e24-4d90-afe4-4dce7ac7f488",
+    "childId": "Student01",
+    "activityId": "colour-garden",
+    "score": 4,
+    "mistakes": 0,
+    "completionStatus": "completed",
+    "timestamp": 1798610900508,
+    "syncStatus": "synced",
+    "syncedAt": "2026-12-30T06:08:20.516Z"
+  },
+  {
+    "title": "Number Forest",
+    "subject": "Mathematics",
+    "answers": [
+      {
+        "question": "How many apples are there?",
+        "correct": true
+      },
+      {
+        "question": "What is 2 + 2?",
+        "correct": true
+      },
+      {
+        "question": "How many chicken are there?",
+        "correct": true
+      },
+      {
+        "question": "12 + _ = 15?",
+        "correct": true
+      }
+    ],
+    "durationSeconds": 21,
+    "rewardPoints": 0,
+    "attemptId": "ed867c4b-1f14-4963-b7c0-3b5bec12e475",
+    "childId": "Student01",
+    "activityId": "number-forest",
+    "score": 4,
+    "mistakes": 0,
+    "completionStatus": "completed",
+    "timestamp": 1798708685779,
+    "syncStatus": "synced",
+    "syncedAt": "2026-12-31T09:18:05.872Z"
+  },
+  {
+    "title": "Puzzle Lake",
+    "subject": "Matching",
+    "answers": [
+      {
+        "question": "Find the matching panda.",
+        "correct": true
+      },
+      {
+        "question": "What comes next in the pattern?",
+        "correct": false
+      },
+      {
+        "question": "Which one is a lion?",
+        "correct": true
+      },
+      {
+        "question": "2, 4, 6, 8, _?",
+        "correct": true
+      }
+    ],
+    "durationSeconds": 25,
+    "rewardPoints": 0,
+    "attemptId": "07dd0444-c482-49a9-9199-d74872e1d32a",
+    "childId": "Student01",
+    "activityId": "puzzle-lake",
+    "score": 3,
+    "mistakes": 1,
+    "completionStatus": "completed",
+    "timestamp": 1798708715133,
+    "syncStatus": "synced",
+    "syncedAt": "2026-12-31T09:18:35.157Z"
+  },
+  {
+    "title": "Number Forest",
+    "subject": "Mathematics",
+    "answers": [
+      {
+        "question": "How many apples are there?",
+        "correct": true
+      },
+      {
+        "question": "What is 2 + 2?",
+        "correct": true
+      },
+      {
+        "question": "How many chicken are there?",
+        "correct": true
+      },
+      {
+        "question": "12 + _ = 15?",
+        "correct": true
+      }
+    ],
+    "durationSeconds": 12,
+    "rewardPoints": 4,
+    "attemptId": "c9846e98-b6ba-491a-a71d-14a9eccfefd5",
+    "childId": "Student02",
+    "activityId": "number-forest",
+    "score": 4,
+    "mistakes": 0,
+    "completionStatus": "completed",
+    "timestamp": 1798709568152,
+    "syncStatus": "synced",
+    "syncedAt": "2026-12-31T09:32:48.187Z"
+  },
+  {
+    "title": "Word Valley",
+    "subject": "Language",
+    "answers": [
+      {
+        "question": "Which letter starts the word Apple?",
+        "correct": true
+      },
+      {
+        "question": "Which word matches this animal?",
+        "correct": true
+      },
+      {
+        "question": "What comes after the letter H?",
+        "correct": true
+      },
+      {
+        "question": "What is the French word for 'Thank You' ?",
+        "correct": true
+      }
+    ],
+    "durationSeconds": 27,
+    "rewardPoints": 4,
+    "attemptId": "39fe7c6e-54c4-4d01-a4a7-bf29cc821d81",
+    "childId": "Student02",
+    "activityId": "word-valley",
+    "score": 4,
+    "mistakes": 0,
+    "completionStatus": "completed",
+    "timestamp": 1798709598443,
+    "syncStatus": "synced",
+    "syncedAt": "2026-12-31T09:33:18.475Z"
+  },
+  {
+    "title": "Puzzle Lake",
+    "subject": "Matching",
+    "answers": [
+      {
+        "question": "Find the matching panda.",
+        "correct": true
+      },
+      {
+        "question": "What comes next in the pattern?",
+        "correct": true
+      },
+      {
+        "question": "Which one is a lion?",
+        "correct": true
+      },
+      {
+        "question": "2, 4, 6, 8, _?",
+        "correct": true
+      }
+    ],
+    "durationSeconds": 15,
+    "rewardPoints": 4,
+    "attemptId": "6a675fb0-d56b-479b-9b3e-b3a70276dbe1",
+    "childId": "Student02",
+    "activityId": "puzzle-lake",
+    "score": 4,
+    "mistakes": 0,
+    "completionStatus": "completed",
+    "timestamp": 1798709617369,
+    "syncStatus": "synced",
+    "syncedAt": "2026-12-31T09:33:37.393Z"
+  },
+  {
+    "title": "Colour Garden",
+    "subject": "Shapes and Colours",
+    "answers": [
+      {
+        "question": "Find the circle.",
+        "correct": true
+      },
+      {
+        "question": "Which colour is yellow?",
+        "correct": true
+      },
+      {
+        "question": "Find the green square.",
+        "correct": true
+      },
+      {
+        "question": "Which shape is a triangle?",
+        "correct": true
+      }
+    ],
+    "durationSeconds": 12,
+    "rewardPoints": 4,
+    "attemptId": "3c422c82-6350-4d60-9d2e-b478acdca4e3",
+    "childId": "Student02",
+    "activityId": "colour-garden",
+    "score": 4,
+    "mistakes": 0,
+    "completionStatus": "completed",
+    "timestamp": 1798709632397,
+    "syncStatus": "synced",
+    "syncedAt": "2026-12-31T09:33:52.414Z"
+  },
+  {
+    "title": "Puzzle Lake",
+    "subject": "Matching",
+    "answers": [
+      {
+        "question": "Find the matching panda.",
+        "correct": true
+      },
+      {
+        "question": "What comes next in the pattern?",
+        "correct": true
+      },
+      {
+        "question": "Which one is a lion?",
+        "correct": true
+      },
+      {
+        "question": "2, 4, 6, 8, _?",
+        "correct": true
+      }
+    ],
+    "durationSeconds": 12,
+    "rewardPoints": 0,
+    "attemptId": "25f2be0d-9605-4b19-9ddf-e0a772ceec7c",
+    "childId": "Student02",
+    "activityId": "puzzle-lake",
+    "score": 4,
+    "mistakes": 0,
+    "completionStatus": "completed",
+    "timestamp": 1798709649140,
+    "syncStatus": "synced",
+    "syncedAt": "2026-12-31T09:34:09.160Z"
+  },
+  {
+    "title": "Number Forest",
+    "subject": "Mathematics",
+    "answers": [
+      {
+        "question": "How many apples are there?",
+        "correct": true
+      },
+      {
+        "question": "What is 2 + 2?",
+        "correct": true
+      },
+      {
+        "question": "How many chicken are there?",
+        "correct": false
+      },
+      {
+        "question": "12 + _ = 15?",
+        "correct": true
+      }
+    ],
+    "durationSeconds": 50,
+    "rewardPoints": 40,
+    "attemptId": "b8018c9b-dc4a-4fe1-9384-e8f77583d80e",
+    "childId": "Student01",
+    "activityId": "number-forest",
+    "score": 3,
+    "mistakes": 1,
+    "completionStatus": "completed",
+    "timestamp": 1798695859679,
+    "syncStatus": "synced",
+    "syncedAt": "2026-12-31T05:44:19.699Z"
+  },
+  {
+    "title": "Colour Garden",
+    "subject": "Shapes and Colours",
+    "answers": [
+      {
+        "question": "Find the circle.",
+        "correct": true
+      },
+      {
+        "question": "Which colour is yellow?",
+        "correct": true
+      },
+      {
+        "question": "Find the green square.",
+        "correct": true
+      },
+      {
+        "question": "Which shape is a triangle?",
+        "correct": true
+      }
+    ],
+    "durationSeconds": 34,
+    "rewardPoints": 30,
+    "attemptId": "4c626785-8b4a-4e68-8a8f-366d5d856815",
+    "childId": "Student01",
+    "activityId": "colour-garden",
+    "score": 4,
+    "mistakes": 0,
+    "completionStatus": "completed",
+    "timestamp": 1798695938346,
+    "syncStatus": "synced",
+    "syncedAt": "2026-12-31T05:45:38.360Z"
+  }
+]
