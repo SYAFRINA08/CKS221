@@ -492,3 +492,90 @@ body.high-contrast :is(.hero-content h1, .logo, .feedback-title, .section-title,
 body.calm-mode .star-overlay { display: none; }
 body.dark-theme .feedback-title, body.high-contrast .feedback-title { color: inherit; }
 body.high-contrast .feedback-icon { filter: none; }
+/* Dark Theme for game cards and buttons */
+body.dark-theme .activity-card,
+body.dark-theme .answer-button,
+body.dark-theme .star-box,
+body.dark-theme nav button,
+body.dark-theme .back-button,
+body.dark-theme .break-button,
+body.dark-theme .hint-button,
+body.dark-theme .continue-button,
+body.dark-theme .start-button {
+    background: #374d5e;
+    color: #ffffff;
+    border-color: #7996a7;
+    box-shadow: 0 4px #526d7c;
+}
+
+/* Dark Theme activity icons */
+body.dark-theme .activity-icon {
+    background: #263945;
+}
+
+/* Correct answer in Dark Theme */
+body.dark-theme .answer-button.correct {
+    background: #435f49;
+    color: #ffffff;
+    border-color: #75937a;
+    box-shadow: 0 4px #75937a;
+}
+
+/* Feedback text in Dark Theme */
+body.dark-theme .success-feedback {
+    color: #b8efa5;
+}
+
+body.dark-theme .try-feedback {
+    color: #b7e5ff;
+}
+
+body.dark-theme .hint-feedback {
+    color: #d9c5ff;
+}
+
+/* High Contrast for game cards and buttons */
+body.high-contrast .activity-card,
+body.high-contrast .answer-button,
+body.high-contrast .star-box,
+body.high-contrast nav button,
+body.high-contrast .back-button,
+body.high-contrast .break-button,
+body.high-contrast .hint-button,
+body.high-contrast .continue-button,
+body.high-contrast .start-button {
+    background: #000000;
+    color: #fff937;
+    border: 2px solid #fff937;
+    box-shadow: none;
+}
+
+body.high-contrast .activity-icon {
+    background: #000000;
+    border: 2px solid #fff937;
+}
+
+body.high-contrast .answer-button.correct {
+    background: #fff937;
+    color: #000000;
+    border-color: #fff937;
+}
+
+body.high-contrast .success-feedback,
+body.high-contrast .try-feedback,
+body.high-contrast .hint-feedback {
+    color: #fff937;
+}
+
+/* Prevent movement when Calm View is active */
+body.calm-mode .activity-card:hover,
+body.calm-mode button:active {
+    transform: none;
+}
+
+body.calm-mode *,
+body.calm-mode *::before,
+body.calm-mode *::after {
+    animation: none !important;
+    transition: none !important;
+}
