@@ -1,16 +1,20 @@
-
 const API_URL = "/api";
 
+const LESSON_CACHE = "ppdk-student-lessons-v1";
+
+let currentUser = null;
 let activities = [];
 let currentActivity = null;
 let currentQuestionIndex = 0;
-let stars = 0;
-let completedQuestions = new Set();
 
-// details of the current play, sent to the Progress Tracker at the end
+let feedbackController = null;
+
 let playStart = 0;
-let playStars = 0;
-let playAnswers = []; // first try on each question
+let playPoints = 0;
+let playAnswers = [];
+
+let attemptIndex = 0;
+let completionStarted = false;
 
 const activityContainer =
     document.getElementById("activityContainer");
@@ -18,28 +22,210 @@ const activityContainer =
 const questionContainer =
     document.getElementById("questionContainer");
 
-// Read the logged-in username from sessionStorage (set by login.js)
-const currentUser =
-    sessionStorage.getItem("currentUser") ||
-    localStorage.getItem("currentUser") ||
-    "guest";
 
-const progressKey = `sunnyTrailProgress_${currentUser}`;
+// ==============================
+// OFFLINE LESSON CACHE
+// ==============================
 
-// Load saved progress for THIS user only
-const savedProgress = JSON.parse(
-    localStorage.getItem(progressKey) || "{}"
-);
+function lessonCacheKey() {
 
-stars = savedProgress.stars || 0;
+    return "/offline-lessons/" +
+        encodeURIComponent(currentUser);
 
-completedQuestions = new Set(
-    savedProgress.completedQuestions || []
-);
+}
 
-// Load activities from backend
-async function loadActivities() {
+// Save lessons locally for the authenticated student
+async function saveCachedLessons(lessons) {
+
     try {
+
+        const cache = await caches.open(LESSON_CACHE);
+
+        await cache.put(
+            lessonCacheKey(),
+            new Response(JSON.stringify(lessons), {
+                headers: {
+                    "Content-Type": "application/json"
+                }
+            })
+        );
+
+    } catch (error) {
+
+        console.warn("Unable to cache lessons.", error);
+
+    }
+
+}
+
+// Retrieve previously downloaded lessons
+async function getCachedLessons() {
+
+    try {
+
+        const cache = await caches.open(LESSON_CACHE);
+
+        const response =
+            await cache.match(lessonCacheKey());
+
+        if (response) {
+
+            return await response.json();
+
+        }
+
+    } catch (error) {
+
+        console.warn("Unable to load cached lessons.");
+
+    }
+
+    return null;
+
+}
+
+
+// ==============================
+// LOAD LEARNING ACTIVITIES
+// ==============================
+
+async function loadTeacherLessons() {
+
+    let response;
+    let lessons;
+
+    try {
+
+        response = await fetch(
+            `${API_URL}/student/lessons`,
+            {
+                cache: "no-store"
+            }
+        );
+
+    } catch (error) {
+
+        // Network unavailable: use downloaded lessons
+        lessons = await getCachedLessons();
+
+        if (!lessons) {
+
+            throw new Error(
+                "No offline lessons are available."
+            );
+
+        }
+
+        console.log("Using offline lessons.");
+
+    }
+
+    if (response) {
+
+        // Do not bypass server authentication
+        if (
+            response.status === 401 ||
+            response.status === 403
+        ) {
+
+            redirectToLogin();
+
+            throw new Error("Access denied.");
+
+        }
+
+        if (!response.ok) {
+
+            throw new Error("Unable to load lessons.");
+
+        }
+
+        lessons = await response.json();
+
+        await saveCachedLessons(lessons);
+
+    }
+
+    if (!Array.isArray(lessons)) {
+
+        throw new Error("Invalid lesson data.");
+
+    }
+
+    const now = new Date();
+
+    const today = [
+        now.getFullYear(),
+        now.getMonth() + 1,
+        now.getDate()
+    ]
+        .map(n => String(n).padStart(2, "0"))
+        .join("-");
+
+    return lessons
+
+        .filter(lesson =>
+            lesson.date <= today &&
+            lesson.questions?.length
+        )
+
+        .map(lesson => ({
+
+            id: lesson.id,
+            title: lesson.title,
+            subject: lesson.subject,
+
+            icon:
+                lesson.image &&
+                !lesson.image.startsWith("data:")
+                    ? lesson.image
+                    : "📘",
+
+            picture:
+                lesson.image?.startsWith("data:image/")
+                    ? lesson.image
+                    : "",
+
+            color: lesson.color || "green",
+
+            description:
+                lesson.description ||
+                `${lesson.subject} lesson from your teacher`,
+
+            questions: lesson.questions.map(q => ({
+
+                id: q.id,
+
+                question:
+                    q.text || "Look at the picture.",
+
+                image: q.image || "",
+
+                options:
+                    q.answers.map(a => a.text),
+
+                correctAnswer:
+                    q.answers.find(a => a.correct)?.text,
+
+                feedback:
+                    q.feedback || "Well done!",
+
+                hint:
+                    q.hint || "Read the question again slowly."
+
+            }))
+
+        }));
+
+}
+
+
+async function loadActivities() {
+
+    if (!currentUser) return;
+
+    try {
+
         activities = await loadTeacherLessons();
 
         displayActivities();
@@ -47,98 +233,128 @@ async function loadActivities() {
         updateStars();
 
     } catch (error) {
+
         console.error(error);
 
         activityContainer.innerHTML = `
             <div class="error-message">
                 <h3>🌧️ Oops!</h3>
-                <p>We cannot load the activities right now.</p>
+                <p>Learning activities are unavailable.</p>
                 <button onclick="loadActivities()">
                     Try Again
                 </button>
             </div>
         `;
-    }
-}
 
-// The teacher's lesson list decides which games this student sees
-async function loadTeacherLessons() {
-    const response = await fetch(`${API_URL}/student/lessons`);
-
-    if (!response.ok) {
-        throw new Error("Unable to load activities.");
     }
 
-    const now = new Date();
-    const today = [now.getFullYear(), now.getMonth() + 1, now.getDate()]
-        .map(n => String(n).padStart(2, "0")).join("-");
-
-    return (await response.json())
-        .filter(lesson => lesson.date <= today && lesson.questions?.length)
-        .map(lesson => ({
-            id: lesson.id,
-            title: lesson.title,
-            subject: lesson.subject,
-            icon: lesson.image && !lesson.image.startsWith("data:") ? lesson.image : "📘",
-            picture: lesson.image?.startsWith("data:image/") ? lesson.image : "",
-            color: lesson.color || "green",
-            description: lesson.description || `${lesson.subject} lesson from your teacher`,
-            questions: lesson.questions.map(q => ({
-                id: q.id,
-                question: q.text || "Look at the picture.",
-                image: q.image || "",
-                options: q.answers.map(a => a.text),
-                correctAnswer: q.answers.find(a => a.correct)?.text,
-                feedback: q.feedback || "Well done!",
-                hint: q.hint || "Read the question again slowly."
-            }))
-        }));
 }
 
-// Teacher text is shown as text, never as HTML
-function escapeText(value) {
-    const box = document.createElement("div");
-    box.textContent = value;
-    return box.innerHTML;
+
+// ==============================
+// DISPLAY ACTIVITIES
+// ==============================
+
+function createTextElement(tag, text) {
+
+    const element = document.createElement(tag);
+
+    element.textContent = text;
+
+    return element;
+
 }
 
-// Display all activities
+
 function displayActivities() {
 
     activityContainer.innerHTML = "";
+
+    if (!activities.length) {
+
+        activityContainer.appendChild(
+            createTextElement(
+                "p",
+                "No learning activities available yet."
+            )
+        );
+
+        return;
+
+    }
 
     activities.forEach(activity => {
 
         const card = document.createElement("button");
 
-        card.className = `activity-card ${escapeText(activity.color)}`;
+        const allowedColors = [
+            "green", "blue", "purple", "yellow"
+        ];
 
-        card.innerHTML = `
-            <span class="activity-icon">
-                ${activity.picture
-                    ? `<img src="${activity.picture}" alt="" width="56">`
-                    : escapeText(activity.icon)}
-            </span>
+        const color = allowedColors.includes(activity.color)
+            ? activity.color
+            : "green";
 
-            <h3>${escapeText(activity.title)}</h3>
+        card.className = `activity-card ${color}`;
 
-            <p>${escapeText(activity.description)}</p>
+        const icon = document.createElement("span");
 
-            <span class="play-label">
-                Let's Play! →
-            </span>
-        `;
+        icon.className = "activity-icon";
+
+        if (activity.picture) {
+
+            const picture = document.createElement("img");
+
+            picture.src = activity.picture;
+            picture.alt = "";
+            picture.width = 56;
+
+            icon.appendChild(picture);
+
+        } else {
+
+            icon.textContent = activity.icon;
+
+        }
+
+        const title =
+            createTextElement("h3", activity.title);
+
+        const description =
+            createTextElement("p", activity.description);
+
+        const playLabel =
+            createTextElement("span", "Let's Play! →");
+
+        playLabel.className = "play-label";
+
+        card.append(
+            icon,
+            title,
+            description,
+            playLabel
+        );
 
         card.addEventListener("click", () => {
+
             startActivity(activity.id);
+
         });
 
         activityContainer.appendChild(card);
+
     });
+
 }
 
-// Start selected activity
+
+// ==============================
+// START ACTIVITY
+// ==============================
+
 function startActivity(activityID) {
+
+    if (!currentUser) return;
 
     currentActivity = activities.find(
         activity => activity.id === activityID
@@ -147,16 +363,24 @@ function startActivity(activityID) {
     if (!currentActivity) return;
 
     currentQuestionIndex = 0;
+
     playStart = Date.now();
-    playStars = 0;
+    playPoints = 0;
     playAnswers = [];
+
+    completionStarted = false;
 
     showScreen("gameScreen");
 
     displayQuestion();
+
 }
 
-// Display current question
+
+// ==============================
+// DISPLAY QUESTION
+// ==============================
+
 function displayQuestion() {
 
     const question =
@@ -164,83 +388,102 @@ function displayQuestion() {
 
     questionContainer.innerHTML = "";
 
-    const questionTitle = document.createElement("h2");
+    attemptIndex = 0;
 
-    questionTitle.textContent = question.question;
+    const progress = createTextElement(
+        "p",
+        `Question ${currentQuestionIndex + 1} of ${
+            currentActivity.questions.length
+        }`
+    );
+
+    const questionTitle = createTextElement(
+        "h2",
+        question.question
+    );
 
     const image = document.createElement("div");
 
     image.className = "question-image";
+
     if (question.image?.startsWith("data:image/")) {
+
         const picture = document.createElement("img");
+
         picture.src = question.image;
         picture.alt = "Question picture";
         picture.style.maxWidth = "240px";
-        image.append(picture);
+
+        image.appendChild(picture);
+
     } else {
+
         image.textContent = question.image;
+
     }
 
-    const instruction = document.createElement("p");
+    const instruction = createTextElement(
+        "p",
+        "Choose one answer."
+    );
 
-    instruction.textContent = "Choose one answer.";
-
-    const optionsContainer = document.createElement("div");
+    const optionsContainer =
+        document.createElement("div");
 
     optionsContainer.className = "answer-options";
 
     question.options.forEach(option => {
 
-        const button = document.createElement("button");
+        const button =
+            createTextElement("button", option);
 
         button.className = "answer-button";
-        button.textContent = option;
 
         button.addEventListener("click", () => {
+
             checkAnswer(option, button);
+
         });
 
         optionsContainer.appendChild(button);
+
     });
 
     const feedback = document.createElement("div");
 
     feedback.id = "feedback";
+
     feedback.setAttribute("role", "status");
     feedback.setAttribute("aria-live", "polite");
 
-    const hintButton = document.createElement("button");
+    // Connect feedback controller to the current question
+    feedbackController.mountEl = feedback;
 
-    hintButton.textContent = "💡 Show Hint";
+    const hintButton =
+        createTextElement("button", "💡 Show Hint");
+
     hintButton.className = "hint-button";
 
-    hintButton.addEventListener("click", () => {
-        showHint(question.hint);
-    });
+    hintButton.onclick = () => showHint(question.hint);
 
-    const readButton = document.createElement("button");
+    const readButton =
+        createTextElement("button", "🔊 Read Question");
 
-    readButton.textContent = "🔊 Read Question";
     readButton.className = "hint-button";
 
-    readButton.addEventListener("click", () => {
+    readButton.onclick = () => {
+
         readText(question.question);
-    });
 
-    const nextButton = document.createElement("button");
+    };
 
-    nextButton.textContent = "Continue →";
+    const nextButton =
+        createTextElement("button", "Continue →");
+
     nextButton.className = "continue-button";
     nextButton.hidden = true;
 
-    nextButton.addEventListener("click", nextQuestion);
-
-    const progress = document.createElement("p");
-
-    progress.textContent =
-        `Question ${currentQuestionIndex + 1} of ${
-            currentActivity.questions.length
-        }`;
+    nextButton.onclick = nextQuestion;
 
     questionContainer.append(
         progress,
@@ -253,76 +496,100 @@ function displayQuestion() {
         readButton,
         nextButton
     );
+
 }
 
-// Check answer
+
+// ==============================
+// CHECK ANSWER AND GIVE REWARDS
+// ==============================
+
 function checkAnswer(selectedAnswer, selectedButton) {
 
     const question =
         currentActivity.questions[currentQuestionIndex];
 
-    const feedback = document.getElementById("feedback");
+    const isCorrect =
+        selectedAnswer === question.correctAnswer;
 
-    const allButtons =
-        document.querySelectorAll(".answer-button");
-
+    // Record the first attempt for teacher analytics
     if (!playAnswers[currentQuestionIndex]) {
+
         playAnswers[currentQuestionIndex] = {
+
             question: question.question,
-            correct: selectedAnswer === question.correctAnswer
+            correct: isCorrect
+
         };
+
     }
 
-    if (selectedAnswer === question.correctAnswer) {
+    // Feedback and reward integration
+    const { result } =
+        feedbackController.handleAnswerResult({
 
-        const questionKey =
-            `${currentActivity.id}-${question.id}`;
+            childId: currentUser,
 
-        if (!completedQuestions.has(questionKey)) {
+            activityId: currentActivity.id,
 
-            completedQuestions.add(questionKey);
+            questionId: String(
+                question.id ?? currentQuestionIndex
+            ),
 
-            stars++;
-            playStars++;
+            isCorrect: isCorrect,
 
-            saveProgress();
-        }
+            attemptIndex: attemptIndex,
 
-        feedback.textContent =
-            `🌟 ${question.feedback}`;
+            praise: question.feedback
 
-        feedback.className = "success-feedback";
+        });
+
+    attemptIndex++;
+
+    if (isCorrect) {
+
+        playPoints += result.pointsAwarded || 0;
 
         selectedButton.classList.add("correct");
 
-        allButtons.forEach(button => {
-            button.disabled = true;
-        });
+        document.querySelectorAll(".answer-button")
+            .forEach(button => {
 
-        document.querySelector(".continue-button").hidden = false;
+                button.disabled = true;
 
-        updateStars();
+            });
 
-    } else {
+        document.querySelector(
+            ".continue-button"
+        ).hidden = false;
 
-        feedback.textContent =
-            "Good try! You can try again. 💚";
-
-        feedback.className = "try-feedback";
     }
+
+    updateStars();
+
 }
 
-// Display hint
+
+// ==============================
+// SHOW HINT
+// ==============================
+
 function showHint(hint) {
 
-    const feedback = document.getElementById("feedback");
+    const feedback =
+        document.getElementById("feedback");
 
     feedback.textContent = `💡 Hint: ${hint}`;
 
     feedback.className = "hint-feedback";
+
 }
 
-// Text to speech
+
+// ==============================
+// TEXT TO SPEECH
+// ==============================
+
 function readText(text) {
 
     if (!("speechSynthesis" in window)) return;
@@ -335,10 +602,88 @@ function readText(text) {
     speech.lang = "en-US";
 
     window.speechSynthesis.speak(speech);
+
 }
 
-// Move to next question
+
+// ==============================
+// SOUND CONTROL
+// ==============================
+
+function soundKey() {
+
+    return `ppdk-sound-${currentUser}`;
+
+}
+
+function loadSoundPreference() {
+
+    try {
+
+        feedbackController.audio.muted =
+            localStorage.getItem(soundKey()) === "off";
+
+    } catch (error) {
+
+        feedbackController.audio.muted = false;
+
+    }
+
+    updateSoundButton();
+
+}
+
+function toggleSound() {
+
+    if (!feedbackController) return;
+
+    feedbackController.audio.muted =
+        !feedbackController.audio.muted;
+
+    try {
+
+        localStorage.setItem(
+            soundKey(),
+            feedbackController.audio.muted ? "off" : "on"
+        );
+
+    } catch (error) {
+
+        console.warn("Unable to save sound preference.");
+
+    }
+
+    updateSoundButton();
+
+}
+
+function updateSoundButton() {
+
+    const button =
+        document.getElementById("soundButton");
+
+    if (!button) return;
+
+    const muted = feedbackController.audio.muted;
+
+    button.textContent =
+        muted ? "🔇 Sound Off" : "🔊 Sound On";
+
+    button.setAttribute(
+        "aria-pressed",
+        String(!muted)
+    );
+
+}
+
+
+// ==============================
+// NEXT QUESTION
+// ==============================
+
 function nextQuestion() {
+
+    if (completionStarted) return;
 
     currentQuestionIndex++;
 
@@ -352,90 +697,331 @@ function nextQuestion() {
     } else {
 
         showCompletion();
+
     }
+
 }
 
-// Activity completion
-function showCompletion() {
 
-    saveResult();
+// ==============================
+// ACTIVITY COMPLETION
+// ==============================
 
-    questionContainer.innerHTML = `
-        <div class="completion-box">
+async function showCompletion() {
 
-            <div class="completion-icon">🏆</div>
+    if (completionStarted) return;
 
-            <h2>Wonderful Work!</h2>
+    completionStarted = true;
 
-            <p>You completed ${escapeText(currentActivity.title)}!</p>
+    const ledger = feedbackController.service.ledger
+        .getUserLedger(currentUser);
 
-            <h3>⭐ ${stars} Stars</h3>
+    questionContainer.innerHTML = "";
 
-            <button onclick="showScreen('homeScreen')">
-                Back to Home
-            </button>
+    const box = document.createElement("div");
 
-        </div>
-    `;
-}
+    box.className = "completion-box";
 
-// Send this play to the Progress Tracker
-function saveResult() {
-    const score = playAnswers.filter(a => a.correct).length;
+    const icon =
+        createTextElement("div", "🏆");
 
-    ProgressTracker.recordResult({
-        childId: currentUser,
-        activityId: currentActivity.id,
-        title: currentActivity.title,
-        subject: currentActivity.subject,
-        score: score,
-        mistakes: playAnswers.length - score,
-        answers: playAnswers,
-        durationSeconds: Math.round((Date.now() - playStart) / 1000),
-        rewardPoints: playStars
-    });
-}
+    icon.className = "completion-icon";
 
-// Update stars
-function updateStars() {
-    document.getElementById("starCount").textContent = stars;
+    const title =
+        createTextElement("h2", "Wonderful Work!");
 
-    const rewardStars = document.getElementById("rewardStars");
-    if (rewardStars) {
-        rewardStars.textContent = stars;
-    }
-}
-
-//Save Progress
-function saveProgress() {
-    localStorage.setItem(
-        progressKey,
-        JSON.stringify({
-            stars: stars,
-            completedQuestions: [...completedQuestions]
-        })
+    const message = createTextElement(
+        "p",
+        `You completed ${currentActivity.title}!`
     );
+
+    const stars = createTextElement(
+        "h3",
+        `⭐ ${ledger.stars} Stars`
+    );
+
+    const savedMessage =
+        createTextElement("p", "Saving your progress...");
+
+    savedMessage.setAttribute("role", "status");
+
+    const homeButton =
+        createTextElement("button", "Back to Home");
+
+    homeButton.disabled = true;
+
+    homeButton.onclick = () => {
+
+        showScreen("homeScreen");
+
+    };
+
+    box.append(
+        icon,
+        title,
+        message,
+        stars,
+        savedMessage,
+        homeButton
+    );
+
+    questionContainer.appendChild(box);
+
+    const saved = await saveResult();
+
+    savedMessage.textContent = saved
+        ? "Your progress has been saved."
+        : "Unable to save progress on this device.";
+
+    homeButton.disabled = false;
+
 }
 
-// Navigation
-function showScreen(screenID) {
-    document.querySelectorAll(".screen").forEach(screen => {
-        screen.hidden = true;
+
+// ==============================
+// SAVE STUDENT PROGRESS
+// ==============================
+
+async function saveResult() {
+
+    const score =
+        playAnswers.filter(answer => answer.correct).length;
+
+    return ProgressTracker.recordResult({
+
+        childId: currentUser,
+
+        activityId: currentActivity.id,
+
+        title: currentActivity.title,
+
+        subject: currentActivity.subject,
+
+        score: score,
+
+        mistakes: playAnswers.length - score,
+
+        answers: playAnswers,
+
+        durationSeconds: Math.round(
+            (Date.now() - playStart) / 1000
+        ),
+
+        rewardPoints: playPoints
+
     });
 
-    document.getElementById(screenID).hidden = false;
+}
+
+
+// ==============================
+// KEEP PREVIOUSLY EARNED REWARDS
+// ==============================
+
+function migratePreviousRewards() {
+
+    try {
+
+        const previous = JSON.parse(
+            localStorage.getItem(
+                `sunnyTrailProgress_${currentUser}`
+            ) || "{}"
+        );
+
+        const ledger = feedbackController.service.ledger;
+
+        for (const rewardId of previous.completedQuestions || []) {
+
+            ledger.recordReward({
+
+                childId: currentUser,
+                activityId: "previous-activity",
+                rewardId: rewardId,
+                deltaPoints: 10,
+                stars: 1
+
+            });
+
+        }
+
+        const userLedger = ledger.getUserLedger(currentUser);
+
+        const milestones = MilestoneGenerator.evaluateMilestones(
+
+            userLedger.points,
+
+            userLedger.milestones.map(m => m.id)
+
+        );
+
+        ledger.unlockMilestones(
+            currentUser,
+            milestones
+        );
+
+    } catch (error) {
+
+        console.warn("Unable to migrate previous rewards.");
+
+    }
+
+}
+
+
+// ==============================
+// UPDATE REWARDS SCREEN
+// ==============================
+
+function updateStars() {
+
+    if (!feedbackController) return;
+
+    const ledger = feedbackController.service.ledger
+        .getUserLedger(currentUser);
+
+    document.getElementById("starCount")
+        .textContent = ledger.stars;
+
+    document.getElementById("rewardStars")
+        .textContent = ledger.stars;
+
+    document.getElementById("rewardPoints")
+        .textContent = ledger.points;
+
+    const milestoneList =
+        document.getElementById("rewardMilestones");
+
+    milestoneList.innerHTML = "";
+
+    ledger.milestones.forEach(milestone => {
+
+        const item = createTextElement(
+            "li",
+            `🏆 ${milestone.label}`
+        );
+
+        milestoneList.appendChild(item);
+
+    });
+
+}
+
+
+// ==============================
+// SCREEN NAVIGATION
+// ==============================
+
+function showScreen(screenID) {
+
+    if (!currentUser) return;
+
+    const target = document.getElementById(screenID);
+
+    if (!target) return;
+
+    document.querySelectorAll(".screen")
+        .forEach(screen => {
+
+            screen.hidden = true;
+
+        });
+
+    target.hidden = false;
 
     if (screenID === "rewardsScreen") {
+
         updateStars();
+
     }
 
     window.scrollTo(0, 0);
+
 }
 
-// Load activities when page opens
-document.addEventListener("DOMContentLoaded", () => {
 
-    loadActivities();
+// ==============================
+// GAME INITIALIZATION
+// ==============================
 
-    showScreen("homeScreen");
+document.addEventListener("DOMContentLoaded", async () => {
+
+    // Verify role before loading the game
+    if (!(await requireRole("Student"))) {
+
+        return;
+
+    }
+
+    currentUser = sessionStorage.getItem("currentUser");
+
+    if (!currentUser) {
+
+        redirectToLogin();
+
+        return;
+
+    }
+
+    // Connect Feedback & Reward module
+    feedbackController = new FeedbackRewardController();
+
+    migratePreviousRewards();
+
+    loadSoundPreference();
+
+    // Preload audio assets
+    feedbackController.preloadAssets([
+
+        {
+            key: "success",
+            url: "../feedback_reward/assets/success.wav"
+        },
+
+        {
+            key: "nudge",
+            url: "../feedback_reward/assets/nudge.wav"
+        }
+
+    ]).catch(error => console.warn(error));
+
+    document.body.hidden = false;
+
+    updateStars();
+
+    // Open the correct screen
+    if (window.location.hash === "#rewards") {
+
+        showScreen("rewardsScreen");
+
+    } else {
+
+        showScreen("homeScreen");
+
+    }
+
+    await loadActivities();
+
+    ProgressTracker.syncToCloud();
+
+});
+
+// When connectivity returns, verify the account again
+window.addEventListener("online", async () => {
+
+    if (!currentUser) return;
+
+    if (!(await requireRole("Student"))) {
+
+        return;
+
+    }
+
+    if (
+        sessionStorage.getItem("currentUser") !== currentUser
+    ) {
+
+        window.location.reload();
+
+    }
+
 });

@@ -2,7 +2,7 @@
 // The newest file from the server is always used first; the saved copy is
 // only used when the server cannot be reached.
 // Student data (/api) and the Teacher Dashboard are never saved here.
-const CACHE = "ppdk-pages-v1";
+const CACHE = "ppdk-pages-v2";
 const HOME = "/MODULES/user_access/index.html";
 
 // Add a line here when a new student page, script or picture is added.
@@ -61,11 +61,28 @@ self.addEventListener("install", event => {
 });
 
 self.addEventListener("activate", event => {
-  event.waitUntil(
-    caches.keys()
-      .then(names => Promise.all(names.filter(n => n !== CACHE).map(n => caches.delete(n))))
-      .then(() => self.clients.claim())
-  );
+
+    event.waitUntil(
+
+        caches.keys()
+
+            .then(names => Promise.all(
+
+                names
+
+                    .filter(name =>
+                        name.startsWith("ppdk-pages-") &&
+                        name !== CACHE
+                    )
+
+                    .map(name => caches.delete(name))
+
+            ))
+
+            .then(() => self.clients.claim())
+
+    );
+
 });
 
 self.addEventListener("fetch", event => {
