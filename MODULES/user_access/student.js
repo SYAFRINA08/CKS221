@@ -46,10 +46,9 @@ function openLearning() {
 function openRewards() {
 
     window.location.href =
-        "../game_engine/index.html#rewards";
+        "../feedback_reward/rewards.html";
 
 }
-
 // Logout
 async function logout() {
 

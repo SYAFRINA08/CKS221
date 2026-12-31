@@ -493,5 +493,302 @@
     "timestamp": 1798726108069,
     "syncStatus": "synced",
     "syncedAt": "2026-12-31T14:08:28.079Z"
+  },
+  {
+    "title": "Number Forest (4–6)",
+    "subject": "Mathematics",
+    "answers": [
+      {
+        "question": "How many apples are there?",
+        "correct": true
+      },
+      {
+        "question": "What is 2 + 2?",
+        "correct": true
+      },
+      {
+        "question": "How many chicks are there?",
+        "correct": true
+      },
+      {
+        "question": "Which number comes after 5?",
+        "correct": true
+      }
+    ],
+    "durationSeconds": 13,
+    "rewardPoints": 40,
+    "attemptId": "63b45632-b0dd-4ba9-84f9-4238e1021663",
+    "childId": "Student02",
+    "activityId": "number-forest-4-6",
+    "score": 4,
+    "mistakes": 0,
+    "completionStatus": "completed",
+    "timestamp": 1798728358732,
+    "syncStatus": "synced",
+    "syncedAt": "2026-12-31T14:45:58.752Z"
+  },
+  {
+    "title": "Word Valley (4–6)",
+    "subject": "Language",
+    "answers": [
+      {
+        "question": "Which letter starts the word Apple?",
+        "correct": true
+      },
+      {
+        "question": "Which word matches this animal?",
+        "correct": true
+      },
+      {
+        "question": "What comes after the letter H?",
+        "correct": true
+      },
+      {
+        "question": "Which word rhymes with 'Sun'?",
+        "correct": true
+      }
+    ],
+    "durationSeconds": 15,
+    "rewardPoints": 40,
+    "attemptId": "7458030e-e578-413b-9326-b6b146b1f01a",
+    "childId": "Student02",
+    "activityId": "word-valley-4-6",
+    "score": 4,
+    "mistakes": 0,
+    "completionStatus": "completed",
+    "timestamp": 1798728382780,
+    "syncStatus": "synced",
+    "syncedAt": "2026-12-31T14:46:22.788Z"
+  },
+  {
+    "title": "Puzzle Lake (4–6)",
+    "subject": "Matching",
+    "answers": [
+      {
+        "question": "Find the matching panda.",
+        "correct": true
+      },
+      {
+        "question": "What comes next in the pattern?",
+        "correct": true
+      },
+      {
+        "question": "Which one is a lion?",
+        "correct": true
+      },
+      {
+        "question": "Which animal lives in the water?",
+        "correct": true
+      }
+    ],
+    "durationSeconds": 15,
+    "rewardPoints": 40,
+    "attemptId": "8f17d537-47a5-49a8-9cf2-a0119e5f037b",
+    "childId": "Student02",
+    "activityId": "puzzle-lake-4-6",
+    "score": 4,
+    "mistakes": 0,
+    "completionStatus": "completed",
+    "timestamp": 1798728400259,
+    "syncStatus": "synced",
+    "syncedAt": "2026-12-31T14:46:40.278Z"
+  },
+  {
+    "title": "Colour Garden (4–6)",
+    "subject": "Shapes and Colours",
+    "answers": [
+      {
+        "question": "Find the circle.",
+        "correct": true
+      },
+      {
+        "question": "Which colour is yellow?",
+        "correct": true
+      },
+      {
+        "question": "Find the green square.",
+        "correct": true
+      },
+      {
+        "question": "Which shape is a triangle?",
+        "correct": true
+      }
+    ],
+    "durationSeconds": 13,
+    "rewardPoints": 40,
+    "attemptId": "83dc12da-1e5d-45d9-9f22-e5f7c659c94a",
+    "childId": "Student02",
+    "activityId": "colour-garden-4-6",
+    "score": 4,
+    "mistakes": 0,
+    "completionStatus": "completed",
+    "timestamp": 1798728416467,
+    "syncStatus": "synced",
+    "syncedAt": "2026-12-31T14:46:56.481Z"
+  },
+  {
+    "title": "Number Forest (7–9)",
+    "subject": "Mathematics",
+    "answers": [
+      {
+        "question": "What is 7 + 8?",
+        "correct": true
+      },
+      {
+        "question": "What is 4 × 6?",
+        "correct": true
+      },
+      {
+        "question": "A square has sides of 4 cm. What is its perimeter?",
+        "correct": true
+      },
+      {
+        "question": "12 + _ = 15?",
+        "correct": true
+      }
+    ],
+    "durationSeconds": 31,
+    "rewardPoints": 40,
+    "attemptId": "fce8d349-0498-49b5-b4a1-5f528906120d",
+    "childId": "Student02",
+    "activityId": "number-forest-7-9",
+    "score": 4,
+    "mistakes": 0,
+    "completionStatus": "completed",
+    "timestamp": 1798728454478,
+    "syncStatus": "synced",
+    "syncedAt": "2026-12-31T14:47:34.486Z"
+  },
+  {
+    "title": "Word Valley (7–9)",
+    "subject": "Language",
+    "answers": [
+      {
+        "question": "Which word is the opposite of 'brave'?",
+        "correct": true
+      },
+      {
+        "question": "Choose the correct spelling:",
+        "correct": true
+      },
+      {
+        "question": "Which word is a noun (a person, place, or thing)?",
+        "correct": true
+      },
+      {
+        "question": "What is the French word for 'Thank You'?",
+        "correct": true
+      }
+    ],
+    "durationSeconds": 27,
+    "rewardPoints": 40,
+    "attemptId": "6da7bd0b-724f-4a77-a8e1-1e87fdf0503a",
+    "childId": "Student02",
+    "activityId": "word-valley-7-9",
+    "score": 4,
+    "mistakes": 0,
+    "completionStatus": "completed",
+    "timestamp": 1798728486363,
+    "syncStatus": "synced",
+    "syncedAt": "2026-12-31T14:48:06.372Z"
+  },
+  {
+    "title": "Puzzle Lake (7–9)",
+    "subject": "Matching",
+    "answers": [
+      {
+        "question": "Complete the sequence: 2, 4, 6, 8, _?",
+        "correct": true
+      },
+      {
+        "question": "Which item does NOT belong in this group?",
+        "correct": true
+      },
+      {
+        "question": "Match the tool to the job: A doctor uses a ___.",
+        "correct": true
+      },
+      {
+        "question": "What comes next in the pattern: 🔺 🔺 🔵 🔺 🔺 🔵 🔺 🔺 _?",
+        "correct": true
+      }
+    ],
+    "durationSeconds": 28,
+    "rewardPoints": 40,
+    "attemptId": "488fe240-deed-4635-af52-38236f6f41c7",
+    "childId": "Student02",
+    "activityId": "puzzle-lake-7-9",
+    "score": 4,
+    "mistakes": 0,
+    "completionStatus": "completed",
+    "timestamp": 1798728518267,
+    "syncStatus": "synced",
+    "syncedAt": "2026-12-31T14:48:38.276Z"
+  },
+  {
+    "title": "Colour Garden (7–9)",
+    "subject": "Shapes and Colours",
+    "answers": [
+      {
+        "question": "What colour do you get when you mix Blue and Yellow?",
+        "correct": true
+      },
+      {
+        "question": "How many sides does a pentagon have?",
+        "correct": true
+      },
+      {
+        "question": "What colour do you get when you mix Red and Yellow?",
+        "correct": true
+      },
+      {
+        "question": "How many sides does a hexagon have?",
+        "correct": true
+      }
+    ],
+    "durationSeconds": 19,
+    "rewardPoints": 40,
+    "attemptId": "fbee03f9-5262-450a-b8ee-c59f54b622b8",
+    "childId": "Student02",
+    "activityId": "colour-garden-7-9",
+    "score": 4,
+    "mistakes": 0,
+    "completionStatus": "completed",
+    "timestamp": 1798728541041,
+    "syncStatus": "synced",
+    "syncedAt": "2026-12-31T14:49:01.054Z"
+  },
+  {
+    "title": "Number Forest (10–12)",
+    "subject": "Mathematics",
+    "answers": [
+      {
+        "question": "If 3 notebooks cost RM 12, how much do 5 notebooks cost?",
+        "correct": true
+      },
+      {
+        "question": "What is 25% of 80?",
+        "correct": true
+      },
+      {
+        "question": "What is 3/4 + 1/4?",
+        "correct": true
+      },
+      {
+        "question": "Solve: 144 ÷ 12 = ?",
+        "correct": true
+      }
+    ],
+    "durationSeconds": 49,
+    "rewardPoints": 40,
+    "attemptId": "59ffefdf-b449-4ede-bc60-1d39de6d17f2",
+    "childId": "Student02",
+    "activityId": "number-forest-10-12",
+    "score": 4,
+    "mistakes": 0,
+    "completionStatus": "completed",
+    "timestamp": 1798728598506,
+    "syncStatus": "synced",
+    "syncedAt": "2026-12-31T14:49:58.514Z"
   }
 ]

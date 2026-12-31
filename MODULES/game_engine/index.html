@@ -8,7 +8,7 @@
     <meta name="viewport"
           content="width=device-width, initial-scale=1.0">
 
-    <title>Sunny Trail - Learning Adventure</title>
+    <title>PPDK Learning System - Learning Adventure</title>
 
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="../user_access/accessibility.css">
@@ -34,9 +34,9 @@
                 🗺️ Adventure
             </button>
 
-            <button onclick="showScreen('rewardsScreen')">
-                🏆 Rewards
-            </button>
+            <button onclick="window.location.href='../feedback_reward/rewards.html?from=adventure'">
+    🏆 Rewards
+</button>
             <button type="button"
         id="soundButton"
         onclick="toggleSound()"
@@ -235,7 +235,7 @@
 <script src="../feedback_reward_service/feedbackRewardService.js"></script>
 <script src="../feedback_reward/latencyMonitor.js"></script>
 <script src="../feedback_reward/audioPlayer.js"></script>
+<script src="../feedback_reward/backgroundMusic.js"></script>
 <script src="../feedback_reward/index.js"></script>
-<script src="activityController.js"></script>
-</body>
+<script src="activityController.js"></script></body>
 </html>
