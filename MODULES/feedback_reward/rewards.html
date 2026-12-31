@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -478,9 +477,10 @@ body.high-contrast .milestone-icon {
       <div class="logo">🌟 My Learning Journey</div>
 
       <a class="back-button"
-         href="../user_access/student_role.html">
-        Back to Home
-      </a>
+   id="back-button"
+   href="../user_access/student_role.html">
+  Back to Home
+</a>
     </header>
 
     <section class="hero">
@@ -535,6 +535,16 @@ body.high-contrast .milestone-icon {
 <script src="../feedback_reward_service/milestoneGenerator.js"></script>
 
 <script>
+const fromPage = new URLSearchParams(
+  window.location.search
+).get("from");
+
+if (fromPage === "adventure") {
+  const backButton = document.getElementById("back-button");
+
+  backButton.href = "../game_engine/index.html";
+  backButton.textContent = "Back to Adventure";
+}
   async function loadRewards() {
     const authorised = await requireRole("Student");
 
