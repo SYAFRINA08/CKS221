@@ -302,13 +302,13 @@ const TeacherService = (() => {
   // Overall page: one CSV line per student, in leaderboard order
   function leaderboardCsvRows(quizTitle, board) {
     return [
-      ["Student", "Quiz", "Activities done", "Stars", "Accuracy (%)"],
-      ...board.map(s => [s.name, quizTitle || "All quizzes", s.attempts, s.stars, s.attempts ? s.accuracy : ""])
+      ["Student", "Quiz", "Activities done", "Correct answers (first try)", "Accuracy (%)"],
+      ...board.map(s => [s.name, quizTitle || "All quizzes", s.attempts, s.correct, s.attempts ? s.accuracy : ""])
     ];
   }
 
-  // Total score per child, for all quizzes or one quiz
-  function topStars(attempts, quizTitle = "") {
+  // Questions right on the first try per child, for all quizzes or one quiz
+  function topScores(attempts, quizTitle = "") {
     const totals = new Map();
     attempts
       .filter(a => !quizTitle || (a.title || a.activityId) === quizTitle)
@@ -388,7 +388,7 @@ const TeacherService = (() => {
     answersCsvRows,
     questionCsvRows,
     leaderboardCsvRows,
-    topStars,
+    topScores,
     isoDate,
     classSubjectAverages,
     classQuizAverages,
