@@ -122,6 +122,25 @@ window.FeedbackRewardController = class FeedbackRewardController {
           transform: translateY(-75px) scale(1.4) rotate(30deg);
         }
       }
+/* Calm Mode */
+body.calm-mode .feedback-banner {
+  animation: none;
+}
+
+body.calm-mode .star-overlay {
+  display: none;
+}
+
+/* Device reduced-motion preference */
+@media (prefers-reduced-motion: reduce) {
+  .feedback-banner {
+    animation: none;
+  }
+
+  .star-overlay {
+    display: none;
+  }
+}
     `;
 
     document.head.appendChild(style);
@@ -182,7 +201,7 @@ icon.textContent = isReward ? "🌟" : isAlreadyRewarded ? "⭐" : "💚";
     const title = document.createElement("div");
     title.className = "feedback-title";
     title.textContent = isReward
-  ? "Wonderful Job!"
+  ? "You Earned a Star!"
   : isAlreadyRewarded
     ? "Correct!"
     : "Keep Trying!";
@@ -191,13 +210,16 @@ icon.textContent = isReward ? "🌟" : isAlreadyRewarded ? "⭐" : "💚";
     message.className = "feedback-message";
     message.textContent = result.message;
 
-    banner.append(icon, title, message);
+banner.append(icon, title);
 
+if (!isReward && !isAlreadyRewarded) {
+  banner.appendChild(message);
+}
     if (isReward) {
       const points = document.createElement("div");
       points.className = "feedback-points";
-      points.textContent =
-        `+${result.pointsAwarded} points | ⭐ ${result.totalStars} stars`;
+ points.textContent =
+  `+${result.pointsAwarded} points | ⭐ ${result.totalStars} ${result.totalStars === 1 ? "star" : "stars"}`;
 
       banner.appendChild(points);
 

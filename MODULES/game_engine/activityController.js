@@ -21,6 +21,23 @@ const activityContainer =
 
 const questionContainer =
     document.getElementById("questionContainer");
+// Initialise Feedback & Reward Module
+const rewardFeedbackContainer = document.createElement("div");
+rewardFeedbackContainer.id = "rewardFeedbackContainer";
+
+const rewardController = new window.FeedbackRewardController({
+    mountEl: rewardFeedbackContainer
+});
+rewardController.preloadAssets([
+    {
+        key: "success",
+        url: "../feedback_reward/assets/success.wav"
+    },
+    {
+        key: "nudge",
+        url: "../feedback_reward/assets/nudge.wav"
+    }
+]);
 
 
 // ==============================
@@ -408,6 +425,7 @@ function displayQuestion() {
         currentActivity.questions[currentQuestionIndex];
 
     questionContainer.innerHTML = "";
+rewardFeedbackContainer.replaceChildren();
 
     attemptIndex = 0;
 
