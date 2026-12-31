@@ -927,7 +927,13 @@ function showScreen(screenID) {
         });
 
     target.hidden = false;
-
+        window.history.replaceState(
+    null,
+    "",
+    window.location.pathname +
+    window.location.search +
+    (screenID === "rewardsScreen" ? "#rewards" : "")
+);
     if (screenID === "rewardsScreen") {
 
         updateStars();
