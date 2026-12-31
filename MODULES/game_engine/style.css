@@ -579,3 +579,89 @@ body.calm-mode *::after {
     animation: none !important;
     transition: none !important;
 }
+/* Keep Calm View independent of the colour theme */
+body.calm-mode .activity-card:hover,
+body.calm-mode button:active {
+    transform: none;
+}
+
+/* Calm View and Dark Theme */
+body.dark-theme.calm-mode .activity-card,
+body.dark-theme.calm-mode .answer-button {
+    background: #374d5e;
+    color: #ffffff;
+    border-color: #7996a7;
+    box-shadow: none;
+}
+
+body.dark-theme.calm-mode .question-image,
+body.dark-theme.calm-mode .activity-icon,
+body.dark-theme.calm-mode .hero {
+    background: #263945;
+    color: #f0f6fa;
+}
+
+body.dark-theme.calm-mode .answer-button.correct {
+    background: #435f49;
+    color: #ffffff;
+    border-color: #75937a;
+}
+
+/* Calm View and High Contrast */
+body.high-contrast.calm-mode .activity-card,
+body.high-contrast.calm-mode .answer-button,
+body.high-contrast.calm-mode .activity-icon,
+body.high-contrast.calm-mode .question-image {
+    background: #000000;
+    color: #fff937;
+    border-color: #fff937;
+    box-shadow: none;
+}
+
+body.high-contrast.calm-mode .answer-button.correct {
+    background: #fff937;
+    color: #000000;
+}
+
+/* Prevent light hover colours in Dark Theme */
+body.dark-theme button:hover:not(:disabled) {
+    background-color: #435f70;
+    color: #ffffff;
+}
+
+/* Prevent light hover colours in High Contrast */
+body.high-contrast button:hover:not(:disabled) {
+    background-color: #000000;
+    color: #fff937;
+}
+
+/* Visible keyboard focus */
+body.dark-theme button:focus-visible,
+body.high-contrast button:focus-visible {
+    outline: 3px solid #ffffff;
+    outline-offset: 4px;
+}
+
+/* Feedback accessibility */
+body.dark-theme .feedback-banner,
+body.dark-theme .milestone-message {
+    background: #263945;
+    color: #f0f6fa;
+    border-color: #7996a7;
+}
+
+body.high-contrast .feedback-banner,
+body.high-contrast .milestone-message {
+    background: #000000;
+    color: #fff937;
+    border-color: #fff937;
+}
+
+/* Reduce sensory stimulation */
+body.calm-mode *,
+body.calm-mode *::before,
+body.calm-mode *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+}

@@ -12,10 +12,11 @@
 
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="../user_access/accessibility.css">
-    <link rel="manifest" href="/manifest.webmanifest">
+    <link rel="manifest" href="/MODULES/pwa/manifest.json">
+<script src="/MODULES/pwa/register.js" defer></script>
 </head>
 
-<body>
+<body hidden>
 
     <!-- Navigation -->
     <header class="navbar">
@@ -36,6 +37,12 @@
             <button onclick="showScreen('rewardsScreen')">
                 🏆 Rewards
             </button>
+            <button type="button"
+        id="soundButton"
+        onclick="toggleSound()"
+        aria-pressed="true">
+    🔊 Sound On
+</button>
         </nav>
 
         <div class="star-box">

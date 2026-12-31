@@ -78,7 +78,14 @@ function requireRole(role) {
         next();
     };
 }
+// Prevent browser caching of private API responses
+app.use("/api", function(req, res, next) {
 
+    res.set("Cache-Control", "no-store");
+
+    next();
+
+});
 
 // Connect Game Engine module
 app.use("/api/activities", requireRole("Student"));
