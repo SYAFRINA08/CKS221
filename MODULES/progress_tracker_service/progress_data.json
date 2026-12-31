@@ -130,5 +130,71 @@
     "timestamp": 1798610900508,
     "syncStatus": "synced",
     "syncedAt": "2026-12-30T06:08:20.516Z"
+  },
+  {
+    "title": "Number Forest",
+    "subject": "Mathematics",
+    "answers": [
+      {
+        "question": "How many apples are there?",
+        "correct": true
+      },
+      {
+        "question": "What is 2 + 2?",
+        "correct": true
+      },
+      {
+        "question": "How many chicken are there?",
+        "correct": false
+      },
+      {
+        "question": "12 + _ = 15?",
+        "correct": true
+      }
+    ],
+    "durationSeconds": 50,
+    "rewardPoints": 40,
+    "attemptId": "b8018c9b-dc4a-4fe1-9384-e8f77583d80e",
+    "childId": "Student01",
+    "activityId": "number-forest",
+    "score": 3,
+    "mistakes": 1,
+    "completionStatus": "completed",
+    "timestamp": 1798695859679,
+    "syncStatus": "synced",
+    "syncedAt": "2026-12-31T05:44:19.699Z"
+  },
+  {
+    "title": "Colour Garden",
+    "subject": "Shapes and Colours",
+    "answers": [
+      {
+        "question": "Find the circle.",
+        "correct": true
+      },
+      {
+        "question": "Which colour is yellow?",
+        "correct": true
+      },
+      {
+        "question": "Find the green square.",
+        "correct": true
+      },
+      {
+        "question": "Which shape is a triangle?",
+        "correct": true
+      }
+    ],
+    "durationSeconds": 34,
+    "rewardPoints": 30,
+    "attemptId": "4c626785-8b4a-4e68-8a8f-366d5d856815",
+    "childId": "Student01",
+    "activityId": "colour-garden",
+    "score": 4,
+    "mistakes": 0,
+    "completionStatus": "completed",
+    "timestamp": 1798695938346,
+    "syncStatus": "synced",
+    "syncedAt": "2026-12-31T05:45:38.360Z"
   }
 ]
