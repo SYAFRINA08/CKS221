@@ -1,27 +1,75 @@
-// Verify user role through server session
+// Clear authentication information
+function clearUserSession() {
+
+    const keys = [
+        "currentUser",
+        "currentRole",
+        "currentName",
+        "currentImage",
+        "selectedRole",
+        "verifiedStudent"
+    ];
+
+    keys.forEach(key => sessionStorage.removeItem(key));
+
+}
+
+// Return to role selection
+function redirectToLogin() {
+
+    clearUserSession();
+
+    window.location.replace(
+        "/MODULES/user_access/user_access.html"
+    );
+
+}
+
+// Verify user role using server session
 async function requireRole(requiredRole) {
 
-    let user = null;
+    let response;
 
     try {
 
-        const response = await fetch("/api/profile", {
+        response = await fetch("/api/profile", {
             cache: "no-store"
         });
 
-        if (response.ok) {
+    } catch (error) {
 
-            user = await response.json();
+        // Offline access is only for previously
+        // verified students in the same browser tab
+        const currentUser =
+            sessionStorage.getItem("currentUser");
+
+        const verifiedStudent =
+            sessionStorage.getItem("verifiedStudent");
+
+        if (
+            requiredRole === "Student" &&
+            sessionStorage.getItem("currentRole") === "Student" &&
+            currentUser &&
+            verifiedStudent === currentUser
+        ) {
+
+            return true;
 
         }
 
-    } catch (error) {
+        redirectToLogin();
 
-        console.log("Unable to verify user access.");
+        return false;
 
-        // No connection: someone already logged in on this page may go on
-        // with the saved copy. The server still checks every request.
-        if (sessionStorage.getItem("currentRole") === requiredRole) {
+    }
+
+    if (response.ok) {
+
+        const user = await response.json();
+
+        if (user.role === requiredRole) {
+
+            rememberUser(user);
 
             return true;
 
@@ -29,29 +77,13 @@ async function requireRole(requiredRole) {
 
     }
 
-    if (user && user.role === requiredRole) {
+    redirectToLogin();
 
-        rememberUser(user);
-
-        return true;
-
-    }
-
-    sessionStorage.removeItem("currentUser");
-    sessionStorage.removeItem("currentRole");
-    sessionStorage.removeItem("currentName");
-    sessionStorage.removeItem("currentImage");
-
-    window.location.replace(
-        "/MODULES/user_access/user_access.html"
-    );
-
-    return null;
+    return false;
 
 }
 
-// A new tab has an empty sessionStorage, so fill it from the server's session.
-// Without this, results would be saved under "guest".
+// Store verified user information
 function rememberUser(user) {
 
     const changed =
@@ -62,12 +94,33 @@ function rememberUser(user) {
 
     if (user.role === "Student") {
 
-        sessionStorage.setItem("currentName", user.displayName);
-        sessionStorage.setItem("currentImage", user.image);
+        sessionStorage.setItem(
+            "currentName",
+            user.displayName || "Student"
+        );
+
+        sessionStorage.setItem(
+            "currentImage",
+            user.image || ""
+        );
+
+        sessionStorage.setItem(
+            "verifiedStudent",
+            user.userName
+        );
+
+    } else {
+
+        sessionStorage.removeItem("currentName");
+        sessionStorage.removeItem("currentImage");
+        sessionStorage.removeItem("verifiedStudent");
 
     }
 
-    if (changed && typeof loadPreferences === "function") {
+    if (
+        changed &&
+        typeof loadPreferences === "function"
+    ) {
 
         loadPreferences();
 
@@ -75,7 +128,7 @@ function rememberUser(user) {
 
 }
 
-// The Back button can show a saved page after logout, so check again
+// Recheck saved pages opened using the Back button
 window.addEventListener("pageshow", function(event) {
 
     if (event.persisted) {

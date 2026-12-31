@@ -1,4 +1,4 @@
-// Check student access, then show the student's details
+// Load authenticated student profile
 async function showStudent() {
 
     if (!(await requireRole("Student"))) {
@@ -7,13 +7,18 @@ async function showStudent() {
 
     }
 
-    document.getElementById("student-greeting").textContent =
-        "Hello, " + (sessionStorage.getItem("currentName") || "Student") + "!";
+    const currentName =
+        sessionStorage.getItem("currentName");
+
+    const currentImage =
+        sessionStorage.getItem("currentImage");
+
+    document.getElementById("student-greeting")
+        .textContent =
+        "Hello, " + (currentName || "Student") + "!";
 
     const profileImage =
         document.getElementById("student-profile-image");
-
-    const currentImage = sessionStorage.getItem("currentImage");
 
     if (currentImage) {
 
@@ -40,19 +45,17 @@ function openLearning() {
 // Open rewards
 function openRewards() {
 
-    window.location.href = "../game_engine/index.html#rewards";
+    window.location.href =
+        "../feedback_reward/rewards.html";
 
 }
-
 // Logout
 async function logout() {
 
     try {
 
         const response = await fetch("/api/logout", {
-
             method: "POST"
-
         });
 
         if (!response.ok) {
@@ -77,12 +80,8 @@ async function logout() {
 
     }
 
-    // Remove session information
-    sessionStorage.removeItem("currentUser");
-    sessionStorage.removeItem("currentRole");
-    sessionStorage.removeItem("currentName");
-    sessionStorage.removeItem("currentImage");
-    sessionStorage.removeItem("selectedRole");
+    // Clear authentication information
+    clearUserSession();
 
     window.location.replace("user_access.html");
 

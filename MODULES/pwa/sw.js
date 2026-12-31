@@ -2,7 +2,7 @@
 // The newest file from the server is always used first; the saved copy is
 // only used when the server cannot be reached.
 // Student data (/api) and the Teacher Dashboard are never saved here.
-const CACHE = "ppdk-pages-v1";
+const CACHE = "ppdk-pages-v3";
 const HOME = "/MODULES/user_access/index.html";
 
 // Add a line here when a new student page, script or picture is added.
@@ -36,6 +36,12 @@ const FILES = [
   "/MODULES/game_engine/style.css",
   "/MODULES/game_engine/images/image.png",
   "/MODULES/feedback_reward/audioPlayer.js",
+  "/MODULES/feedback_reward/backgroundMusic.js",
+  "/MODULES/feedback_reward/rewards.html",
+  "/MODULES/feedback_reward/assets/background.wav",
+  "/MODULES/feedback_reward/assets/language.wav",
+  "/MODULES/feedback_reward/assets/matching.wav",
+  "/MODULES/feedback_reward/assets/shapes.wav",
   "/MODULES/feedback_reward/index.js",
   "/MODULES/feedback_reward/latencyMonitor.js",
   "/MODULES/feedback_reward/assets/nudge.wav",
@@ -61,11 +67,28 @@ self.addEventListener("install", event => {
 });
 
 self.addEventListener("activate", event => {
-  event.waitUntil(
-    caches.keys()
-      .then(names => Promise.all(names.filter(n => n !== CACHE).map(n => caches.delete(n))))
-      .then(() => self.clients.claim())
-  );
+
+    event.waitUntil(
+
+        caches.keys()
+
+            .then(names => Promise.all(
+
+                names
+
+                    .filter(name =>
+                        name.startsWith("ppdk-pages-") &&
+                        name !== CACHE
+                    )
+
+                    .map(name => caches.delete(name))
+
+            ))
+
+            .then(() => self.clients.claim())
+
+    );
+
 });
 
 self.addEventListener("fetch", event => {

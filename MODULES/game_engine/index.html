@@ -8,20 +8,21 @@
     <meta name="viewport"
           content="width=device-width, initial-scale=1.0">
 
-    <title>Sunny Trail - Learning Adventure</title>
+    <title>PPDK Learning System - Learning Adventure</title>
 
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="../user_access/accessibility.css">
-    <link rel="manifest" href="/manifest.webmanifest">
+    <link rel="manifest" href="/MODULES/pwa/manifest.json">
+<script src="/MODULES/pwa/register.js" defer></script>
 </head>
 
-<body>
+<body hidden>
 
     <!-- Navigation -->
     <header class="navbar">
 
         <div class="logo">
-            ☀️ Sunny Trail
+            ☀️ PPDK Learning System
         </div>
 
         <nav>
@@ -33,9 +34,15 @@
                 🗺️ Adventure
             </button>
 
-            <button onclick="showScreen('rewardsScreen')">
-                🏆 Rewards
-            </button>
+            <button onclick="window.location.href='../feedback_reward/rewards.html?from=adventure'">
+    🏆 Rewards
+</button>
+            <button type="button"
+        id="soundButton"
+        onclick="toggleSound()"
+        aria-pressed="true">
+    🔊 Sound On
+</button>
         </nav>
 
         <div class="star-box">
@@ -73,6 +80,21 @@
             <h2 class="section-title">
                 Choose Your Learning World
             </h2>
+
+            <div class="age-filter-bar">
+                <label for="ageFilter" class="age-filter-label">
+                    🔍 Filter by Age Group:
+                </label>
+
+                <div class="age-select-wrap">
+                    <select id="ageFilter" class="age-filter-select" onchange="displayActivities()">
+                        <option value="all">🌈 All Ages</option>
+                        <option value="4-6">🐣 4–6 years (Early Explorers)</option>
+                        <option value="7-9">🦊 7–9 years (Young Adventurers)</option>
+                        <option value="10-12">🧭 10–12 years (Trail Masters) 🏆</option>
+                    </select>
+                </div>
+            </div>
 
             <div id="activityContainer"
                  class="activity-grid">
@@ -197,7 +219,7 @@
     <footer>
 
         <p>
-            🌈 Sunny Trail - Learning at Your Own Pace
+            ☀️ PPDK Learning System - Learning at Your Own Pace
         </p>
 
     </footer>
@@ -213,8 +235,8 @@
 <script src="../feedback_reward_service/feedbackRewardService.js"></script>
 <script src="../feedback_reward/latencyMonitor.js"></script>
 <script src="../feedback_reward/audioPlayer.js"></script>
+<script src="../feedback_reward/backgroundMusic.js"></script>
 <script src="../feedback_reward/index.js"></script>
-<script src="activityController.js"></script>
-</body>
+<script src="activityController.js"></script></body>
 </html>
 

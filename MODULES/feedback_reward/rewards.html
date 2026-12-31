@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -478,9 +477,10 @@ body.high-contrast .milestone-icon {
       <div class="logo">🌟 My Learning Journey</div>
 
       <a class="back-button"
-         href="../user_access/student_role.html">
-        Back to Home
-      </a>
+   id="back-button"
+   href="../user_access/student_role.html">
+  Back to Home
+</a>
     </header>
 
     <section class="hero">
@@ -530,116 +530,119 @@ body.high-contrast .milestone-icon {
   </main>
 
 <script src="../user_access/auth.js"></script>
-<script src="../user_access/accessibility.js"></script><script src="../feedback_reward_service/rewardLedger.js"></script>
+<script src="../user_access/accessibility.js"></script>
+<script src="../feedback_reward_service/rewardLedger.js"></script>
 <script src="../feedback_reward_service/milestoneGenerator.js"></script>
 
-  <script>
- async function loadRewards() {
-  let user;
+<script>
+const fromPage = new URLSearchParams(
+  window.location.search
+).get("from");
 
-  try {
-    const response = await fetch("/api/profile");
+if (fromPage === "adventure") {
+  const backButton = document.getElementById("back-button");
 
-    if (!response.ok) {
-      throw new Error("Unauthorised access");
-    }
+  backButton.href = "../game_engine/index.html";
+  backButton.textContent = "Back to Adventure";
+}
+  async function loadRewards() {
+    const authorised = await requireRole("Student");
 
-    user = await response.json();
+    if (!authorised) return;
 
-    if (user.role !== "Student" || !user.userName) {
-      throw new Error("Invalid student profile");
-    }
+    const currentUser = sessionStorage.getItem("currentUser");
+    const currentName = sessionStorage.getItem("currentName");
 
-  } catch (error) {
-    window.location.replace(
-      "../user_access/user_access.html"
+    document.getElementById("student-message").textContent =
+      "Look how far you've come, " +
+      (currentName || "Explorer") + "!";
+
+    const ledger = new window.RewardLedger();
+    const rewards = ledger.getUserLedger(currentUser);
+
+    const newlyEarned = window.MilestoneGenerator.evaluateMilestones(
+      rewards.points,
+      rewards.milestones.map(m => m.id)
     );
-    return;
-  }
 
-  const currentUser = user.userName;
-  const currentName = user.displayName;
-      document.getElementById("student-message").textContent =
-        "Look how far you've come, " +
-        (currentName || "Explorer") + "!";
+    if (newlyEarned.length > 0) {
+      ledger.unlockMilestones(currentUser, newlyEarned);
+    }
 
-      const ledger = new window.RewardLedger();
-      const rewards = ledger.getUserLedger(currentUser);
+    document.getElementById("total-stars").textContent =
+      rewards.stars;
 
-      document.getElementById("total-stars").textContent =
-        rewards.stars;
+    document.getElementById("total-points").textContent =
+      rewards.points;
 
-      document.getElementById("total-points").textContent =
-        rewards.points;
+    const milestones = window.MilestoneGenerator.getMilestones();
 
-      const milestones = window.MilestoneGenerator.getMilestones();
+    const milestoneList =
+      document.getElementById("milestone-list");
 
-      const milestoneList =
-        document.getElementById("milestone-list");
+    milestoneList.replaceChildren();
 
-      milestoneList.replaceChildren();
-
-      milestones.forEach(milestone => {
-        const unlocked = rewards.milestones.some(
-          item => item.id === milestone.id
-        );
-
-        const card = document.createElement("div");
-
-        card.className =
-          "milestone" + (unlocked ? " unlocked" : "");
-
-        card.innerHTML = `
-          <div class="milestone-icon" aria-hidden="true">
-  ${milestone.icon}
-</div>
-
-          <div class="milestone-info">
-            <h3>${milestone.label}</h3>
-            <p>${milestone.points} points</p>
-          </div>
-
-          <div class="milestone-status">
-            ${unlocked ? "Unlocked!" : "Not yet unlocked"}
-          </div>
-        `;
-
-        milestoneList.appendChild(card);
-      });
-
-      const next = milestones.find(
-        milestone => !rewards.milestones.some(
-          item => item.id === milestone.id
-        )
+    milestones.forEach(milestone => {
+      const unlocked = rewards.milestones.some(
+        item => item.id === milestone.id
       );
 
-      const progressBar =
-        document.getElementById("progress-bar");
+      const card = document.createElement("div");
 
-      if (next) {
-        document.getElementById("next-milestone").textContent =
-          "Next Achievement: " + next.label;
+      card.className =
+        "milestone" + (unlocked ? " unlocked" : "");
 
-        progressBar.max = next.points;
-        progressBar.value = Math.min(rewards.points, next.points);
+      card.innerHTML = `
+        <div class="milestone-icon" aria-hidden="true">
+          ${milestone.icon}
+        </div>
 
-        document.getElementById("progress-text").textContent =
-          rewards.points + " / " + next.points + " points";
+        <div class="milestone-info">
+          <h3>${milestone.label}</h3>
+          <p>${milestone.points} points</p>
+        </div>
 
-      } else {
-        document.getElementById("next-milestone").textContent =
-          "All Achievements Unlocked!";
+        <div class="milestone-status">
+          ${unlocked ? "Unlocked!" : "Not yet unlocked"}
+        </div>
+      `;
 
-        progressBar.max = 100;
-        progressBar.value = 100;
+      milestoneList.appendChild(card);
+    });
 
-        document.getElementById("progress-text").textContent =
-          "Wonderful work, Explorer!";
-      }
+    const next = milestones.find(
+      milestone => !rewards.milestones.some(
+        item => item.id === milestone.id
+      )
+    );
+
+    const progressBar =
+      document.getElementById("progress-bar");
+
+    if (next) {
+      document.getElementById("next-milestone").textContent =
+        "Next Achievement: " + next.label;
+
+      progressBar.max = next.points;
+      progressBar.value = Math.min(rewards.points, next.points);
+
+      document.getElementById("progress-text").textContent =
+        rewards.points + " / " + next.points + " points";
+
+    } else {
+      document.getElementById("next-milestone").textContent =
+        "All Achievements Unlocked!";
+
+      progressBar.max = 100;
+      progressBar.value = 100;
+
+      document.getElementById("progress-text").textContent =
+        "Wonderful work, Explorer!";
     }
+  }
 
-    loadRewards();
-  </script>
+  loadRewards();
+</script>
 
 </body>
 </html>

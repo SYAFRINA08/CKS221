@@ -1,11 +1,5 @@
 // Storybook-style PPDK Teacher Panel controller.
-const session = (typeof UserAccess !== "undefined" && UserAccess.requireRole)
-  ? UserAccess.requireRole("Teacher")
-  : (sessionStorage.getItem("currentRole") === "Teacher" ? { role: "Teacher" } : null);
 
-if (!session) {
-  window.location.replace("../user_access/user_access.html");
-}
 
 const $ = id => document.getElementById(id);
 const ROOT = $("screen-root");
@@ -1153,7 +1147,21 @@ async function checkForResults() {
 setInterval(checkForResults, REFRESH_MS);
 
 (async function init() {
-  await refreshData();
-  navigate("home"); // draw first, so a missing tracker file cannot leave the page blank
-  if (typeof ProgressTracker !== "undefined") ProgressTracker.syncToCloud();
+
+    if (!(await requireRole("Teacher"))) {
+
+        return;
+
+    }
+
+    await refreshData();
+
+    navigate("home");
+
+    if (typeof ProgressTracker !== "undefined") {
+
+        ProgressTracker.syncToCloud();
+
+    }
+
 })();
