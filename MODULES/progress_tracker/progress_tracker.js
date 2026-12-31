@@ -1,5 +1,5 @@
 const ProgressTracker = (() => {
-  const API_URL = "http://localhost:3000/api/progress/sync";
+  const API_URL = "/api/progress/sync";
 
   let syncing = false; // prevent overlapping sync calls
 
@@ -20,8 +20,9 @@ const ProgressTracker = (() => {
   }
 
   // called by game engine when activity ends
-  async function recordResult({ childId, activityId, score, mistakes, completionStatus }) {
+  async function recordResult({ childId, activityId, score, mistakes, completionStatus, ...details }) {
     const record = {
+      ...details, // title, answers, time taken and points for the dashboard
       attemptId: makeId(),
       childId: childId,
       activityId: activityId,
@@ -48,7 +49,14 @@ const ProgressTracker = (() => {
     return record;
   }
 
-  // send all pending records to server
+  // On a shared tablet, results of another student stay saved here until
+  // that student or a teacher logs in. The server applies the same rule.
+  function mayBeSent(record) {
+    return sessionStorage.getItem("currentRole") === "Teacher" ||
+      record.childId === sessionStorage.getItem("currentUser");
+  }
+
+  // send pending records to server
   async function syncToCloud() {
     if (syncing) return { status: "busy" };
 
@@ -59,7 +67,7 @@ const ProgressTracker = (() => {
 
     syncing = true;
     try {
-      const pending = await LocalDb.getPending();
+      const pending = (await LocalDb.getPending()).filter(mayBeSent);
       if (pending.length === 0) {
         notify("synced");
         return { status: "nothing-to-sync" };

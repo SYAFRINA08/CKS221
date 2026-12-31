@@ -1,9 +1,11 @@
-// Check user role through server
+// Verify user role through server session
 async function requireRole(requiredRole) {
 
     try {
 
-        const response = await fetch("/api/profile");
+        const response = await fetch("/api/profile", {
+            cache: "no-store"
+        });
 
         if (response.ok) {
 
@@ -11,7 +13,17 @@ async function requireRole(requiredRole) {
 
             if (user.role === requiredRole) {
 
-                return true;
+                sessionStorage.setItem(
+                    "currentUser",
+                    user.userName
+                );
+
+                sessionStorage.setItem(
+                    "currentRole",
+                    user.role
+                );
+
+                return user;
 
             }
 
@@ -19,14 +31,25 @@ async function requireRole(requiredRole) {
 
     } catch (error) {
 
-        console.log("Unable to verify user access.");
+        console.error("Unable to verify user access.");
+
+        if (sessionStorage.getItem("currentRole") === requiredRole) {
+
+            return true;
+
+        }
 
     }
+
+    sessionStorage.removeItem("currentUser");
+    sessionStorage.removeItem("currentRole");
+    sessionStorage.removeItem("currentName");
+    sessionStorage.removeItem("currentImage");
 
     window.location.replace(
         "/MODULES/user_access/user_access.html"
     );
 
-    return false;
+    return null;
 
 }

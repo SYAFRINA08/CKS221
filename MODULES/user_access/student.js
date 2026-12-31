@@ -1,30 +1,26 @@
-// Get student details from login
-const currentUser = sessionStorage.getItem("currentUser");
+// Load authenticated student profile
+async function loadStudent() {
 
-const currentRole = sessionStorage.getItem("currentRole");
+    const user = await requireRole("Student");
 
-const currentName = sessionStorage.getItem("currentName");
+    if (!user) {
 
-const currentImage = sessionStorage.getItem("currentImage");
+        return;
 
-// Check student access
-if (!currentUser || currentRole !== "Student") {
-
-    window.location.replace("user_access.html");
-
-} else {
+    }
 
     // Display student name
-    document.getElementById("student-greeting").textContent =
-        "Hello, " + (currentName || "Student") + "!";
+    document.getElementById("student-greeting")
+        .textContent =
+        "Hello, " + (user.displayName || "Student") + "!";
 
     // Display student profile picture
     const profileImage =
         document.getElementById("student-profile-image");
 
-    if (currentImage) {
+    if (user.image) {
 
-        profileImage.src = currentImage;
+        profileImage.src = user.image;
 
     } else {
 
@@ -34,18 +30,20 @@ if (!currentUser || currentRole !== "Student") {
 
 }
 
+loadStudent();
+
 // Open learning activities
 function openLearning() {
 
-    window.location.href = "../game_engine/index.html";
+    window.location.href =
+        "../game_engine/index.html";
 
 }
 
 // Open rewards
 function openRewards() {
 
-    document.getElementById("message").textContent =
-        "Rewards are coming soon.";
+    window.location.href = "../game_engine/index.html#rewards";
 
 }
 
@@ -61,7 +59,9 @@ async function logout() {
         });
 
         if (!response.ok) {
+
             throw new Error("Logout failed.");
+
         }
 
     } catch (error) {
@@ -73,12 +73,14 @@ async function logout() {
 
     }
 
+    // Stop text-to-speech
     if ("speechSynthesis" in window) {
 
         window.speechSynthesis.cancel();
 
     }
 
+    // Remove session information
     sessionStorage.removeItem("currentUser");
     sessionStorage.removeItem("currentRole");
     sessionStorage.removeItem("currentName");
@@ -88,6 +90,3 @@ async function logout() {
     window.location.replace("user_access.html");
 
 }
-
-  
-

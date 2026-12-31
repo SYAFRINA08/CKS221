@@ -17,7 +17,7 @@ const state = {
   attempts: [],
   selectedDate: TeacherService.isoDate(),
   calendarMonth: { year: new Date().getFullYear(), month: new Date().getMonth() },
-  source: "sample",
+  source: "empty",
   selectedLesson: null,
   selectedStudentId: "Student01",
   selectedQuizTitle: "Count the apples",
@@ -28,9 +28,10 @@ const state = {
   sort: "time",
   studentFilter: "all",
   progressView: "menu",
-  studentQuiz: "",
   starQuiz: "",
-  history: []
+  historyQuiz: "",
+  historyDays: 0,
+  openTries: new Set()
 };
 
 function escapeHtml(str) {
@@ -50,6 +51,7 @@ const photo = (id, cls = "face") => `<img class="${cls}" src="${PHOTOS[id] || ".
 
 // avatar: "teacher" (home), a student id (student progress) or nothing
 function setHero(title, subtitle, avatar) {
+  $("top-root").innerHTML = ""; // only the Student page fills this
   $("hero-title").textContent = title;
   $("hero-subtitle").textContent = subtitle;
   $("hero-teacher").hidden = avatar !== "teacher";
@@ -102,9 +104,10 @@ function assignedAvatars(assigned) {
 }
 
 function lessonEmoji(les) {
-  if (les.subject === "Numeracy") return "🍎🍎";
-  if (les.subject === "Literacy") return "🅰️🅱️🅲";
-  if (les.subject === "Social") return "🙂😐🙁";
+  if (les.subject === "Mathematics") return "🔢";
+  if (les.subject === "Language") return "🔤";
+  if (les.subject === "Matching") return "🧩";
+  if (les.subject === "Shapes and Colours") return "🎨";
   return "📘";
 }
 
@@ -117,17 +120,27 @@ async function refreshData() {
   state.students = st.students;
   state.lessons = le.lessons;
   state.attempts = at.attempts;
-  $("data-note").hidden = at.source !== "sample";
+  const noServer = at.source === "saved" || le.source === "saved";
+  $("data-note").hidden = at.source !== "empty" && !le.pending && !noServer;
+  $("data-note").textContent = noServer
+    ? "Cannot get data from the server. Check that npm start is still running, then refresh this page. Until then you see the last copy saved in this browser, if there is one."
+    : le.pending
+    ? "Some lesson changes are not on the server yet, so students cannot see them. They will be sent when the server is available."
+    : "No results yet. They appear after a student finishes an activity.";
   if (!state.students.find(s => s.id === state.selectedStudentId)) {
     state.selectedStudentId = state.students[0]?.id || "Student01";
   }
 }
 
+// Lessons students can play now. Same date rule as the Game Engine:
+// a lesson stays available from its date onwards.
+const activeLessons = () => state.lessons.filter(l => l.date <= TeacherService.isoDate());
+
 /* ================= HOME ================= */
 function renderHome() {
   setActiveNav("home");
   setHero("Hi, Teacher!", "Let’s create a fun and inclusive learning journey ✨", "teacher");
-  const today = state.lessons.filter(l => l.date === TeacherService.isoDate());
+  const today = activeLessons();
   const { rows, overall } = TeacherService.classSubjectAverages(state.attempts);
   const tile = (go, colour, icon, title, text, count, unit) => `
     <button class="home-tile ${colour}" data-go="${go}">
@@ -244,8 +257,7 @@ function renderLessons() {
 
 function renderLessonList() {
   const tab = state.lessonTab;
-  const list = TeacherService.filterLessons(state.lessons, {
-    date: tab === "today" ? TeacherService.isoDate() : null,
+  const list = TeacherService.filterLessons(tab === "today" ? activeLessons() : state.lessons, {
     studentId: tab === "students" ? state.studentFilter : "all",
     query: state.find,
     sort: state.sort
@@ -316,7 +328,7 @@ function renderProgress() {
     <section class="home-grid">
       <button class="quick-card big" data-view="student">
         <span class="quick-ico pink" aria-hidden="true">🧒</span>
-        <div><strong>Student</strong><span>One learner’s quizzes and answers</span></div>
+        <div><strong>Student</strong><span>One learner’s results, answers and history</span></div>
       </button>
       <button class="quick-card big" data-view="class">
         <span class="quick-ico blue" aria-hidden="true">👥</span>
@@ -330,18 +342,11 @@ function bindViews() {
   ROOT.querySelectorAll("[data-view]").forEach(b => b.onclick = () => { state.progressView = b.dataset.view; renderProgress(); });
 }
 
-function renderStudentDashboard() {
-  const student = state.students.find(s => s.id === state.selectedStudentId);
-  setHero(student ? student.name + "’s progress" : "Student progress", "Search or choose a student, then choose a quiz.", student?.id);
-  const attempts = state.attempts.filter(a => a.childId === state.selectedStudentId);
-  const sum = TeacherService.summariseStudent(attempts);
-  const quizzes = TeacherService.studentQuizzes(attempts);
-  const quiz = quizzes.find(q => q.title === state.studentQuiz) || quizzes[0]; // one quiz at a time
-  const average = quizzes.length ? Math.round(quizzes.reduce((t, q) => t + q.accuracy, 0) / quizzes.length) : null;
-  const answers = quiz ? quiz.answers : [];
+/* ================= PROGRESS: one student ================= */
+const PERIODS = [[0, "All time"], [1, "Today"], [7, "Last 7 days"], [30, "Last 30 days"]];
 
-  ROOT.innerHTML = `
-    <section class="panel-card">
+function studentPicker() {
+  return `
       <div class="filter-bar no-print">
         <label>Search student
           <input id="student-search" type="search" placeholder="Type a name" autocomplete="off">
@@ -351,55 +356,16 @@ function renderStudentDashboard() {
         ${state.students.map(s => `<button type="button" class="student-choice ${s.id === state.selectedStudentId ? "active" : ""}" data-pick="${escapeHtml(s.id)}" aria-pressed="${s.id === state.selectedStudentId}">
           ${photo(s.id)}<span>${escapeHtml(s.name)}</span></button>`).join("")}
       </div>
-      <p id="no-student" role="status" hidden>No student with that name.</p>
-      <div class="stat-row">
-        <div class="stat"><span>Time</span><strong>${sum.minutes === null ? "-" : sum.minutes + " min"}</strong></div>
-        <div class="stat"><span>Average accuracy</span><strong>${average === null ? "-" : average + "%"}</strong></div>
-        <div class="stat"><span>Points</span><strong>${sum.points ?? "-"}</strong></div>
-      </div>
-    </section>
-    ${quizzes.length ? `
-    <section class="dashboard-row">
-      <article class="panel-card">
-        <div class="panel-head">
-          <h2>Quiz accuracy</h2>
-          <select id="student-quiz" class="btn" aria-label="Show accuracy for">
-            ${quizzes.map(q => `<option value="${escapeHtml(q.title)}" ${quiz === q ? "selected" : ""}>${escapeHtml(q.title)}</option>`).join("")}
-          </select>
-        </div>
-        <div class="student-pie">
-          <span class="pie" role="img" aria-label="${quiz.accuracy}% accuracy" style="--right:${quiz.accuracy}%"></span>
-          <strong>${quiz.accuracy}%</strong>
-          <p class="legend"><span class="key good"></span>Correct <span class="key bad"></span>Wrong</p>
-        </div>
-      </article>
-      <article class="panel-card">
-        <h2>Quiz name: ${escapeHtml(quiz.title)}</h2>
-        <div class="kpi-row">
-          <div class="subject-row"><span>Right</span><strong class="result-good">${quiz.right}</strong></div>
-          <div class="subject-row"><span>Wrong</span><strong class="result-gentle">${quiz.wrong}</strong></div>
-        </div>
-        <p>Minutes: ${quiz.minutes ?? "-"} · Points: ${quiz.points ?? "-"}</p>
-        <p class="hint">Latest try on ${new Date(quiz.timestamp).toLocaleDateString("en-GB")}.</p>
-      </article>
-    </section>
-    <section class="panel-card">
-      <h2>Student’s answers</h2>
-      <table class="ppdk-table">
-        <thead><tr><th>No</th><th>Question</th><th>Result</th></tr></thead>
-        <tbody>${answers.map((a, i) => `<tr><td>${i + 1}</td><td>${escapeHtml(a.question)}</td>
-          <td class="${a.correct ? "result-good" : "result-gentle"}">${a.correct ? "Correct" : "Wrong"}</td></tr>`).join("")
-          || `<tr><td colspan="3">No answers recorded.</td></tr>`}</tbody>
-      </table>
-      <div class="form-actions no-print">
-        <button class="btn" id="export-student-csv">Download CSV</button>
-        <button class="btn" id="print-btn">Print</button>
-      </div>
-    </section>` : `<section class="panel-card"><p>No quiz records for this student yet.</p></section>`}`;
+      <p id="no-student" role="status" hidden>No student with that name.</p>`;
+}
 
-  bindViews();
-  const choices = [...ROOT.querySelectorAll("[data-pick]")];
-  const pick = id => { state.selectedStudentId = id; state.studentQuiz = ""; renderStudentDashboard(); };
+function bindStudentSearch(redraw) {
+  const choices = [...document.querySelectorAll("[data-pick]")];
+  const pick = id => {
+    state.selectedStudentId = id;
+    state.historyQuiz = "";
+    redraw();
+  };
   choices.forEach(b => b.onclick = () => pick(b.dataset.pick));
   $("student-search").oninput = e => {
     const typed = e.target.value.trim().toLowerCase();
@@ -410,14 +376,139 @@ function renderStudentDashboard() {
     const first = choices.find(b => !b.hidden);
     if (e.key === "Enter" && first) pick(first.dataset.pick);
   };
-  if (!quizzes.length) return;
-  $("student-quiz").onchange = e => { state.studentQuiz = e.target.value; renderStudentDashboard(); };
-  $("export-student-csv").onclick = () => downloadBlob(TeacherService.toCsv([
-    ["Quiz", "No", "Question", "Result"],
-    ...answers.map((a, i) => [quiz.title, i + 1, a.question, a.correct ? "Correct" : "Wrong"])
-  ]), `${student?.name || "student"}_answers.csv`);
+}
+
+// Shown on paper only, so a printed report says who and when
+function printHeading(title, detail) {
+  return `<div class="print-only print-heading"><h1>${escapeHtml(title)}</h1>
+    <p>${escapeHtml(detail)} · Printed on ${dateLabel(TeacherService.isoDate())}</p></div>`;
+}
+
+const fileName = (name, what) =>
+  `${(name || "student").replace(/[^\p{L}\p{N}]+/gu, "_")}_${what}_${TeacherService.isoDate()}.csv`;
+
+function renderStudentDashboard() {
+  const student = state.students.find(s => s.id === state.selectedStudentId);
+  const name = student?.name || "Student";
+  setHero(name + "’s progress", "Results, answers and history of every finished activity.", student?.id);
+  const attempts = state.attempts.filter(a => a.childId === state.selectedStudentId);
+  const titles = [...new Set(TeacherService.studentHistory(attempts).map(r => r.title))].sort();
+  if (!titles.includes(state.historyQuiz)) state.historyQuiz = "";
+  const rows = TeacherService.studentHistory(attempts, { quiz: state.historyQuiz, days: state.historyDays });
+  const total = key => rows.reduce((n, r) => n + (r[key] || 0), 0);
+  const right = total("right"), wrong = total("wrong");
+  const period = PERIODS.find(([d]) => d === state.historyDays)[1];
+  const day = r => dateLabel(TeacherService.isoDate(new Date(r.timestamp)));
+  const recent = rows.slice(0, 10).reverse(); // oldest to newest, left to right
+
+  $("top-root").innerHTML = `<section class="panel-card" aria-label="Choose a student">${studentPicker()}</section>`;
+  ROOT.innerHTML = `
+    ${printHeading(`${name} – progress report`, `${state.historyQuiz || "All activities"} · ${period}`)}
+    <section class="panel-card">
+      ${titles.length ? `<div class="filter-bar no-print">
+        <label>Activity
+          <select id="history-quiz">
+            <option value="">All activities</option>
+            ${titles.map(t => `<option value="${escapeHtml(t)}" ${t === state.historyQuiz ? "selected" : ""}>${escapeHtml(t)}</option>`).join("")}
+          </select>
+        </label>
+        <label>Period
+          <select id="history-days">
+            ${PERIODS.map(([d, t]) => `<option value="${d}" ${d === state.historyDays ? "selected" : ""}>${t}</option>`).join("")}
+          </select>
+        </label>
+      </div>` : ""}
+      <div class="stat-row history-stats">
+        <div class="stat"><span>Activities done</span><strong>${rows.length}</strong></div>
+        <div class="stat"><span>Accuracy</span><strong>${right + wrong ? TeacherService.accuracy(right, wrong) + "%" : "-"}</strong></div>
+        <div class="stat"><span>Mistakes</span><strong>${rows.length ? wrong : "-"}</strong></div>
+        <div class="stat"><span>Time spent</span><strong>${TeacherService.durationLabel(total("seconds"))}</strong></div>
+        <div class="stat"><span>Points</span><strong>${rows.some(r => r.points !== null) ? total("points") : "-"}</strong></div>
+      </div>
+    </section>
+    ${!rows.length ? `<section class="panel-card"><p>${titles.length ? "No activities match these filters." : "No activities finished yet."}</p></section>` : `
+    <section class="dashboard-row student-charts">
+    <article class="panel-card">
+      <h2>Accuracy over time</h2>
+      <p class="hint">${rows.length > 10 ? "The 10 newest tries" : "All tries shown below"}, oldest on the left.</p>
+      <ol class="history-chart">
+        ${recent.map(r => `<li>
+          <strong>${r.accuracy}%</strong>
+          <span class="history-plot" aria-hidden="true"><span class="history-bar" style="height:${Math.max(r.accuracy, 2)}%"></span></span>
+          <span class="history-name">${escapeHtml(r.title)}</span>
+          <small>${new Date(r.timestamp).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}</small>
+        </li>`).join("")}
+      </ol>
+    </article>
+    <article class="panel-card">
+      <h2>Right and wrong answers</h2>
+      <div class="student-pie">
+        <span class="pie" role="img" aria-label="${right} right, ${wrong} wrong" style="--right:${TeacherService.accuracy(right, wrong)}%"></span>
+        <p class="legend"><span class="key good"></span>Right ${right} <span class="key bad"></span>Wrong ${wrong}</p>
+      </div>
+    </article>
+    </section>
+    <section class="panel-card">
+      <h2>Activity history</h2>
+      <div class="table-scroll"><table class="ppdk-table history-table">
+        <thead><tr><th>Date</th><th>Activity</th><th>Score</th><th>Mistakes</th><th>Accuracy</th><th>Time spent</th><th>Points</th><th class="no-print">Answers</th></tr></thead>
+        <tbody>${rows.map(r => `<tr>
+          <td>${day(r)}<br><small>${TeacherService.timeOf(r.timestamp)}</small></td>
+          <td><strong>${escapeHtml(r.title)}</strong><br><small>${escapeHtml(r.subject)}</small></td>
+          <td>${r.right} / ${r.total}</td>
+          <td>${r.wrong}</td>
+          <td>${r.accuracy}%</td>
+          <td>${TeacherService.durationLabel(r.seconds)}</td>
+          <td>${r.points ?? "-"}</td>
+          <td class="no-print">${r.answers.length ? `<details data-try="${escapeHtml(r.id)}" ${state.openTries.has(String(r.id)) ? "open" : ""}><summary>View</summary>
+            <ol>${r.answers.map(a => `<li>${escapeHtml(a.question)}<br><span class="${a.correct ? "result-good" : "result-gentle"}">${a.correct ? "Correct" : "Wrong"}</span></li>`).join("")}</ol></details>` : "-"}</td>
+        </tr>`).join("")}</tbody>
+      </table></div>
+      <div class="form-actions no-print">
+        <div class="csv-menu">
+          <button class="btn" id="csv-btn" aria-expanded="false" aria-controls="csv-choices">Download CSV <span aria-hidden="true">▾</span></button>
+          <div id="csv-choices" class="csv-choices" hidden>
+            <button type="button" class="sub-item" id="export-history-csv">Activity history</button>
+            <button type="button" class="sub-item" id="export-answers-csv" ${rows.some(r => r.answers.length) ? "" : "disabled"}>Answers</button>
+          </div>
+        </div>
+        <button class="btn" id="print-btn">Print</button>
+      </div>
+    </section>`}`;
+
+  bindStudentSearch(renderStudentDashboard);
+  if ($("history-quiz")) {
+    $("history-quiz").onchange = e => { state.historyQuiz = e.target.value; renderStudentDashboard(); $("history-quiz").focus(); };
+    $("history-days").onchange = e => { state.historyDays = Number(e.target.value); renderStudentDashboard(); $("history-days").focus(); };
+  }
+  if (!rows.length) return;
+  // keep opened answers open when the page refreshes itself
+  ROOT.querySelectorAll("[data-try]").forEach(d => d.ontoggle = () =>
+    state.openTries[d.open ? "add" : "delete"](d.dataset.try));
+  $("csv-btn").onclick = () => showCsvChoices($("csv-choices").hidden);
+  $("export-history-csv").onclick = () => {
+    showCsvChoices(false);
+    downloadBlob(TeacherService.toCsv(TeacherService.historyCsvRows(name, rows)), fileName(name, "history"));
+  };
+  $("export-answers-csv").onclick = () => {
+    showCsvChoices(false);
+    downloadBlob(TeacherService.toCsv(TeacherService.answersCsvRows(name, rows)), fileName(name, "answers"));
+  };
   $("print-btn").onclick = () => window.print();
 }
+
+// Student and Overall pages: the small menu under Download CSV
+function showCsvChoices(open) {
+  if (!$("csv-choices")) return;
+  $("csv-choices").hidden = !open;
+  $("csv-btn").setAttribute("aria-expanded", open);
+}
+document.addEventListener("click", e => { if (!e.target.closest(".csv-menu")) showCsvChoices(false); });
+document.addEventListener("keydown", e => {
+  if (e.key !== "Escape" || !$("csv-choices") || $("csv-choices").hidden) return;
+  showCsvChoices(false);
+  $("csv-btn").focus();
+});
 
 function renderClassDashboard() {
   setHero("Class progress", "Right and wrong answers for each quiz, and the class leaderboard.");
@@ -436,11 +527,12 @@ function renderClassDashboard() {
   }).sort((a, b) => b.stars - a.stars || b.accuracy - a.accuracy);
 
   ROOT.innerHTML = `
+    ${printHeading("Class progress report", `Quiz results: ${state.selectedQuizTitle || "none yet"} · Leaderboard: ${state.starQuiz || "All quizzes"}`)}
     <section class="dashboard-row">
       <article class="panel-card">
         <div class="panel-head">
           <h2>Quiz results</h2>
-          <select id="quiz-select" aria-label="Choose quiz">
+          <select id="quiz-select" class="no-print" aria-label="Choose quiz">
             ${titles.map(t => `<option ${t === state.selectedQuizTitle ? "selected" : ""}>${escapeHtml(t)}</option>`).join("")}
           </select>
         </div>
@@ -460,7 +552,7 @@ function renderClassDashboard() {
       <article class="panel-card">
         <div class="panel-head">
           <h2>🏆 Leaderboard</h2>
-          <select id="star-quiz" aria-label="Stars for">
+          <select id="star-quiz" class="no-print" aria-label="Stars for">
             <option value="">All quizzes</option>
             ${titles.map(t => `<option ${t === state.starQuiz ? "selected" : ""}>${escapeHtml(t)}</option>`).join("")}
           </select>
@@ -479,11 +571,35 @@ function renderClassDashboard() {
             </button>`).join("")}
         </div>
       </article>
-    </section>`;
+    </section>
+    ${titles.length ? `<div class="form-actions no-print">
+      <div class="csv-menu">
+        <button class="btn" id="csv-btn" aria-expanded="false" aria-controls="csv-choices">Download CSV <span aria-hidden="true">▾</span></button>
+        <div id="csv-choices" class="csv-choices" hidden>
+          <button type="button" class="sub-item" id="export-questions-csv" ${stats.length ? "" : "disabled"}>Quiz results</button>
+          <button type="button" class="sub-item" id="export-leaderboard-csv">Leaderboard</button>
+        </div>
+      </div>
+      <button class="btn" id="print-btn">Print</button>
+    </div>` : ""}`;
 
   bindViews();
   $("quiz-select").onchange = e => { state.selectedQuizTitle = e.target.value; renderClassDashboard(); };
   $("star-quiz").onchange = e => { state.starQuiz = e.target.value; renderClassDashboard(); };
+  if (titles.length) {
+    $("csv-btn").onclick = () => showCsvChoices($("csv-choices").hidden);
+    $("export-questions-csv").onclick = () => {
+      showCsvChoices(false);
+      downloadBlob(TeacherService.toCsv(TeacherService.questionCsvRows(state.selectedQuizTitle, stats)),
+        fileName(state.selectedQuizTitle, "class_results"));
+    };
+    $("export-leaderboard-csv").onclick = () => {
+      showCsvChoices(false);
+      downloadBlob(TeacherService.toCsv(TeacherService.leaderboardCsvRows(state.starQuiz, board)),
+        fileName(state.starQuiz || "All quizzes", "leaderboard"));
+    };
+    $("print-btn").onclick = () => window.print();
+  }
   ROOT.querySelectorAll("[data-select-student]").forEach(el => el.onclick = () => {
     state.selectedStudentId = el.dataset.selectStudent;
     state.progressView = "student";
@@ -603,7 +719,7 @@ function openNewLesson() {
   state.editingLesson = {
     id: "les-" + Date.now(),
     title: "",
-    subject: "Numeracy",
+    subject: "Mathematics",
     time: "09:00",
     date: state.selectedDate,
     description: "",
@@ -648,8 +764,8 @@ function renderCreateLesson() {
           <div class="field">
             <label for="les-subject">Subject Name</label>
             <select id="les-subject">
-              ${["Numeracy","Literacy","Social","Cognitive","Communication"].map(s =>
-                `<option ${les.subject === s ? "selected" : ""}>${s}</option>`
+              ${[...new Set(["Mathematics","Language","Matching","Shapes and Colours", ...state.lessons.map(l => l.subject)])].map(s =>
+                `<option ${les.subject === s ? "selected" : ""}>${escapeHtml(s)}</option>`
               ).join("")}
             </select>
           </div>
@@ -713,7 +829,10 @@ function renderCreateLesson() {
     if (!file) return;
     if (file.size > MAX_IMAGE) return showFormMessage("Picture is too big. Use one under 300 KB.");
     const reader = new FileReader();
-    reader.onload = () => { syncLessonForm(); les.image = reader.result; renderCreateLesson(); };
+    reader.onload = async () => {
+      const picture = await shrinkPicture(reader.result);
+      syncLessonForm(); les.image = picture; renderCreateLesson();
+    };
     reader.readAsDataURL(file);
   };
   bindStudentPicker();
@@ -749,7 +868,16 @@ function renderCreateLesson() {
       showFormMessage("Tick at least one student.");
       return;
     }
+    // the Game Engine hides lessons without questions
+    if (!les.questions.length) {
+      showFormMessage("Add at least one question, or students will not see this lesson.");
+      return;
+    }
     const res = await TeacherService.saveLesson(les);
+    if (!res.saved) {
+      showFormMessage("Lesson NOT saved. Check the server, or use fewer pictures, then try again.");
+      return;
+    }
     await refreshData();
     $("status").textContent = res.queued
       ? "Lesson saved locally; will sync when online."
@@ -802,7 +930,7 @@ function renderNewQuestion() {
       </div>
       <div class="question-builder">
         <div class="q-picture">
-          ${q.image ? `<img src="${escapeHtml(q.image)}" alt="Question picture">` : `<span aria-hidden="true">⭐</span>`}
+          ${q.image?.startsWith("data:") ? `<img src="${escapeHtml(q.image)}" alt="Question picture">` : `<span aria-hidden="true">${escapeHtml(q.image || "⭐")}</span>`}
           <label class="btn">Add picture<input id="q-image" type="file" accept="image/*" hidden></label>
         </div>
         <div>
@@ -843,7 +971,10 @@ function renderNewQuestion() {
     if (!file) return;
     if (file.size > MAX_IMAGE) return showFormMessage("Picture is too big. Use one under 300 KB.");
     const reader = new FileReader();
-    reader.onload = () => { syncQuestionForm(); q.image = reader.result; renderNewQuestion(); };
+    reader.onload = async () => {
+      const picture = await shrinkPicture(reader.result);
+      syncQuestionForm(); q.image = picture; renderNewQuestion();
+    };
     reader.readAsDataURL(file);
   };
   ROOT.querySelectorAll("[data-remove]").forEach(b => b.onclick = () => {
@@ -856,8 +987,12 @@ function renderNewQuestion() {
     if (q.isNew) les.questions.splice(idx, 1);
     renderCreateLesson();
   };
+  const answerKey = () => q.text + "|" + q.answers.find(a => a.correct)?.text;
+  const before = answerKey();
   $("save-q-btn").onclick = () => {
     syncQuestionForm();
+    // an old hint or praise would be wrong for a changed question
+    if (answerKey() !== before) { delete q.hint; delete q.feedback; }
     if (!q.text.trim() && !q.image) return showFormMessage("Type a question or add a picture.");
     if (q.answers.filter(a => a.text.trim()).length < 2) return showFormMessage("Fill in at least two answers.");
     if (!q.answers.some(a => a.correct && a.text.trim())) return showFormMessage("The ticked answer is empty.");
@@ -902,6 +1037,23 @@ function bindGo() {
 }
 
 const MAX_IMAGE = 300 * 1024;
+
+// Resize a picture to 480 px at most, so many lessons fit in the saved list
+async function shrinkPicture(dataUrl) {
+  try {
+    const img = new Image();
+    img.src = dataUrl;
+    await img.decode();
+    const scale = Math.min(1, 480 / Math.max(img.width, img.height));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(img.width * scale);
+    canvas.height = Math.round(img.height * scale);
+    canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+    const small = canvas.toDataURL("image/webp", 0.8);
+    return small.length < dataUrl.length ? small : dataUrl;
+  } catch (e) { return dataUrl; }
+}
+
 function showFormMessage(text) {
   $("form-message").textContent = text;
 }
@@ -914,7 +1066,8 @@ function navigate(name) {
 
 function downloadBlob(text, filename) {
   const link = document.createElement("a");
-  link.href = URL.createObjectURL(new Blob([text], { type: "text/csv" }));
+  // the mark at the start lets Excel show é, emoji and other letters correctly
+  link.href = URL.createObjectURL(new Blob(["\uFEFF" + text], { type: "text/csv;charset=utf-8" }));
   link.download = filename;
   link.click();
   URL.revokeObjectURL(link.href);
@@ -941,7 +1094,15 @@ document.querySelectorAll("[data-sub]").forEach(btn => {
 
 $("logout").onclick = () => $("logout-dialog").showModal();
 $("logout-no").onclick = () => $("logout-dialog").close();
-$("logout-yes").onclick = () => {
+$("logout-yes").onclick = async () => {
+  // end the session on the server too, not only in this browser
+  try {
+    const response = await fetch("/api/logout", { method: "POST" });
+    if (!response.ok) throw new Error("Logout failed");
+  } catch (e) {
+    $("logout-title").textContent = "Unable to log out. Check the server and try again.";
+    return;
+  }
   sessionStorage.clear();
   window.location.replace("../user_access/user_access.html");
 };
@@ -956,6 +1117,6 @@ window.addEventListener("online", () => TeacherService.flushQueue());
 
 (async function init() {
   await refreshData();
-  ProgressTracker.syncToCloud();
-  renderHome();
+  renderHome(); // draw first, so a missing tracker file cannot leave the page blank
+  if (typeof ProgressTracker !== "undefined") ProgressTracker.syncToCloud();
 })();

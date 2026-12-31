@@ -7,6 +7,11 @@ let currentQuestionIndex = 0;
 let stars = 0;
 let completedQuestions = new Set();
 
+// details of the current play, sent to the Progress Tracker at the end
+let playStart = 0;
+let playStars = 0;
+let playAnswers = []; // first try on each question
+
 const activityContainer =
     document.getElementById("activityContainer");
 
@@ -35,15 +40,7 @@ completedQuestions = new Set(
 // Load activities from backend
 async function loadActivities() {
     try {
-        const response = await fetch(`${API_URL}/activities`);
-
-        if (!response.ok) {
-            throw new Error("Unable to load activities.");
-        }
-
-        const data = await response.json();
-
-        activities = data.activities;
+        activities = await loadTeacherLessons();
 
         displayActivities();
 
@@ -64,6 +61,47 @@ async function loadActivities() {
     }
 }
 
+// The teacher's lesson list decides which games this student sees
+async function loadTeacherLessons() {
+    const response = await fetch(`${API_URL}/student/lessons`);
+
+    if (!response.ok) {
+        throw new Error("Unable to load activities.");
+    }
+
+    const now = new Date();
+    const today = [now.getFullYear(), now.getMonth() + 1, now.getDate()]
+        .map(n => String(n).padStart(2, "0")).join("-");
+
+    return (await response.json())
+        .filter(lesson => lesson.date <= today && lesson.questions?.length)
+        .map(lesson => ({
+            id: lesson.id,
+            title: lesson.title,
+            subject: lesson.subject,
+            icon: lesson.image && !lesson.image.startsWith("data:") ? lesson.image : "📘",
+            picture: lesson.image?.startsWith("data:image/") ? lesson.image : "",
+            color: lesson.color || "green",
+            description: lesson.description || `${lesson.subject} lesson from your teacher`,
+            questions: lesson.questions.map(q => ({
+                id: q.id,
+                question: q.text || "Look at the picture.",
+                image: q.image || "",
+                options: q.answers.map(a => a.text),
+                correctAnswer: q.answers.find(a => a.correct)?.text,
+                feedback: q.feedback || "Well done!",
+                hint: q.hint || "Read the question again slowly."
+            }))
+        }));
+}
+
+// Teacher text is shown as text, never as HTML
+function escapeText(value) {
+    const box = document.createElement("div");
+    box.textContent = value;
+    return box.innerHTML;
+}
+
 // Display all activities
 function displayActivities() {
 
@@ -73,16 +111,18 @@ function displayActivities() {
 
         const card = document.createElement("button");
 
-        card.className = `activity-card ${activity.color}`;
+        card.className = `activity-card ${escapeText(activity.color)}`;
 
         card.innerHTML = `
             <span class="activity-icon">
-                ${activity.icon}
+                ${activity.picture
+                    ? `<img src="${activity.picture}" alt="" width="56">`
+                    : escapeText(activity.icon)}
             </span>
 
-            <h3>${activity.title}</h3>
+            <h3>${escapeText(activity.title)}</h3>
 
-            <p>${activity.description}</p>
+            <p>${escapeText(activity.description)}</p>
 
             <span class="play-label">
                 Let's Play! →
@@ -107,6 +147,9 @@ function startActivity(activityID) {
     if (!currentActivity) return;
 
     currentQuestionIndex = 0;
+    playStart = Date.now();
+    playStars = 0;
+    playAnswers = [];
 
     showScreen("gameScreen");
 
@@ -128,7 +171,15 @@ function displayQuestion() {
     const image = document.createElement("div");
 
     image.className = "question-image";
-    image.textContent = question.image;
+    if (question.image?.startsWith("data:image/")) {
+        const picture = document.createElement("img");
+        picture.src = question.image;
+        picture.alt = "Question picture";
+        picture.style.maxWidth = "240px";
+        image.append(picture);
+    } else {
+        image.textContent = question.image;
+    }
 
     const instruction = document.createElement("p");
 
@@ -215,6 +266,13 @@ function checkAnswer(selectedAnswer, selectedButton) {
     const allButtons =
         document.querySelectorAll(".answer-button");
 
+    if (!playAnswers[currentQuestionIndex]) {
+        playAnswers[currentQuestionIndex] = {
+            question: question.question,
+            correct: selectedAnswer === question.correctAnswer
+        };
+    }
+
     if (selectedAnswer === question.correctAnswer) {
 
         const questionKey =
@@ -225,6 +283,7 @@ function checkAnswer(selectedAnswer, selectedButton) {
             completedQuestions.add(questionKey);
 
             stars++;
+            playStars++;
 
             saveProgress();
         }
@@ -299,6 +358,8 @@ function nextQuestion() {
 // Activity completion
 function showCompletion() {
 
+    saveResult();
+
     questionContainer.innerHTML = `
         <div class="completion-box">
 
@@ -306,7 +367,7 @@ function showCompletion() {
 
             <h2>Wonderful Work!</h2>
 
-            <p>You completed ${currentActivity.title}!</p>
+            <p>You completed ${escapeText(currentActivity.title)}!</p>
 
             <h3>⭐ ${stars} Stars</h3>
 
@@ -316,6 +377,23 @@ function showCompletion() {
 
         </div>
     `;
+}
+
+// Send this play to the Progress Tracker
+function saveResult() {
+    const score = playAnswers.filter(a => a.correct).length;
+
+    ProgressTracker.recordResult({
+        childId: currentUser,
+        activityId: currentActivity.id,
+        title: currentActivity.title,
+        subject: currentActivity.subject,
+        score: score,
+        mistakes: playAnswers.length - score,
+        answers: playAnswers,
+        durationSeconds: Math.round((Date.now() - playStart) / 1000),
+        rewardPoints: playStars
+    });
 }
 
 // Update stars

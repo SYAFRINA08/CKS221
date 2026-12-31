@@ -84,7 +84,7 @@ main {
 .hero {
     min-height: 430px;
 
-    background-image: url("adventure.png");
+    background-image: url("images/image.png");
 
     background-size: cover;
     background-position: center;
@@ -474,3 +474,21 @@ body.large-text button {
         flex-wrap: wrap;
     }
 }
+
+/* Accessibility themes for the game and reward content. */
+body.dark-theme .hero,
+body.high-contrast .hero,
+body.calm-mode .hero { background-image: none; justify-content: center; }
+body.dark-theme :is(.navbar, .hero, .hero-content, .progress-card, .question-container,
+    .reward-card, .completion-box, footer, .question-image, .feedback-banner, .milestone-message) {
+    background: #263945; color: #f0f6fa; border-color: #7996a7; box-shadow: none;
+}
+body.dark-theme :is(.hero-content h1, .logo, .feedback-title, .section-title, nav button) { color: #f0f6fa; }
+body.high-contrast :is(.navbar, .hero, .hero-content, .progress-card, .question-container,
+    .reward-card, .completion-box, footer, .question-image, .feedback-banner, .milestone-message) {
+    background: #000; color: #fff937; border-color: #fff937; box-shadow: none;
+}
+body.high-contrast :is(.hero-content h1, .logo, .feedback-title, .section-title, nav button) { color: #fff937; }
+body.calm-mode .star-overlay { display: none; }
+body.dark-theme .feedback-title, body.high-contrast .feedback-title { color: inherit; }
+body.high-contrast .feedback-icon { filter: none; }

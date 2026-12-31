@@ -1,0 +1,14 @@
+{
+  "name": "ppdk-learning-system",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "start": "node user_access_service/server.js",
+    "test": "node --test teacher_dashboard/teacher_dashboard.test.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "express": "^5.2.1",
+    "express-session": "^1.19.0"
+  }
+}
