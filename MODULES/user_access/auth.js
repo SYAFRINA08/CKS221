@@ -33,6 +33,12 @@ async function requireRole(requiredRole) {
 
         console.error("Unable to verify user access.");
 
+        if (sessionStorage.getItem("currentRole") === requiredRole) {
+
+            return true;
+
+        }
+
     }
 
     sessionStorage.removeItem("currentUser");

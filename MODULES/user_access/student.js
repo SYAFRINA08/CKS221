@@ -43,8 +43,7 @@ function openLearning() {
 // Open rewards
 function openRewards() {
 
-    window.location.href =
-        "../game_engine/index.html?view=rewards";
+    window.location.href = "../game_engine/index.html#rewards";
 
 }
 

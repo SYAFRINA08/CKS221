@@ -4,12 +4,11 @@ const API_URL = "/api";
 let activities = [];
 let currentActivity = null;
 let currentQuestionIndex = 0;
-let stars = 0;
-let completedQuestions = new Set();
 
 // details of the current play, sent to the Progress Tracker at the end
 let playStart = 0;
-let playStars = 0;
+let playPoints = 0;
+let wrongTaps = 0; // on the current question
 let playAnswers = []; // first try on each question
 
 const activityContainer =
@@ -31,11 +30,25 @@ const savedProgress = JSON.parse(
     localStorage.getItem(progressKey) || "{}"
 );
 
-stars = savedProgress.stars || 0;
+// Sound, praise, stars and points come from the Feedback & Reward module
+const feedbackReward = new FeedbackRewardController();
+const rewards = feedbackReward.service.ledger;
 
-completedQuestions = new Set(
-    savedProgress.completedQuestions || []
-);
+feedbackReward.preloadAssets([
+    { key: "success", url: "../feedback_reward/assets/success.wav" },
+    { key: "nudge", url: "../feedback_reward/assets/nudge.wav" }
+]);
+
+// Move stars saved by the older version into the reward ledger, once
+if (savedProgress.completedQuestions) {
+    savedProgress.completedQuestions.forEach(rewardId => {
+        rewards.recordReward({ childId: currentUser, rewardId: rewardId });
+    });
+    rewards.unlockMilestones(currentUser, MilestoneGenerator.evaluateMilestones(
+        rewards.getUserLedger(currentUser).points
+    ));
+    localStorage.removeItem(progressKey);
+}
 
 // Load activities from backend
 async function loadActivities() {
@@ -63,17 +76,13 @@ async function loadActivities() {
 
 // The teacher's lesson list decides which games this student sees
 async function loadTeacherLessons() {
-    const response = await fetch(`${API_URL}/student/lessons`);
-
-    if (!response.ok) {
-        throw new Error("Unable to load activities.");
-    }
+    const lessons = await fetchLessons();
 
     const now = new Date();
     const today = [now.getFullYear(), now.getMonth() + 1, now.getDate()]
         .map(n => String(n).padStart(2, "0")).join("-");
 
-    return (await response.json())
+    return lessons
         .filter(lesson => lesson.date <= today && lesson.questions?.length)
         .map(lesson => ({
             id: lesson.id,
@@ -93,6 +102,34 @@ async function loadTeacherLessons() {
                 hint: q.hint || "Read the question again slowly."
             }))
         }));
+}
+
+// Lessons from the server, or the last copy on this device when offline
+async function fetchLessons() {
+    const copyKey = `ppdk_student_lessons_${currentUser}`;
+    let response;
+
+    try {
+        response = await fetch(`${API_URL}/student/lessons`);
+    } catch (error) {
+        const copy = localStorage.getItem(copyKey);
+        if (copy) return JSON.parse(copy);
+        throw error;
+    }
+
+    if (!response.ok) {
+        throw new Error("Unable to load activities.");
+    }
+
+    const lessons = await response.json();
+
+    try {
+        localStorage.setItem(copyKey, JSON.stringify(lessons));
+    } catch (error) {
+        console.warn("Lessons are too big to keep for offline use.");
+    }
+
+    return lessons;
 }
 
 // Teacher text is shown as text, never as HTML
@@ -148,7 +185,7 @@ function startActivity(activityID) {
 
     currentQuestionIndex = 0;
     playStart = Date.now();
-    playStars = 0;
+    playPoints = 0;
     playAnswers = [];
 
     showScreen("gameScreen");
@@ -163,6 +200,7 @@ function displayQuestion() {
         currentActivity.questions[currentQuestionIndex];
 
     questionContainer.innerHTML = "";
+    wrongTaps = 0;
 
     const questionTitle = document.createElement("h2");
 
@@ -275,23 +313,8 @@ function checkAnswer(selectedAnswer, selectedButton) {
 
     if (selectedAnswer === question.correctAnswer) {
 
-        const questionKey =
-            `${currentActivity.id}-${question.id}`;
-
-        if (!completedQuestions.has(questionKey)) {
-
-            completedQuestions.add(questionKey);
-
-            stars++;
-            playStars++;
-
-            saveProgress();
-        }
-
-        feedback.textContent =
-            `🌟 ${question.feedback}`;
-
-        feedback.className = "success-feedback";
+        // points are given once per question
+        playPoints += giveFeedback(feedback, question, true).pointsAwarded;
 
         selectedButton.classList.add("correct");
 
@@ -305,11 +328,24 @@ function checkAnswer(selectedAnswer, selectedButton) {
 
     } else {
 
-        feedback.textContent =
-            "Good try! You can try again. 💚";
-
-        feedback.className = "try-feedback";
+        giveFeedback(feedback, question, false);
     }
+}
+
+// Instant sound and picture feedback; the time taken is logged as [QA4 Latency]
+function giveFeedback(feedback, question, isCorrect) {
+
+    feedback.className = "";
+    feedbackReward.mountEl = feedback;
+
+    return feedbackReward.handleAnswerResult({
+        childId: currentUser,
+        activityId: currentActivity.id,
+        questionId: question.id,
+        isCorrect: isCorrect,
+        attemptIndex: isCorrect ? 0 : wrongTaps++,
+        praise: question.feedback
+    }).result;
 }
 
 // Display hint
@@ -369,7 +405,7 @@ function showCompletion() {
 
             <p>You completed ${escapeText(currentActivity.title)}!</p>
 
-            <h3>⭐ ${stars} Stars</h3>
+            <h3>⭐ ${rewards.getUserLedger(currentUser).stars} Stars</h3>
 
             <button onclick="showScreen('homeScreen')">
                 Back to Home
@@ -392,27 +428,23 @@ function saveResult() {
         mistakes: playAnswers.length - score,
         answers: playAnswers,
         durationSeconds: Math.round((Date.now() - playStart) / 1000),
-        rewardPoints: playStars
+        rewardPoints: playPoints
     });
 }
 
 // Update stars
 function updateStars() {
+    const { stars, points, milestones } = rewards.getUserLedger(currentUser);
+
     document.getElementById("starCount").textContent = stars;
+    document.getElementById("rewardStars").textContent = stars;
+    document.getElementById("rewardPoints").textContent = points;
 
-    const rewardStars = document.getElementById("rewardStars");
-    if (rewardStars) {
-        rewardStars.textContent = stars;
-    }
-}
-
-//Save Progress
-function saveProgress() {
-    localStorage.setItem(
-        progressKey,
-        JSON.stringify({
-            stars: stars,
-            completedQuestions: [...completedQuestions]
+    document.getElementById("milestoneList").replaceChildren(
+        ...milestones.map(milestone => {
+            const item = document.createElement("li");
+            item.textContent = `🏅 ${milestone.label}`;
+            return item;
         })
     );
 }
@@ -437,5 +469,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
     loadActivities();
 
-    showScreen("homeScreen");
+    // send results left from an earlier offline visit
+    ProgressTracker.syncToCloud();
+
+    // "My Rewards" on the student home page opens this page at #rewards
+    showScreen(location.hash === "#rewards" ? "rewardsScreen" : "homeScreen");
+    history.replaceState(null, "", location.pathname); // a reload starts at home
 });

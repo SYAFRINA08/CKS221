@@ -10,6 +10,7 @@ const path = require("path");
 const crypto = require("crypto");
 
 const users = require("./users");
+const { requirePageRole, requireOwnProgress } = require("./security");
 
 const app = express();
 const PORT = 3000;
@@ -71,6 +72,7 @@ function requireLogin(req, res, next) {
 }
 
 app.get("/api/progress/all", requireRole("Teacher"));
+app.post("/api/progress/sync", requireLogin, requireOwnProgress);
 app.use("/api/progress", requireLogin, progressRoutes);
 
 // Connect Teacher Dashboard service (teachers only)
@@ -275,6 +277,9 @@ app.use("/MODULES/feedback_reward",
 app.use("/MODULES/feedback_reward_service",
     express.static(path.join(modulesPath, "feedback_reward_service"))
 );
+
+// The dashboard page itself is sent to teachers only
+app.get("/MODULES/teacher_dashboard/teacher_dashboard.html", requirePageRole("Teacher"));
 
 app.use("/MODULES/teacher_dashboard",
     express.static(path.join(modulesPath, "teacher_dashboard"))
