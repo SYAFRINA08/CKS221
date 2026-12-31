@@ -1,80 +1,230 @@
-// Server routes used by the Teacher Dashboard.
 const express = require("express");
 const fs = require("fs");
 const path = require("path");
-const dataPath = require("../data_path");
-const users = require("../user_access_service/users");
+const storage = require("../storage");
 
 const router = express.Router();
-const lessonsFile = () => dataPath("lessons.json");
-const progressFile = () => dataPath("progress_data.json");
-const readJson = file => JSON.parse(fs.readFileSync(file, "utf-8"));
-const hasData = file => fs.existsSync(file) && fs.readFileSync(file, "utf-8").trim() !== "";
 
-router.get("/students", (req, res) =>
-  res.json(users.filter(u => u.role === "Student")
-    .map(u => ({ id: u.userName, name: u.displayName, avatar: "🧒" }))));
+const activitiesFile = path.join(
+    __dirname,
+    "../game_engine/activities.json"
+);
 
-// Each built-in game is copied into the lesson list once, so the teacher can edit
-// or delete it. Games added to activities.json later are picked up the same way.
-const activitiesFile = path.join(__dirname, "../game_engine/activities.json");
-const importedMarker = () => dataPath("games_imported.txt");
+// Retrieve student profiles
+router.get("/students", async (req, res) => {
 
-function gameToLesson(game) {
-  const now = new Date();
-  const date = [now.getFullYear(), now.getMonth() + 1, now.getDate()]
-    .map(n => String(n).padStart(2, "0")).join("-");
-  return {
-    id: game.id, title: game.title, subject: game.category, description: game.description,
-    image: game.icon, color: game.color, date, time: "09:00", assigned: ["all"],
-    questions: game.questions.map(q => ({
-      id: q.id, text: q.question, image: q.image || "", hint: q.hint, feedback: q.feedback,
-      answers: q.options.map(o => ({ text: o, correct: o === q.correctAnswer }))
-    }))
-  };
-}
+    const users = await storage.read("users");
 
-// ids already copied, so a deleted game does not come back
-function importedIds() {
-  if (!fs.existsSync(importedMarker())) return [];
-  try {
-    return JSON.parse(fs.readFileSync(importedMarker(), "utf-8"));
-  } catch (e) { // marker written by the previous version
-    return ["number-forest", "word-valley", "puzzle-lake", "colour-garden"];
-  }
-}
+    const students = users
 
-function loadLessons() {
-  // a lost or blank lessons.json is filled again with the built-in games
-  const found = hasData(lessonsFile());
-  const saved = found ? readJson(lessonsFile()) : [];
-  const done = found ? importedIds() : [];
-  const fresh = readJson(activitiesFile).activities.filter(g => !done.includes(g.id));
-  if (!fresh.length) return saved;
+        .filter(user => user.role === "Student")
 
-  const lessons = saved.concat(
-    fresh.filter(g => !saved.some(l => l.id === g.id)).map(gameToLesson));
-  fs.writeFileSync(lessonsFile(), JSON.stringify(lessons, null, 2));
-  fs.writeFileSync(importedMarker(), JSON.stringify(done.concat(fresh.map(g => g.id))));
-  return lessons;
-}
+        .map(user => ({
+            id: user.userName,
+            name: user.displayName,
+            avatar: "🧒"
+        }));
 
-router.get("/lessons", (req, res) => res.json(loadLessons()));
+    res.json(students);
 
-router.put("/lessons", (req, res) => {
-  if (!Array.isArray(req.body)) return res.status(400).json({ error: "lesson array required" });
-  fs.writeFileSync(lessonsFile(), JSON.stringify(req.body, null, 2));
-  res.json({ success: true });
 });
 
-const allProgress = () => hasData(progressFile()) ? readJson(progressFile()) : [];
-router.get("/progress/all", (req, res) => res.json(allProgress()));
-router.get("/students/:id/progress", (req, res) =>
-  res.json(allProgress().filter(a => a.childId === req.params.id)));
+// Convert built-in activities into lessons
+function gameToLesson(game) {
 
-// lessons a student may see: assigned to everyone or to that student
-router.lessonsFor = userName =>
-  loadLessons()
-    .filter(l => l.assigned?.includes("all") || l.assigned?.includes(userName));
+    const now = new Date();
+
+    const date = [
+        now.getFullYear(),
+        now.getMonth() + 1,
+        now.getDate()
+    ].map(n => String(n).padStart(2, "0")).join("-");
+
+    return {
+
+        id: game.id,
+
+        title: game.title,
+
+        subject: game.category,
+
+        description: game.description,
+
+        ageGroup: game.ageGroup ?? "",
+
+        image: game.icon,
+
+        color: game.color,
+
+        date,
+
+        time: "09:00",
+
+        assigned: ["all"],
+
+        questions: game.questions.map(q => ({
+
+            id: q.id,
+
+            text: q.question,
+
+            image: q.image || "",
+
+            hint: q.hint,
+
+            feedback: q.feedback,
+
+            answers: q.options.map(o => ({
+
+                text: o,
+
+                correct: o === q.correctAnswer
+
+            }))
+
+        }))
+
+    };
+
+}
+
+// Load lessons from database
+async function loadLessons() {
+
+    const data = JSON.parse(
+        fs.readFileSync(activitiesFile, "utf8")
+    );
+
+    return storage.update("lessons", state => {
+
+        // Preserve age groups for existing imported lessons
+        for (const lesson of state.items) {
+
+            const game = data.activities.find(
+                item => item.id === lesson.id
+            );
+
+            if (
+                game &&
+                game.ageGroup &&
+                lesson.ageGroup === undefined
+            ) {
+
+                lesson.ageGroup = game.ageGroup;
+
+            }
+
+        }
+
+        // Import new games only once
+        const fresh = data.activities.filter(
+            game => !state.imported.includes(game.id)
+        );
+
+        for (const game of fresh) {
+
+            if (!state.items.some(l => l.id === game.id)) {
+
+                state.items.push(gameToLesson(game));
+
+            }
+
+            state.imported.push(game.id);
+
+        }
+
+        return state.items;
+
+    });
+
+}
+
+// Retrieve lessons
+router.get("/lessons", async (req, res) => {
+
+    const lessons = await loadLessons();
+
+    res.json(lessons);
+
+});
+
+// Save teacher-created lessons
+router.put("/lessons", async (req, res) => {
+
+    if (!Array.isArray(req.body)) {
+
+        return res.status(400).json({
+
+            error: "Lesson array required."
+
+        });
+
+    }
+
+    if (req.body.some(lesson =>
+        !lesson ||
+        typeof lesson.id !== "string"
+    )) {
+
+        return res.status(400).json({
+            error: "Invalid lesson data."
+        });
+
+    }
+
+    await loadLessons();
+
+    await storage.update("lessons", state => {
+
+        state.items = req.body;
+
+    });
+
+    res.json({
+
+        success: true
+
+    });
+
+});
+
+// Retrieve all student progress
+router.get("/progress/all", async (req, res) => {
+
+    const progress = await storage.read("progress");
+
+    res.json(progress);
+
+});
+
+// Retrieve individual student progress
+router.get("/students/:id/progress", async (req, res) => {
+
+    const progress = await storage.read("progress");
+
+    res.json(
+
+        progress.filter(record =>
+            record.childId === req.params.id
+        )
+
+    );
+
+});
+
+// Retrieve lessons assigned to student
+router.lessonsFor = async function(userName) {
+
+    const lessons = await loadLessons();
+
+    return lessons.filter(lesson =>
+
+        lesson.assigned?.includes("all") ||
+
+        lesson.assigned?.includes(userName)
+
+    );
+
+};
 
 module.exports = router;
