@@ -44,24 +44,17 @@ async function authenticateUser(
     }
 
     // Too many login attempts
-    if (response.status === 429) {
+if (response.status === 429) {
 
-        const error = new Error(
-            "Too many attempts. Try again in 5 minutes."
-        );
+    const error = new Error(
+        "Too many attempts. Please wait one minute."
+    );
 
-        error.status = 429;
+    error.status = 429;
 
-        throw error;
+    throw error;
 
-    }
-
-    // too many wrong tries: show the server's message
-    if (response.status === 429) {
-        const error = new Error((await response.json()).message);
-        error.showToUser = true;
-        throw error;
-    }
+}
 
     if (!response.ok) {
         const problem = new Error("Login service unavailable.");
