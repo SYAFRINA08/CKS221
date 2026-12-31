@@ -120,8 +120,11 @@ async function refreshData() {
   state.students = st.students;
   state.lessons = le.lessons;
   state.attempts = at.attempts;
-  $("data-note").hidden = at.source !== "empty" && !le.pending;
-  $("data-note").textContent = le.pending
+  const noServer = at.source === "saved" || le.source === "saved";
+  $("data-note").hidden = at.source !== "empty" && !le.pending && !noServer;
+  $("data-note").textContent = noServer
+    ? "Cannot get data from the server. Check that npm start is still running, then refresh this page. Until then you see the last copy saved in this browser, if there is one."
+    : le.pending
     ? "Some lesson changes are not on the server yet, so students cannot see them. They will be sent when the server is available."
     : "No results yet. They appear after a student finishes an activity.";
   if (!state.students.find(s => s.id === state.selectedStudentId)) {
