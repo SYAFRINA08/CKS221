@@ -1,6 +1,7 @@
 // Server routes used by the Teacher Dashboard.
 const express = require("express");
 const fs = require("fs");
+const path = require("path");
 const dataPath = require("../data_path");
 const users = require("../user_access_service/users");
 
@@ -8,16 +9,57 @@ const router = express.Router();
 const lessonsFile = () => dataPath("lessons.json");
 const progressFile = () => dataPath("progress_data.json");
 const readJson = file => JSON.parse(fs.readFileSync(file, "utf-8"));
+const hasData = file => fs.existsSync(file) && fs.readFileSync(file, "utf-8").trim() !== "";
 
 router.get("/students", (req, res) =>
   res.json(users.filter(u => u.role === "Student")
     .map(u => ({ id: u.userName, name: u.displayName, avatar: "🧒" }))));
 
-// 404 means "nothing saved yet", which is different from an empty list
-router.get("/lessons", (req, res) => {
-  if (!fs.existsSync(lessonsFile())) return res.status(404).json([]);
-  res.json(readJson(lessonsFile()));
-});
+// Each built-in game is copied into the lesson list once, so the teacher can edit
+// or delete it. Games added to activities.json later are picked up the same way.
+const activitiesFile = path.join(__dirname, "../game_engine/activities.json");
+const importedMarker = () => dataPath("games_imported.txt");
+
+function gameToLesson(game) {
+  const now = new Date();
+  const date = [now.getFullYear(), now.getMonth() + 1, now.getDate()]
+    .map(n => String(n).padStart(2, "0")).join("-");
+  return {
+    id: game.id, title: game.title, subject: game.category, description: game.description,
+    image: game.icon, color: game.color, date, time: "09:00", assigned: ["all"],
+    questions: game.questions.map(q => ({
+      id: q.id, text: q.question, image: q.image || "", hint: q.hint, feedback: q.feedback,
+      answers: q.options.map(o => ({ text: o, correct: o === q.correctAnswer }))
+    }))
+  };
+}
+
+// ids already copied, so a deleted game does not come back
+function importedIds() {
+  if (!fs.existsSync(importedMarker())) return [];
+  try {
+    return JSON.parse(fs.readFileSync(importedMarker(), "utf-8"));
+  } catch (e) { // marker written by the previous version
+    return ["number-forest", "word-valley", "puzzle-lake", "colour-garden"];
+  }
+}
+
+function loadLessons() {
+  // a lost or blank lessons.json is filled again with the built-in games
+  const found = hasData(lessonsFile());
+  const saved = found ? readJson(lessonsFile()) : [];
+  const done = found ? importedIds() : [];
+  const fresh = readJson(activitiesFile).activities.filter(g => !done.includes(g.id));
+  if (!fresh.length) return saved;
+
+  const lessons = saved.concat(
+    fresh.filter(g => !saved.some(l => l.id === g.id)).map(gameToLesson));
+  fs.writeFileSync(lessonsFile(), JSON.stringify(lessons, null, 2));
+  fs.writeFileSync(importedMarker(), JSON.stringify(done.concat(fresh.map(g => g.id))));
+  return lessons;
+}
+
+router.get("/lessons", (req, res) => res.json(loadLessons()));
 
 router.put("/lessons", (req, res) => {
   if (!Array.isArray(req.body)) return res.status(400).json({ error: "lesson array required" });
@@ -25,9 +67,14 @@ router.put("/lessons", (req, res) => {
   res.json({ success: true });
 });
 
-const allProgress = () => fs.existsSync(progressFile()) ? readJson(progressFile()) : [];
+const allProgress = () => hasData(progressFile()) ? readJson(progressFile()) : [];
 router.get("/progress/all", (req, res) => res.json(allProgress()));
 router.get("/students/:id/progress", (req, res) =>
   res.json(allProgress().filter(a => a.childId === req.params.id)));
+
+// lessons a student may see: assigned to everyone or to that student
+router.lessonsFor = userName =>
+  loadLessons()
+    .filter(l => l.assigned?.includes("all") || l.assigned?.includes(userName));
 
 module.exports = router;

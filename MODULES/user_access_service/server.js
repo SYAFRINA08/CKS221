@@ -10,15 +10,33 @@ const path = require("path");
 const crypto = require("crypto");
 
 const users = require("./users");
+const { requirePageRole, requireOwnProgress } = require("./security");
 
 const app = express();
+
+// Performance and latency monitoring
+app.use((req, res, next) => {
+
+    const startTime = process.hrtime.bigint();
+
+    res.on("finish", () => {
+
+        const endTime = process.hrtime.bigint();
+
+        const duration =
+            Number(endTime - startTime) / 1000000;
+
+        console.log(
+            `${req.method} ${req.path} | Status: ${res.statusCode} | ${duration.toFixed(2)} ms`
+        );
+
+    });
+
+    next();
+
+});
+
 const PORT = 3000;
-
-// Read JSON request
-
-// lessons with pictures are bigger than the default 100 KB limit
-app.use("/api/teacher", express.json({ limit: "5mb" }));
-app.use(express.json());
 
 // Manage user session
 app.use(session({
@@ -26,12 +44,19 @@ app.use(session({
             crypto.randomBytes(32).toString("hex"),
     resave: false,
     saveUninitialized: false,
+    rolling: true, // one hour from the last use, not from the login
     cookie: {
         httpOnly: true,
         sameSite: "lax",
         maxAge: 60 * 60 * 1000
     }
 }));
+
+// Read JSON request. Lessons with pictures and long offline queues are bigger
+// than the default 100 KB, so logged-in users get a higher limit there.
+app.use("/api/teacher", requireRole("Teacher"), express.json({ limit: "20mb" }));
+app.use("/api/progress", requireLogin, express.json({ limit: "2mb" }));
+app.use(express.json());
 
 // Check user role
 function requireRole(role) {
@@ -56,6 +81,8 @@ function requireRole(role) {
 
 
 // Connect Game Engine module
+app.use("/api/activities", requireRole("Student"));
+app.use("/api/config", requireRole("Student"));
 app.use("/api", gameRoutes);
 
 
@@ -68,6 +95,7 @@ function requireLogin(req, res, next) {
 }
 
 app.get("/api/progress/all", requireRole("Teacher"));
+app.post("/api/progress/sync", requireLogin, requireOwnProgress);
 app.use("/api/progress", requireLogin, progressRoutes);
 
 // Connect Teacher Dashboard service (teachers only)
@@ -88,10 +116,15 @@ app.get("/api/students", function(req, res) {
 
 });
 
+// Slow down PIN guessing: after 5 wrong tries, wait one minute
+const MAX_TRIES = 5;
+const WAIT_MS = 60 * 1000;
+const wrongTries = new Map(); // userName -> { count, until }
+
 // Authenticate user
 app.post("/api/login", async function(req, res) {
 
-    const { username, password, role } = req.body;
+    const { username, password, role } = req.body || {};
 
     if (typeof username !== "string" ||
         typeof password !== "string" ||
@@ -117,6 +150,16 @@ app.post("/api/login", async function(req, res) {
 
     }
 
+    const tries = wrongTries.get(user.userName) || { count: 0, until: 0 };
+
+    if (tries.until > Date.now()) {
+
+        return res.status(429).json({
+            message: "Too many tries. Please wait one minute."
+        });
+
+    }
+
     const validPassword = await bcrypt.compare(
         password,
         user.passwordHash
@@ -124,11 +167,19 @@ app.post("/api/login", async function(req, res) {
 
     if (!validPassword) {
 
+        const count = tries.count + 1;
+
+        wrongTries.set(user.userName, count >= MAX_TRIES
+            ? { count: 0, until: Date.now() + WAIT_MS }
+            : { count: count, until: 0 });
+
         return res.status(401).json({
             message: "Invalid login details."
         });
 
     }
+
+    wrongTries.delete(user.userName);
 
     // Create a new session after login
     req.session.regenerate(function(error) {
@@ -250,6 +301,9 @@ app.use("/MODULES/feedback_reward_service",
     express.static(path.join(modulesPath, "feedback_reward_service"))
 );
 
+// The dashboard page itself is sent to teachers only
+app.get("/MODULES/teacher_dashboard/teacher_dashboard.html", requirePageRole("Teacher"));
+
 app.use("/MODULES/teacher_dashboard",
     express.static(path.join(modulesPath, "teacher_dashboard"))
 );
@@ -258,6 +312,18 @@ app.use("/MODULES/progress_tracker",
     express.static(path.join(modulesPath, "progress_tracker"))
 );
 
+app.use("/MODULES/pwa",
+    express.static(path.join(modulesPath, "pwa"))
+);
+
+// The service worker must be at the top address to cover every page
+app.get("/sw.js", function(req, res) {
+
+    res.set("Cache-Control", "no-cache");
+    res.sendFile(path.join(modulesPath, "pwa", "sw.js"));
+
+});
+
 // Start from welcome page
 app.get("/", function(req, res) {
 
@@ -265,8 +331,27 @@ app.get("/", function(req, res) {
 
 });
 
+// Unexpected errors: a short message, without server details
+app.use(function(error, req, res, next) {
+
+    console.error(error.message);
+
+    if (res.headersSent) return next(error);
+
+    res.status(error.status || 500).json({
+        message: "Something went wrong."
+    });
+
+});
+
 // Start server
-app.listen(PORT, function() {
+app.listen(PORT, function(error) {
+
+    // Express 5 also calls this when the port is already in use
+    if (error) {
+        console.error("Server not started: " + error.message);
+        process.exit(1);
+    }
 
     console.log(
         "User Access Server running at http://localhost:" + PORT

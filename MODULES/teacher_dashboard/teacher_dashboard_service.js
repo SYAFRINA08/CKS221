@@ -4,7 +4,8 @@ const TeacherService = (() => {
   const CACHE_KEY = "ppdk_teacher_cache_v3";
   const STUDENTS_KEY = "ppdk_teacher_students_v3";
   const LESSONS_KEY = "ppdk_lessons_v4";
-  const DIRTY_KEY = "ppdk_teacher_dirty_v4"; // lesson changes not yet on the server
+  const PENDING_KEY = "ppdk_lesson_changes_v5"; // { lessonId: lesson, or null when deleted } not yet on the server
+  const OLD_DIRTY_KEY = "ppdk_teacher_dirty_v4"; // older versions re-sent the whole list; no longer used
 
   // Local calendar date as YYYY-MM-DD
   function isoDate(d = new Date()) {
@@ -56,6 +57,10 @@ const TeacherService = (() => {
       },
       signal: timeoutSignal()
     });
+    if (response.status === 401 && typeof window !== "undefined") {
+      // the login has ended, for example because the server was restarted
+      window.location.replace("../user_access/user_access.html");
+    }
     if (!response.ok) throw new Error("Server replied " + response.status);
     return response.json();
   }
@@ -87,20 +92,27 @@ const TeacherService = (() => {
     }
   }
 
+  // put this browser's unsent changes on top of a lesson list
+  function applyChanges(lessons, changes) {
+    return lessons.filter(l => !(l.id in changes))
+      .concat(Object.values(changes).filter(Boolean));
+  }
+
   async function getLessons() {
-    await flushQueue(); // send offline edits first so they are not overwritten
-    if (!read(DIRTY_KEY, false)) {
-      try {
-        const server = await api("/api/teacher/lessons");
-        if (Array.isArray(server)) {
-          write(LESSONS_KEY, server);
-          return { lessons: server, source: "live" };
-        }
-      } catch (e) { /* offline or nothing saved yet */ }
-    }
-    const local = read(LESSONS_KEY, null);
-    if (local) return { lessons: local, source: "saved" };
-    return { lessons: [], source: "empty" };
+    try { localStorage.removeItem(OLD_DIRTY_KEY); } catch (e) {}
+    await flushQueue(); // send offline edits first
+    let lessons = read(LESSONS_KEY, []);
+    let source = lessons.length ? "saved" : "empty";
+    try {
+      const server = await api("/api/teacher/lessons");
+      if (Array.isArray(server)) {
+        write(LESSONS_KEY, server);
+        lessons = server;
+        source = "live";
+      }
+    } catch (e) { /* offline: use the last copy */ }
+    const changes = read(PENDING_KEY, {});
+    return { lessons: applyChanges(lessons, changes), source, pending: Object.keys(changes).length };
   }
 
   // real results from the server (or its last copy) plus everything played on this device
@@ -119,7 +131,7 @@ const TeacherService = (() => {
     try { local = await LocalDb.getAll(); } catch (e) {}
 
     let combined = mergeAttempts(server, local).map(fromGame);
-    if (!combined.length) source = "empty";
+    if (!combined.length && source === "live") source = "empty"; // "saved" = server not reached
     return { attempts: combined.filter(a => !childId || a.childId === childId), source };
   }
 
@@ -222,22 +234,81 @@ const TeacherService = (() => {
         : String(a[sort]).localeCompare(String(b[sort])));
   }
 
-  // One row per quiz, using the student's latest try
-  function studentQuizzes(attempts) {
-    const latest = new Map();
-    [...attempts].sort((a, b) => a.timestamp - b.timestamp)
-      .forEach(a => latest.set(a.title || a.activityId || "Quiz", a));
-    return [...latest].map(([title, a]) => {
-      const sum = summariseStudent([a]);
-      return {
-        title, accuracy: sum.accuracy, minutes: sum.minutes, points: sum.points, timestamp: a.timestamp,
-        right: Number(a.score) || 0, wrong: Number(a.mistakes) || 0, answers: a.answers || []
-      };
-    });
+  // Seconds as text, e.g. 72 -> "1 min 12 s"
+  function durationLabel(seconds) {
+    const s = Math.round(Number(seconds) || 0);
+    if (!s) return "-";
+    return s < 60 ? `${s} s` : `${Math.floor(s / 60)} min${s % 60 ? ` ${s % 60} s` : ""}`;
   }
 
-  // Total score per child, for all quizzes or one quiz
-  function topStars(attempts, quizTitle = "") {
+  // Student history: every try (not only the latest), newest first.
+  // days: 0 = all time, 1 = today, 7 = today and the 6 days before it
+  function studentHistory(attempts, { quiz = "", days = 0, now = new Date() } = {}) {
+    const from = days
+      ? new Date(now.getFullYear(), now.getMonth(), now.getDate() - (days - 1)).getTime()
+      : 0;
+    return attempts
+      .map(a => {
+        const right = Number(a.score) || 0;
+        const wrong = Number(a.mistakes) || 0;
+        return {
+          id: a.attemptId, title: a.title || a.activityId || "Quiz", subject: a.activityId || "Other",
+          timestamp: Number(a.timestamp) || 0, right, wrong, total: right + wrong,
+          accuracy: accuracy(right, wrong), seconds: Number(a.durationSeconds) || 0,
+          points: a.rewardPoints ?? null, answers: a.answers || []
+        };
+      })
+      .filter(r => (!quiz || r.title === quiz) && r.timestamp >= from)
+      .sort((a, b) => b.timestamp - a.timestamp);
+  }
+
+  function timeOf(timestamp) {
+    const d = new Date(timestamp);
+    return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+  }
+
+  // One CSV line per try
+  function historyCsvRows(studentName, rows) {
+    return [
+      ["Student", "Date", "Time", "Activity", "Subject", "Correct", "Mistakes", "Questions",
+        "Accuracy (%)", "Time spent (seconds)", "Points", "Questions to practise"],
+      ...rows.map(r => [
+        studentName, isoDate(new Date(r.timestamp)), timeOf(r.timestamp), r.title, r.subject,
+        r.right, r.wrong, r.total, r.accuracy, r.seconds || "", r.points ?? "",
+        r.answers.filter(a => !a.correct).map(a => a.question).join("; ")
+      ])
+    ];
+  }
+
+  // One CSV line per answered question, for every try in the list
+  function answersCsvRows(studentName, rows) {
+    return [
+      ["Student", "Date", "Time", "Activity", "No", "Question", "Result"],
+      ...rows.flatMap(r => r.answers.map((a, i) => [
+        studentName, isoDate(new Date(r.timestamp)), timeOf(r.timestamp), r.title,
+        i + 1, a.question, a.correct ? "Correct" : "Wrong"
+      ]))
+    ];
+  }
+
+  // Overall page: one CSV line per question
+  function questionCsvRows(quizTitle, stats) {
+    return [
+      ["Quiz", "No", "Question", "Right", "Wrong", "Right (%)"],
+      ...stats.map(r => [quizTitle, r.no, r.question, r.correct, r.wrong, accuracy(r.correct, r.wrong)])
+    ];
+  }
+
+  // Overall page: one CSV line per student, in leaderboard order
+  function leaderboardCsvRows(quizTitle, board) {
+    return [
+      ["Student", "Quiz", "Activities done", "Correct answers (first try)", "Accuracy (%)"],
+      ...board.map(s => [s.name, quizTitle || "All quizzes", s.attempts, s.correct, s.attempts ? s.accuracy : ""])
+    ];
+  }
+
+  // Questions right on the first try per child, for all quizzes or one quiz
+  function topScores(attempts, quizTitle = "") {
     const totals = new Map();
     attempts
       .filter(a => !quizTitle || (a.title || a.activityId) === quizTitle)
@@ -245,39 +316,53 @@ const TeacherService = (() => {
     return [...totals].map(([id, score]) => ({ id, score })).sort((a, b) => b.score - a.score);
   }
 
-  // the whole lesson list is sent, so repeating a send is harmless
-  async function flushQueue() {
-    if (!read(DIRTY_KEY, false)) return 0;
+  // Only the changed lessons are applied to the server's current list,
+  // so an old copy in this browser can never replace newer lessons.
+  async function sendChanges(extra) {
+    const changes = { ...read(PENDING_KEY, {}), ...extra };
+    if (!Object.keys(changes).length) return 0;
     try {
-      await api("/api/teacher/lessons", { method: "PUT", body: JSON.stringify(read(LESSONS_KEY, [])) });
-      write(DIRTY_KEY, false);
-      try { localStorage.removeItem(DIRTY_KEY); } catch (e) {}
-      return 0;
+      const server = await api("/api/teacher/lessons");
+      if (!Array.isArray(server)) return 1;
+      const lessons = applyChanges(server, changes);
+      await api("/api/teacher/lessons", { method: "PUT", body: JSON.stringify(lessons) });
+      write(LESSONS_KEY, lessons);
+      // keep anything that was changed again while this was being sent
+      const left = Object.fromEntries(Object.entries(read(PENDING_KEY, {}))
+        .filter(([id, value]) => JSON.stringify(value) !== JSON.stringify(changes[id])));
+      write(PENDING_KEY, left);
+      return Object.keys(left).length ? 1 : 0;
     } catch (e) { return 1; }
   }
 
-  async function storeLessons(lessons) {
-    write(LESSONS_KEY, lessons);
-    write(DIRTY_KEY, true);
-    return (await flushQueue()) > 0;
+  // one send at a time
+  let sending = Promise.resolve();
+  function flushQueue(extra = {}) {
+    sending = sending.then(() => sendChanges(extra));
+    return sending;
   }
 
-  async function saveLesson(lesson) {
-    lesson.edited = true;
-    const lessons = read(LESSONS_KEY, []).filter(l => l.id !== lesson.id);
-    lessons.push({ ...lesson, savedAt: Date.now() });
-    return { saved: true, queued: await storeLessons(lessons) };
+  // saved is false only when neither the server nor this browser could keep the change
+  async function storeChange(id, value) {
+    const change = { [id]: value };
+    const kept = write(PENDING_KEY, { ...read(PENDING_KEY, {}), ...change });
+    const queued = (await flushQueue(kept ? {} : change)) > 0;
+    return { saved: kept || !queued, queued };
+  }
+
+  function saveLesson(lesson) {
+    return storeChange(lesson.id, { ...lesson, edited: true, savedAt: Date.now() });
   }
 
   async function deleteLesson(id) {
-    const lessons = read(LESSONS_KEY, []).filter(l => l.id !== id);
-    return { deleted: true, queued: await storeLessons(lessons) };
+    const { saved, queued } = await storeChange(id, null);
+    return { deleted: saved, queued };
   }
 
   async function getPendingCount() {
     let local = [];
     try { local = await LocalDb.getPending(); } catch (e) {}
-    return local.length + (read(DIRTY_KEY, false) ? 1 : 0);
+    return local.length + Object.keys(read(PENDING_KEY, {})).length;
   }
 
   function toCsv(rows) {
@@ -296,8 +381,14 @@ const TeacherService = (() => {
     accuracy,
     summariseStudent,
     filterLessons,
-    studentQuizzes,
-    topStars,
+    durationLabel,
+    timeOf,
+    studentHistory,
+    historyCsvRows,
+    answersCsvRows,
+    questionCsvRows,
+    leaderboardCsvRows,
+    topScores,
     isoDate,
     classSubjectAverages,
     classQuizAverages,

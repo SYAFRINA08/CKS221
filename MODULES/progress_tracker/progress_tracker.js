@@ -1,7 +1,19 @@
 const ProgressTracker = (() => {
   const API_URL = "/api/progress/sync";
 
+  const BATCH = 50; // a long offline queue is sent in small parts
+  const RETRY_MS = 30000;
+
   let syncing = false; // prevent overlapping sync calls
+
+  // a student sends only their own results; another child's results wait on
+  // this device until that child or a teacher logs in
+  async function getMyPending() {
+    const pending = await LocalDb.getPending();
+    if (sessionStorage.getItem("currentRole") !== "Student") return pending;
+    const me = sessionStorage.getItem("currentUser");
+    return pending.filter((r) => r.childId === me);
+  }
 
   // send state to ui (badge listens to this)
   function notify(state) {
@@ -49,7 +61,14 @@ const ProgressTracker = (() => {
     return record;
   }
 
-  // send all pending records to server
+  // On a shared tablet, results of another student stay saved here until
+  // that student or a teacher logs in. The server applies the same rule.
+  function mayBeSent(record) {
+    return sessionStorage.getItem("currentRole") === "Teacher" ||
+      record.childId === sessionStorage.getItem("currentUser");
+  }
+
+  // send pending records to server
   async function syncToCloud() {
     if (syncing) return { status: "busy" };
 
@@ -60,23 +79,28 @@ const ProgressTracker = (() => {
 
     syncing = true;
     try {
-      const pending = await LocalDb.getPending();
+      const pending = (await LocalDb.getPending()).filter(mayBeSent);
       if (pending.length === 0) {
         notify("synced");
         return { status: "nothing-to-sync" };
       }
 
       notify("syncing");
-      const response = await fetch(API_URL, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ records: pending }),
-      });
-      if (!response.ok) throw new Error("Server replied " + response.status);
+      let count = 0;
+      for (let i = 0; i < pending.length; i += BATCH) {
+        const response = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ records: pending.slice(i, i + BATCH) }),
+        });
+        if (!response.ok) throw new Error("Server replied " + response.status);
 
-      await LocalDb.markSynced(pending.map((r) => r.attemptId));
-      notify("synced");
-      return { status: "synced", count: pending.length };
+        const { accepted } = await response.json();
+        await LocalDb.markSynced(accepted);
+        count += accepted.length;
+      }
+      notify(count === pending.length ? "synced" : "pending");
+      return { status: "synced", count };
     } catch (err) {
       // network dropped or server down, keep records pending
       console.warn("[ProgressTracker] sync failed, will retry:", err.message);
@@ -90,6 +114,13 @@ const ProgressTracker = (() => {
   // sync automatically when connection returns
   window.addEventListener("online", () => syncToCloud());
   window.addEventListener("offline", () => notify("offline"));
+
+  // the server can be down while the Wi-Fi is fine, so also try again by itself
+  setInterval(async () => {
+    try {
+      if (navigator.onLine && (await getMyPending()).length) syncToCloud();
+    } catch (err) { /* try again next time */ }
+  }, RETRY_MS);
 
   return { recordResult, saveLocally, syncToCloud };
 })();

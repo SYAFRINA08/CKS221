@@ -199,7 +199,18 @@ body.dark-theme { background: #18252e; color: #f0f6fa; --surface: #263945; --pan
     text-align: center;
 }
 .dark-theme .brand, .dark-theme .brand strong, .dark-theme .hero-panel h1 span { color: #b7e5ff; }
-.dark-theme button, .dark-theme .small-btn { color: #fff; background: #374d5e; border-color: #7996a7; box-shadow: 0 4px #526d7c; }
+.dark-theme button,
+.dark-theme .small-btn,
+.dark-theme .profile-btn,
+.dark-theme .student-menu-btn,
+.dark-theme .student-profile-btn,
+.dark-theme .student-profile-btn:nth-child(n),
+.dark-theme .key-action {
+    color: #fff;
+    background: #374d5e;
+    border-color: #7996a7;
+    box-shadow: 0 4px #526d7c;
+}
 .dark-theme .start-btn { background: #435f49; }
 .dark-theme #message { color: #ffb8a7; }
 body.high-contrast { color: #fff937; background: #000; --surface: #000; --panel: #000; --border: #fff937; --shadow: #000; --green: #000; --green-edge: #fff937; --blue: #000; --blue-edge: #fff937; }
@@ -214,7 +225,19 @@ body.high-contrast { color: #fff937; background: #000; --surface: #000; --panel:
     box-shadow: none;
 }
 .high-contrast .brand, .high-contrast .brand strong, .high-contrast .hero-panel h1 span, .high-contrast #message { color: #fff937; }
-.high-contrast button, .high-contrast .small-btn, .high-contrast input { color: #fff937; background: #000; border: 2px solid #fff937; box-shadow: none; }
+.high-contrast button,
+.high-contrast .small-btn,
+.high-contrast input,
+.high-contrast .profile-btn,
+.high-contrast .student-menu-btn,
+.high-contrast .student-profile-btn,
+.high-contrast .student-profile-btn:nth-child(n),
+.high-contrast .key-action {
+    color: #fff937;
+    background: #000;
+    border: 2px solid #fff937;
+    box-shadow: none;
+}
 .high-contrast button:focus-visible, .high-contrast input:focus-visible, .high-contrast a:focus-visible { outline-color: #fff; }
 .high-contrast .preference-buttons button[aria-pressed="true"] { outline: 3px solid #fff; }
 @media (max-width: 850px) {
