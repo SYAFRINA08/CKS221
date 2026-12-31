@@ -5,6 +5,7 @@ let activities = [];
 let currentActivity = null;
 let currentQuestionIndex = 0;
 let stars = 0;
+let completedQuestions = new Set();
 
 // details of the current play, sent to the Progress Tracker at the end
 let playStart = 0;
@@ -17,33 +18,24 @@ const activityContainer =
 const questionContainer =
     document.getElementById("questionContainer");
 
-// Filled using the verified server profile, not a client-supplied ID.
-let currentUser = null;
-let rewardController = null;
-let attemptIndex = 0;
-let playPoints = 0;
+// Read the logged-in username from sessionStorage (set by login.js)
+const currentUser =
+    sessionStorage.getItem("currentUser") ||
+    localStorage.getItem("currentUser") ||
+    "guest";
 
-function setupRewards() {
-    rewardController = new window.FeedbackRewardController();
-    const ledger = rewardController.service.ledger;
-    // Preserve old locally earned stars, migrating each unique question once.
-    let old = {};
-    try { old = JSON.parse(localStorage.getItem("sunnyTrailProgress_" + currentUser) || "{}"); } catch {}
-    for (const id of new Set(Array.isArray(old.completedQuestions) ? old.completedQuestions : [])) {
-        if (typeof id === "string" && id && !ledger.hasReward(currentUser, id)) {
-            ledger.recordReward({ childId: currentUser, activityId: "legacy",
-                rewardId: id, deltaPoints: 10, stars: 1 });
-        }
-    }
-    const earned = ledger.getUserLedger(currentUser);
-    ledger.unlockMilestones(currentUser,
-        window.MilestoneGenerator.evaluateMilestones(earned.points, earned.milestones.map(m => m.id)));
-    stars = earned.stars;
-    rewardController.preloadAssets([
-        { key: "success", url: "../feedback_reward/assets/success.wav" },
-        { key: "nudge", url: "../feedback_reward/assets/nudge.wav" }
-    ]);
-}
+const progressKey = `sunnyTrailProgress_${currentUser}`;
+
+// Load saved progress for THIS user only
+const savedProgress = JSON.parse(
+    localStorage.getItem(progressKey) || "{}"
+);
+
+stars = savedProgress.stars || 0;
+
+completedQuestions = new Set(
+    savedProgress.completedQuestions || []
+);
 
 // Load activities from backend
 async function loadActivities() {
@@ -157,7 +149,6 @@ function startActivity(activityID) {
     currentQuestionIndex = 0;
     playStart = Date.now();
     playStars = 0;
-    playPoints = 0;
     playAnswers = [];
 
     showScreen("gameScreen");
@@ -172,7 +163,6 @@ function displayQuestion() {
         currentActivity.questions[currentQuestionIndex];
 
     questionContainer.innerHTML = "";
-    attemptIndex = 0;
 
     const questionTitle = document.createElement("h2");
 
@@ -283,24 +273,42 @@ function checkAnswer(selectedAnswer, selectedButton) {
         };
     }
 
-    const correct = selectedAnswer === question.correctAnswer;
-    rewardController.mountEl = feedback;
-    rewardController.audio.muted = document.body.classList.contains("calm-mode");
-    const { result } = rewardController.handleAnswerResult({
-        childId: currentUser, activityId: currentActivity.id,
-        questionId: question.id, isCorrect: correct, attemptIndex: attemptIndex++
-    });
+    if (selectedAnswer === question.correctAnswer) {
 
-    if (correct) {
-        if (result.status === "reward") {
+        const questionKey =
+            `${currentActivity.id}-${question.id}`;
+
+        if (!completedQuestions.has(questionKey)) {
+
+            completedQuestions.add(questionKey);
+
+            stars++;
             playStars++;
-            playPoints += result.pointsAwarded;
+
+            saveProgress();
         }
-        stars = result.totalStars;
+
+        feedback.textContent =
+            `🌟 ${question.feedback}`;
+
+        feedback.className = "success-feedback";
+
         selectedButton.classList.add("correct");
-        allButtons.forEach(button => { button.disabled = true; });
+
+        allButtons.forEach(button => {
+            button.disabled = true;
+        });
+
         document.querySelector(".continue-button").hidden = false;
+
         updateStars();
+
+    } else {
+
+        feedback.textContent =
+            "Good try! You can try again. 💚";
+
+        feedback.className = "try-feedback";
     }
 }
 
@@ -384,8 +392,7 @@ function saveResult() {
         mistakes: playAnswers.length - score,
         answers: playAnswers,
         durationSeconds: Math.round((Date.now() - playStart) / 1000),
-        rewardPoints: playStars, // keep existing dashboard star unit
-        pointsEarned: playPoints
+        rewardPoints: playStars
     });
 }
 
@@ -399,6 +406,17 @@ function updateStars() {
     }
 }
 
+//Save Progress
+function saveProgress() {
+    localStorage.setItem(
+        progressKey,
+        JSON.stringify({
+            stars: stars,
+            completedQuestions: [...completedQuestions]
+        })
+    );
+}
+
 // Navigation
 function showScreen(screenID) {
     document.querySelectorAll(".screen").forEach(screen => {
@@ -409,31 +427,15 @@ function showScreen(screenID) {
 
     if (screenID === "rewardsScreen") {
         updateStars();
-        if (rewardController && currentUser) {
-            const ledger = rewardController.service.ledger.getUserLedger(currentUser);
-            document.getElementById("rewardPoints").textContent = ledger.points;
-            const list = document.getElementById("rewardMilestones");
-            list.replaceChildren();
-            for (const m of ledger.milestones) {
-                const item = document.createElement("li");
-                item.textContent = m.label;
-                list.appendChild(item);
-            }
-        }
     }
 
     window.scrollTo(0, 0);
 }
 
-// Wait for role verification before loading activities or rewards.
-document.addEventListener("DOMContentLoaded", async () => {
-    const user = await requireRole("Student");
-    if (!user) return;
-    currentUser = user.userName;
-    setupRewards();
-    updateStars();
-    showScreen(new URLSearchParams(window.location.search).get("view") === "rewards"
-        ? "rewardsScreen" : "homeScreen");
+// Load activities when page opens
+document.addEventListener("DOMContentLoaded", () => {
+
     loadActivities();
-    ProgressTracker.syncToCloud();
+
+    showScreen("homeScreen");
 });
