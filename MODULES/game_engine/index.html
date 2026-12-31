@@ -81,6 +81,21 @@
                 Choose Your Learning World
             </h2>
 
+            <div class="age-filter-bar">
+                <label for="ageFilter" class="age-filter-label">
+                    🔍 Filter by Age Group:
+                </label>
+
+                <div class="age-select-wrap">
+                    <select id="ageFilter" class="age-filter-select" onchange="displayActivities()">
+                        <option value="all">🌈 All Ages</option>
+                        <option value="4-6">🐣 4–6 years (Early Explorers)</option>
+                        <option value="7-9">🦊 7–9 years (Young Adventurers)</option>
+                        <option value="10-12">🧭 10–12 years (Trail Masters) 🏆</option>
+                    </select>
+                </div>
+            </div>
+
             <div id="activityContainer"
                  class="activity-grid">
 

@@ -665,3 +665,101 @@ body.calm-mode *::after {
     transition: none !important;
     scroll-behavior: auto !important;
 }
+
+/* AGE GROUP FILTER BAR */
+
+.age-filter-bar {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin-bottom: 24px;
+}
+
+.age-filter-label {
+    background: white;
+    border: 3px solid #B6E3F3;
+    border-radius: 999px;
+    padding: 12px 20px;
+    font-size: 17px;
+    font-weight: bold;
+    color: #284B5B;
+    box-shadow: 0 4px #C8E6F2;
+    white-space: nowrap;
+}
+
+.age-select-wrap {
+    position: relative;
+    display: inline-block;
+    min-width: 290px;
+}
+
+/* Custom yellow circular dropdown arrow */
+.age-select-wrap::after {
+    content: "▾";
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 30px;
+    height: 30px;
+    background: #F1CC56;
+    color: #284B5B;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    font-weight: bold;
+    pointer-events: none;
+}
+
+.age-filter-select {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 100%;
+    background: #FFF9E6;
+    border: 3px solid #E8C25B;
+    border-radius: 999px;
+    padding: 12px 54px 12px 20px;
+    font-family: inherit;
+    font-size: 17px;
+    font-weight: bold;
+    color: #284B5B;
+    box-shadow: 0 4px #E8C25B;
+    cursor: pointer;
+    min-height: 48px;
+}
+
+.age-filter-select:hover {
+    background: #FFF3CC;
+}
+
+.age-filter-select:focus-visible {
+    outline: 4px solid #245F9C;
+    outline-offset: 4px;
+}
+
+/* Accessibility theme overrides */
+body.calm-mode .age-filter-label,
+body.calm-mode .age-filter-select {
+    background: #E5EFE9;
+    border-color: #A3BDB0;
+    box-shadow: none;
+}
+
+body.dark-theme .age-filter-label,
+body.dark-theme .age-filter-select {
+    background: #263945;
+    color: #f0f6fa;
+    border-color: #7996a7;
+    box-shadow: none;
+}
+
+body.high-contrast .age-filter-label,
+body.high-contrast .age-filter-select {
+    background: #000;
+    color: #fff937;
+    border-color: #fff937;
+    box-shadow: none;
+}

@@ -458,5 +458,1385 @@
         ]
       }
     ]
+  },
+  {
+    "id": "number-forest-4-6",
+    "title": "Number Forest (4–6)",
+    "subject": "Mathematics",
+    "description": "Explore numbers and counting!",
+    "image": "🔢",
+    "color": "green",
+    "date": "2026-12-31",
+    "time": "09:00",
+    "assigned": [
+      "all"
+    ],
+    "questions": [
+      {
+        "id": "num-4-6-001",
+        "text": "How many apples are there?",
+        "image": "🍎 🍎 🍎",
+        "hint": "Count each apple one by one.",
+        "feedback": "Amazing! There are 3 apples!",
+        "answers": [
+          {
+            "text": "2",
+            "correct": false
+          },
+          {
+            "text": "3",
+            "correct": true
+          },
+          {
+            "text": "4",
+            "correct": false
+          },
+          {
+            "text": "5",
+            "correct": false
+          }
+        ]
+      },
+      {
+        "id": "num-4-6-002",
+        "text": "What is 2 + 2?",
+        "image": "⭐ ⭐ + ⭐ ⭐",
+        "hint": "Count all four stars.",
+        "feedback": "Wonderful! 2 plus 2 equals 4!",
+        "answers": [
+          {
+            "text": "3",
+            "correct": false
+          },
+          {
+            "text": "4",
+            "correct": true
+          },
+          {
+            "text": "5",
+            "correct": false
+          },
+          {
+            "text": "6",
+            "correct": false
+          }
+        ]
+      },
+      {
+        "id": "num-4-6-003",
+        "text": "How many chicks are there?",
+        "image": "🐥 🐥 🐥 🐥 🐥",
+        "hint": "Point and count each chick from left to right.",
+        "feedback": "Wonderful! There are 5 little chicks!",
+        "answers": [
+          {
+            "text": "4",
+            "correct": false
+          },
+          {
+            "text": "5",
+            "correct": true
+          },
+          {
+            "text": "6",
+            "correct": false
+          },
+          {
+            "text": "7",
+            "correct": false
+          }
+        ]
+      },
+      {
+        "id": "num-4-6-004",
+        "text": "Which number comes after 5?",
+        "image": "5️⃣ ➡️ ❓",
+        "hint": "Count up slowly: 3, 4, 5, ...",
+        "feedback": "Good job! 6 comes right after 5!",
+        "answers": [
+          {
+            "text": "4",
+            "correct": false
+          },
+          {
+            "text": "6",
+            "correct": true
+          },
+          {
+            "text": "7",
+            "correct": false
+          },
+          {
+            "text": "8",
+            "correct": false
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "number-forest-7-9",
+    "title": "Number Forest (7–9)",
+    "subject": "Mathematics",
+    "description": "Level up with addition, multiplication, and shapes!",
+    "image": "🔢",
+    "color": "green",
+    "date": "2026-12-31",
+    "time": "09:00",
+    "assigned": [
+      "all"
+    ],
+    "questions": [
+      {
+        "id": "num-7-9-001",
+        "text": "What is 7 + 8?",
+        "image": "7 + 8 = ?",
+        "hint": "Try 7 + 7 = 14, then add 1 more.",
+        "feedback": "Great job! 7 + 8 equals 15!",
+        "answers": [
+          {
+            "text": "13",
+            "correct": false
+          },
+          {
+            "text": "14",
+            "correct": false
+          },
+          {
+            "text": "15",
+            "correct": true
+          },
+          {
+            "text": "16",
+            "correct": false
+          }
+        ]
+      },
+      {
+        "id": "num-7-9-002",
+        "text": "What is 4 × 6?",
+        "image": "4 × 6 = ?",
+        "hint": "Add 6 four times: 6 + 6 + 6 + 6.",
+        "feedback": "Awesome! 4 times 6 equals 24!",
+        "answers": [
+          {
+            "text": "20",
+            "correct": false
+          },
+          {
+            "text": "22",
+            "correct": false
+          },
+          {
+            "text": "24",
+            "correct": true
+          },
+          {
+            "text": "28",
+            "correct": false
+          }
+        ]
+      },
+      {
+        "id": "num-7-9-003",
+        "text": "A square has sides of 4 cm. What is its perimeter?",
+        "image": "⬜ 4 cm",
+        "hint": "A square has 4 equal sides.",
+        "feedback": "Spot on! 4 + 4 + 4 + 4 = 16 cm!",
+        "answers": [
+          {
+            "text": "8 cm",
+            "correct": false
+          },
+          {
+            "text": "12 cm",
+            "correct": false
+          },
+          {
+            "text": "16 cm",
+            "correct": true
+          },
+          {
+            "text": "20 cm",
+            "correct": false
+          }
+        ]
+      },
+      {
+        "id": "num-7-9-004",
+        "text": "12 + _ = 15?",
+        "image": "12 + ❓ = 15",
+        "hint": "Count up from 12 to 15.",
+        "feedback": "Good job! 12 + 3 = 15.",
+        "answers": [
+          {
+            "text": "5",
+            "correct": false
+          },
+          {
+            "text": "3",
+            "correct": true
+          },
+          {
+            "text": "4",
+            "correct": false
+          },
+          {
+            "text": "2",
+            "correct": false
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "number-forest-10-12",
+    "title": "Number Forest (10–12)",
+    "subject": "Mathematics",
+    "description": "Tackle percentages, fractions, and word problems!",
+    "image": "🔢",
+    "color": "green",
+    "date": "2026-12-31",
+    "time": "09:00",
+    "assigned": [
+      "all"
+    ],
+    "questions": [
+      {
+        "id": "num-10-12-001",
+        "text": "If 3 notebooks cost RM 12, how much do 5 notebooks cost?",
+        "image": "📓 × 5",
+        "hint": "First divide 12 by 3 to find the price of 1 notebook.",
+        "feedback": "Perfect! Each notebook is RM 4, so 5 × 4 = RM 20!",
+        "answers": [
+          {
+            "text": "RM 15",
+            "correct": false
+          },
+          {
+            "text": "RM 18",
+            "correct": false
+          },
+          {
+            "text": "RM 20",
+            "correct": true
+          },
+          {
+            "text": "RM 24",
+            "correct": false
+          }
+        ]
+      },
+      {
+        "id": "num-10-12-002",
+        "text": "What is 25% of 80?",
+        "image": "25% of 80",
+        "hint": "25% is the same as dividing by 4.",
+        "feedback": "Spot on! 25% is one quarter, and 80 ÷ 4 = 20!",
+        "answers": [
+          {
+            "text": "15",
+            "correct": false
+          },
+          {
+            "text": "20",
+            "correct": true
+          },
+          {
+            "text": "25",
+            "correct": false
+          },
+          {
+            "text": "40",
+            "correct": false
+          }
+        ]
+      },
+      {
+        "id": "num-10-12-003",
+        "text": "What is 3/4 + 1/4?",
+        "image": "¾ + ¼",
+        "hint": "The denominators match, so just add the top numbers.",
+        "feedback": "Excellent! 3/4 + 1/4 = 4/4, which equals 1!",
+        "answers": [
+          {
+            "text": "1/2",
+            "correct": false
+          },
+          {
+            "text": "3/8",
+            "correct": false
+          },
+          {
+            "text": "1",
+            "correct": true
+          },
+          {
+            "text": "2",
+            "correct": false
+          }
+        ]
+      },
+      {
+        "id": "num-10-12-004",
+        "text": "Solve: 144 ÷ 12 = ?",
+        "image": "144 ÷ 12",
+        "hint": "What number multiplied by 12 gives 144?",
+        "feedback": "Brilliant! 12 × 12 = 144!",
+        "answers": [
+          {
+            "text": "10",
+            "correct": false
+          },
+          {
+            "text": "11",
+            "correct": false
+          },
+          {
+            "text": "12",
+            "correct": true
+          },
+          {
+            "text": "14",
+            "correct": false
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "word-valley-4-6",
+    "title": "Word Valley (4–6)",
+    "subject": "Language",
+    "description": "Discover letters and first words!",
+    "image": "📚",
+    "color": "blue",
+    "date": "2026-12-31",
+    "time": "09:00",
+    "assigned": [
+      "all"
+    ],
+    "questions": [
+      {
+        "id": "word-4-6-001",
+        "text": "Which letter starts the word Apple?",
+        "image": "🍎",
+        "hint": "Apple begins with the first letter of the alphabet.",
+        "feedback": "Excellent! Apple starts with A!",
+        "answers": [
+          {
+            "text": "A",
+            "correct": true
+          },
+          {
+            "text": "B",
+            "correct": false
+          },
+          {
+            "text": "C",
+            "correct": false
+          },
+          {
+            "text": "D",
+            "correct": false
+          }
+        ]
+      },
+      {
+        "id": "word-4-6-002",
+        "text": "Which word matches this animal?",
+        "image": "🐱",
+        "hint": "The animal says meow.",
+        "feedback": "Great work! This is a cat!",
+        "answers": [
+          {
+            "text": "Dog",
+            "correct": false
+          },
+          {
+            "text": "Cat",
+            "correct": true
+          },
+          {
+            "text": "Bird",
+            "correct": false
+          },
+          {
+            "text": "Fish",
+            "correct": false
+          }
+        ]
+      },
+      {
+        "id": "word-4-6-003",
+        "text": "What comes after the letter H?",
+        "image": "H ➡️ ❓",
+        "hint": "Sing the ABC song!",
+        "feedback": "Great work! G, H, I, J!",
+        "answers": [
+          {
+            "text": "G",
+            "correct": false
+          },
+          {
+            "text": "J",
+            "correct": false
+          },
+          {
+            "text": "K",
+            "correct": false
+          },
+          {
+            "text": "I",
+            "correct": true
+          }
+        ]
+      },
+      {
+        "id": "word-4-6-004",
+        "text": "Which word rhymes with 'Sun'?",
+        "image": "☀️",
+        "hint": "Listen for the word that ends with '-un'.",
+        "feedback": "Yay! Sun and Fun rhyme!",
+        "answers": [
+          {
+            "text": "Fun",
+            "correct": true
+          },
+          {
+            "text": "Cat",
+            "correct": false
+          },
+          {
+            "text": "Dog",
+            "correct": false
+          },
+          {
+            "text": "Hat",
+            "correct": false
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "word-valley-7-9",
+    "title": "Word Valley (7–9)",
+    "subject": "Language",
+    "description": "Build vocabulary, spelling, and grammar!",
+    "image": "📚",
+    "color": "blue",
+    "date": "2026-12-31",
+    "time": "09:00",
+    "assigned": [
+      "all"
+    ],
+    "questions": [
+      {
+        "id": "word-7-9-001",
+        "text": "Which word is the opposite of 'brave'?",
+        "image": "📖",
+        "hint": "Think about how someone feels when they are afraid.",
+        "feedback": "Excellent! 'Scared' is the opposite of 'brave'!",
+        "answers": [
+          {
+            "text": "Scared",
+            "correct": true
+          },
+          {
+            "text": "Happy",
+            "correct": false
+          },
+          {
+            "text": "Loud",
+            "correct": false
+          },
+          {
+            "text": "Fast",
+            "correct": false
+          }
+        ]
+      },
+      {
+        "id": "word-7-9-002",
+        "text": "Choose the correct spelling:",
+        "image": "✏️",
+        "hint": "Remember the 'i' comes before the 'e'.",
+        "feedback": "Great work! 'Friend' is spelled correctly!",
+        "answers": [
+          {
+            "text": "Frend",
+            "correct": false
+          },
+          {
+            "text": "Friend",
+            "correct": true
+          },
+          {
+            "text": "Freind",
+            "correct": false
+          },
+          {
+            "text": "Fren",
+            "correct": false
+          }
+        ]
+      },
+      {
+        "id": "word-7-9-003",
+        "text": "Which word is a noun (a person, place, or thing)?",
+        "image": "🏫",
+        "hint": "Look for the word that names a place you visit.",
+        "feedback": "Great work! 'School' is a place, so it is a noun!",
+        "answers": [
+          {
+            "text": "Run",
+            "correct": false
+          },
+          {
+            "text": "Jump",
+            "correct": false
+          },
+          {
+            "text": "School",
+            "correct": true
+          },
+          {
+            "text": "Quickly",
+            "correct": false
+          }
+        ]
+      },
+      {
+        "id": "word-7-9-004",
+        "text": "What is the French word for 'Thank You'?",
+        "image": "🇫🇷",
+        "hint": "It starts with the letter M.",
+        "feedback": "Great work! 'Merci' means Thank You in French!",
+        "answers": [
+          {
+            "text": "Hola",
+            "correct": false
+          },
+          {
+            "text": "Xie Xie",
+            "correct": false
+          },
+          {
+            "text": "Terima Kasih",
+            "correct": false
+          },
+          {
+            "text": "Merci",
+            "correct": true
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "word-valley-10-12",
+    "title": "Word Valley (10–12)",
+    "subject": "Language",
+    "description": "Practice reading inference, synonyms, and grammar!",
+    "image": "📚",
+    "color": "blue",
+    "date": "2026-12-31",
+    "time": "09:00",
+    "assigned": [
+      "all"
+    ],
+    "questions": [
+      {
+        "id": "word-10-12-001",
+        "text": "Ali brought an umbrella because the sky turned dark. Why did he bring it?",
+        "image": "☂️",
+        "hint": "Think about what weather follows a dark sky.",
+        "feedback": "Correct! A dark sky is a clue that rain is coming!",
+        "answers": [
+          {
+            "text": "It might rain",
+            "correct": true
+          },
+          {
+            "text": "It was sunny",
+            "correct": false
+          },
+          {
+            "text": "He was lost",
+            "correct": false
+          },
+          {
+            "text": "It was cold",
+            "correct": false
+          }
+        ]
+      },
+      {
+        "id": "word-10-12-002",
+        "text": "Which word is a synonym (similar meaning) for 'enormous'?",
+        "image": "🐘",
+        "hint": "Think about the size of an elephant.",
+        "feedback": "Awesome! 'Enormous' and 'Huge' both mean very big!",
+        "answers": [
+          {
+            "text": "Tiny",
+            "correct": false
+          },
+          {
+            "text": "Huge",
+            "correct": true
+          },
+          {
+            "text": "Quick",
+            "correct": false
+          },
+          {
+            "text": "Quiet",
+            "correct": false
+          }
+        ]
+      },
+      {
+        "id": "word-10-12-003",
+        "text": "Choose the sentence with correct punctuation:",
+        "image": "✍️",
+        "hint": "Check the first letter and the ending mark.",
+        "feedback": "Spot on! Questions start with a capital letter and end with a question mark.",
+        "answers": [
+          {
+            "text": "where are you going.",
+            "correct": false
+          },
+          {
+            "text": "Where are you going?",
+            "correct": true
+          },
+          {
+            "text": "where are you going?",
+            "correct": false
+          },
+          {
+            "text": "Where are you going",
+            "correct": false
+          }
+        ]
+      },
+      {
+        "id": "word-10-12-004",
+        "text": "What does the prefix 'un-' in 'unhappy' mean?",
+        "image": "😕",
+        "hint": "Adding 'un-' flips a word to its opposite.",
+        "feedback": "Well done! 'Un-' means 'not', so unhappy means not happy!",
+        "answers": [
+          {
+            "text": "Very",
+            "correct": false
+          },
+          {
+            "text": "Not",
+            "correct": true
+          },
+          {
+            "text": "Again",
+            "correct": false
+          },
+          {
+            "text": "Before",
+            "correct": false
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "puzzle-lake-4-6",
+    "title": "Puzzle Lake (4–6)",
+    "subject": "Matching",
+    "description": "Match cute animals and simple patterns!",
+    "image": "🧩",
+    "color": "purple",
+    "date": "2026-12-31",
+    "time": "09:00",
+    "assigned": [
+      "all"
+    ],
+    "questions": [
+      {
+        "id": "puzzle-4-6-001",
+        "text": "Find the matching panda.",
+        "image": "🐼",
+        "hint": "Look for the animal with black and white fur.",
+        "feedback": "Fantastic! You found the panda!",
+        "answers": [
+          {
+            "text": "🐶",
+            "correct": false
+          },
+          {
+            "text": "🐼",
+            "correct": true
+          },
+          {
+            "text": "🐱",
+            "correct": false
+          },
+          {
+            "text": "🐰",
+            "correct": false
+          }
+        ]
+      },
+      {
+        "id": "puzzle-4-6-002",
+        "text": "What comes next in the pattern?",
+        "image": "🔴 🔵 🔴 🔵",
+        "hint": "Look carefully at the colours.",
+        "feedback": "Perfect! The pattern repeats!",
+        "answers": [
+          {
+            "text": "🔴",
+            "correct": true
+          },
+          {
+            "text": "🟡",
+            "correct": false
+          },
+          {
+            "text": "🔵",
+            "correct": false
+          },
+          {
+            "text": "🟢",
+            "correct": false
+          }
+        ]
+      },
+      {
+        "id": "puzzle-4-6-003",
+        "text": "Which one is a lion?",
+        "image": "🐘 🦁 🐼 🐊",
+        "hint": "It has a big fluffy mane.",
+        "feedback": "Perfect! That is a lion!",
+        "answers": [
+          {
+            "text": "🐘",
+            "correct": false
+          },
+          {
+            "text": "🦁",
+            "correct": true
+          },
+          {
+            "text": "🐼",
+            "correct": false
+          },
+          {
+            "text": "🐊",
+            "correct": false
+          }
+        ]
+      },
+      {
+        "id": "puzzle-4-6-004",
+        "text": "Which animal lives in the water?",
+        "image": "🌊",
+        "hint": "Look for the animal with fins.",
+        "feedback": "Great job! Fish live in the water!",
+        "answers": [
+          {
+            "text": "🐠",
+            "correct": true
+          },
+          {
+            "text": "🐶",
+            "correct": false
+          },
+          {
+            "text": "🐱",
+            "correct": false
+          },
+          {
+            "text": "🐰",
+            "correct": false
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "puzzle-lake-7-9",
+    "title": "Puzzle Lake (7–9)",
+    "subject": "Matching",
+    "description": "Match sequences, pairs, and clues!",
+    "image": "🧩",
+    "color": "purple",
+    "date": "2026-12-31",
+    "time": "09:00",
+    "assigned": [
+      "all"
+    ],
+    "questions": [
+      {
+        "id": "puzzle-7-9-001",
+        "text": "Complete the sequence: 2, 4, 6, 8, _?",
+        "image": "2, 4, 6, 8, ❓",
+        "hint": "Add 2 to 8.",
+        "feedback": "Correct! Each number increases by 2!",
+        "answers": [
+          {
+            "text": "12",
+            "correct": false
+          },
+          {
+            "text": "9",
+            "correct": false
+          },
+          {
+            "text": "14",
+            "correct": false
+          },
+          {
+            "text": "10",
+            "correct": true
+          }
+        ]
+      },
+      {
+        "id": "puzzle-7-9-002",
+        "text": "Which item does NOT belong in this group?",
+        "image": "🍎 🍌 🍇 🚗",
+        "hint": "Three of these are things you can eat.",
+        "feedback": "Nice catch! A car is not a fruit!",
+        "answers": [
+          {
+            "text": "🍎",
+            "correct": false
+          },
+          {
+            "text": "🍌",
+            "correct": false
+          },
+          {
+            "text": "🍇",
+            "correct": false
+          },
+          {
+            "text": "🚗",
+            "correct": true
+          }
+        ]
+      },
+      {
+        "id": "puzzle-7-9-003",
+        "text": "Match the tool to the job: A doctor uses a ___.",
+        "image": "👨‍⚕️",
+        "hint": "Think about what hangs around a doctor's neck.",
+        "feedback": "Great match! Doctors listen to heartbeats with a stethoscope.",
+        "answers": [
+          {
+            "text": "Stethoscope",
+            "correct": true
+          },
+          {
+            "text": "Paintbrush",
+            "correct": false
+          },
+          {
+            "text": "Hammer",
+            "correct": false
+          },
+          {
+            "text": "Whistle",
+            "correct": false
+          }
+        ]
+      },
+      {
+        "id": "puzzle-7-9-004",
+        "text": "What comes next in the pattern: 🔺 🔺 🔵 🔺 🔺 🔵 🔺 🔺 _?",
+        "image": "🔺 🔺 🔵 🔺 🔺 🔵 🔺 🔺 ❓",
+        "hint": "Count how many triangles appear before each blue circle.",
+        "feedback": "Awesome! Two triangles are followed by one blue circle.",
+        "answers": [
+          {
+            "text": "🔺",
+            "correct": false
+          },
+          {
+            "text": "🔵",
+            "correct": true
+          },
+          {
+            "text": "🟩",
+            "correct": false
+          },
+          {
+            "text": "⭐",
+            "correct": false
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "puzzle-lake-10-12",
+    "title": "Puzzle Lake (10–12)",
+    "subject": "Matching",
+    "description": "Solve logic analogies and number patterns!",
+    "image": "🧩",
+    "color": "purple",
+    "date": "2026-12-31",
+    "time": "09:00",
+    "assigned": [
+      "all"
+    ],
+    "questions": [
+      {
+        "id": "puzzle-10-12-001",
+        "text": "Which number completes the pattern: 2, 6, 12, 20, _?",
+        "image": "2, 6, 12, 20, ❓",
+        "hint": "Find the difference between each pair of numbers.",
+        "feedback": "Fantastic! The gaps increase by +4, +6, +8, and +10!",
+        "answers": [
+          {
+            "text": "26",
+            "correct": false
+          },
+          {
+            "text": "28",
+            "correct": false
+          },
+          {
+            "text": "30",
+            "correct": true
+          },
+          {
+            "text": "32",
+            "correct": false
+          }
+        ]
+      },
+      {
+        "id": "puzzle-10-12-002",
+        "text": "Complete the analogy: Book is to Reading as Fork is to ___.",
+        "image": "📖 ➡️ 🍴",
+        "hint": "Think about what action you do with a fork.",
+        "feedback": "Correct! A book is used for reading, and a fork is used for eating!",
+        "answers": [
+          {
+            "text": "Cooking",
+            "correct": false
+          },
+          {
+            "text": "Eating",
+            "correct": true
+          },
+          {
+            "text": "Sleeping",
+            "correct": false
+          },
+          {
+            "text": "Drawing",
+            "correct": false
+          }
+        ]
+      },
+      {
+        "id": "puzzle-10-12-003",
+        "text": "If A = 1, B = 2, C = 3, what is C + A + B?",
+        "image": "🔤 ➕ 🔢",
+        "hint": "Replace each letter with its number, then add them.",
+        "feedback": "Brilliant! 3 + 1 + 2 = 6!",
+        "answers": [
+          {
+            "text": "4",
+            "correct": false
+          },
+          {
+            "text": "5",
+            "correct": false
+          },
+          {
+            "text": "6",
+            "correct": true
+          },
+          {
+            "text": "7",
+            "correct": false
+          }
+        ]
+      },
+      {
+        "id": "puzzle-10-12-004",
+        "text": "Match the planet to its nickname: 'The Red Planet'",
+        "image": "🪐",
+        "hint": "It is the fourth planet from the Sun.",
+        "feedback": "Spot on! Mars is called the Red Planet because of its rusty dust!",
+        "answers": [
+          {
+            "text": "Venus",
+            "correct": false
+          },
+          {
+            "text": "Mars",
+            "correct": true
+          },
+          {
+            "text": "Jupiter",
+            "correct": false
+          },
+          {
+            "text": "Saturn",
+            "correct": false
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "colour-garden-4-6",
+    "title": "Colour Garden (4–6)",
+    "subject": "Shapes and Colours",
+    "description": "Explore basic shapes and bright colours!",
+    "image": "🎨",
+    "color": "yellow",
+    "date": "2026-12-31",
+    "time": "09:00",
+    "assigned": [
+      "all"
+    ],
+    "questions": [
+      {
+        "id": "colour-4-6-001",
+        "text": "Find the circle.",
+        "image": "🔵",
+        "hint": "A circle is round.",
+        "feedback": "Wonderful! You found the circle!",
+        "answers": [
+          {
+            "text": "🔺",
+            "correct": false
+          },
+          {
+            "text": "🟩",
+            "correct": false
+          },
+          {
+            "text": "🔵",
+            "correct": true
+          },
+          {
+            "text": "⭐",
+            "correct": false
+          }
+        ]
+      },
+      {
+        "id": "colour-4-6-002",
+        "text": "Which colour is yellow?",
+        "image": "🌈",
+        "hint": "Think of the colour of the sun.",
+        "feedback": "Amazing! You found yellow!",
+        "answers": [
+          {
+            "text": "🔴",
+            "correct": false
+          },
+          {
+            "text": "🔵",
+            "correct": false
+          },
+          {
+            "text": "🟡",
+            "correct": true
+          },
+          {
+            "text": "🟢",
+            "correct": false
+          }
+        ]
+      },
+      {
+        "id": "colour-4-6-003",
+        "text": "Find the green square.",
+        "image": "🟩",
+        "hint": "A square has 4 equal sides and is the colour of grass.",
+        "feedback": "Awesome! You found the green square!",
+        "answers": [
+          {
+            "text": "🔺",
+            "correct": false
+          },
+          {
+            "text": "🟩",
+            "correct": true
+          },
+          {
+            "text": "🔵",
+            "correct": false
+          },
+          {
+            "text": "⭐",
+            "correct": false
+          }
+        ]
+      },
+      {
+        "id": "colour-4-6-004",
+        "text": "Which shape is a triangle?",
+        "image": "🔺",
+        "hint": "Look for the shape with 3 pointy corners.",
+        "feedback": "Great job! That is a red triangle!",
+        "answers": [
+          {
+            "text": "⭐",
+            "correct": false
+          },
+          {
+            "text": "🟢",
+            "correct": false
+          },
+          {
+            "text": "🔺",
+            "correct": true
+          },
+          {
+            "text": "🟧",
+            "correct": false
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "colour-garden-7-9",
+    "title": "Colour Garden (7–9)",
+    "subject": "Shapes and Colours",
+    "description": "Mix colours and identify 2D shapes!",
+    "image": "🎨",
+    "color": "yellow",
+    "date": "2026-12-31",
+    "time": "09:00",
+    "assigned": [
+      "all"
+    ],
+    "questions": [
+      {
+        "id": "colour-7-9-001",
+        "text": "What colour do you get when you mix Blue and Yellow?",
+        "image": "🔵 + 🟡 = ?",
+        "hint": "Think of the colour of grass and leaves.",
+        "feedback": "Awesome! Blue and yellow make green!",
+        "answers": [
+          {
+            "text": "Purple",
+            "correct": false
+          },
+          {
+            "text": "Green",
+            "correct": true
+          },
+          {
+            "text": "Orange",
+            "correct": false
+          },
+          {
+            "text": "Brown",
+            "correct": false
+          }
+        ]
+      },
+      {
+        "id": "colour-7-9-002",
+        "text": "How many sides does a pentagon have?",
+        "image": "⬟",
+        "hint": "Count one more than a square.",
+        "feedback": "Correct! 'Penta' means 5, so a pentagon has 5 sides!",
+        "answers": [
+          {
+            "text": "4",
+            "correct": false
+          },
+          {
+            "text": "5",
+            "correct": true
+          },
+          {
+            "text": "6",
+            "correct": false
+          },
+          {
+            "text": "8",
+            "correct": false
+          }
+        ]
+      },
+      {
+        "id": "colour-7-9-003",
+        "text": "What colour do you get when you mix Red and Yellow?",
+        "image": "🔴 + 🟡 = ?",
+        "hint": "It is the same colour as a carrot.",
+        "feedback": "Great work! Red and yellow make orange!",
+        "answers": [
+          {
+            "text": "Orange",
+            "correct": true
+          },
+          {
+            "text": "Green",
+            "correct": false
+          },
+          {
+            "text": "Purple",
+            "correct": false
+          },
+          {
+            "text": "Blue",
+            "correct": false
+          }
+        ]
+      },
+      {
+        "id": "colour-7-9-004",
+        "text": "How many sides does a hexagon have?",
+        "image": "⬡",
+        "hint": "Think of a bee's honeycomb.",
+        "feedback": "Well done! A hexagon has 6 sides!",
+        "answers": [
+          {
+            "text": "5",
+            "correct": false
+          },
+          {
+            "text": "6",
+            "correct": true
+          },
+          {
+            "text": "7",
+            "correct": false
+          },
+          {
+            "text": "8",
+            "correct": false
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "colour-garden-10-12",
+    "title": "Colour Garden (10–12)",
+    "subject": "Shapes and Colours",
+    "description": "Master geometry, polygons, and colour theory!",
+    "image": "🎨",
+    "color": "yellow",
+    "date": "2026-12-31",
+    "time": "09:00",
+    "assigned": [
+      "all"
+    ],
+    "questions": [
+      {
+        "id": "colour-10-12-001",
+        "text": "Which three are the primary colours in painting?",
+        "image": "🎨",
+        "hint": "These colours cannot be made by mixing other paints.",
+        "feedback": "Spot on! Red, yellow, and blue are the primary colours!",
+        "answers": [
+          {
+            "text": "Red, Yellow, Blue",
+            "correct": true
+          },
+          {
+            "text": "Green, Orange, Purple",
+            "correct": false
+          },
+          {
+            "text": "Red, Green, Blue",
+            "correct": false
+          },
+          {
+            "text": "Black, White, Grey",
+            "correct": false
+          }
+        ]
+      },
+      {
+        "id": "colour-10-12-002",
+        "text": "How many degrees are in the interior angles of any triangle?",
+        "image": "🔺",
+        "hint": "It is half of a full circle (360°).",
+        "feedback": "Correct! The angles inside every triangle always add up to 180°!",
+        "answers": [
+          {
+            "text": "90°",
+            "correct": false
+          },
+          {
+            "text": "180°",
+            "correct": true
+          },
+          {
+            "text": "270°",
+            "correct": false
+          },
+          {
+            "text": "360°",
+            "correct": false
+          }
+        ]
+      },
+      {
+        "id": "colour-10-12-003",
+        "text": "How many faces does a cube have?",
+        "image": "🧊",
+        "hint": "Count the sides on a standard board game dice.",
+        "feedback": "Great job! A cube has 6 square faces, just like a dice!",
+        "answers": [
+          {
+            "text": "4",
+            "correct": false
+          },
+          {
+            "text": "6",
+            "correct": true
+          },
+          {
+            "text": "8",
+            "correct": false
+          },
+          {
+            "text": "12",
+            "correct": false
+          }
+        ]
+      },
+      {
+        "id": "colour-10-12-004",
+        "text": "Which colour is complementary to (opposite) Red on the colour wheel?",
+        "image": "🔴 ↔️ ❓",
+        "hint": "Think of two classic holiday colours.",
+        "feedback": "Excellent! Red and green sit directly opposite each other!",
+        "answers": [
+          {
+            "text": "Green",
+            "correct": true
+          },
+          {
+            "text": "Blue",
+            "correct": false
+          },
+          {
+            "text": "Yellow",
+            "correct": false
+          },
+          {
+            "text": "Purple",
+            "correct": false
+          }
+        ]
+      }
+    ]
   }
 ]

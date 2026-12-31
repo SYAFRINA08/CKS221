@@ -84,7 +84,14 @@ async function getCachedLessons() {
 
 }
 
-
+function detectAgeGroup(lesson) {
+    if (lesson.ageGroup) return lesson.ageGroup;
+    const text = (lesson.id || "") + " " + (lesson.title || "");
+    if (text.includes("4-6") || text.includes("4–6")) return "4-6";
+    if (text.includes("7-9") || text.includes("7–9")) return "7-9";
+    if (text.includes("10-12") || text.includes("10–12")) return "10-12";
+    return "";
+}
 // ==============================
 // LOAD LEARNING ACTIVITIES
 // ==============================
@@ -171,6 +178,7 @@ async function loadTeacherLessons() {
 
         .map(lesson => ({
 
+            ageGroup: detectAgeGroup(lesson),
             id: lesson.id,
             title: lesson.title,
             subject: lesson.subject,
@@ -270,12 +278,25 @@ function displayActivities() {
 
     activityContainer.innerHTML = "";
 
-    if (!activities.length) {
+    const selectedAge = document.getElementById("ageFilter")?.value || "4-6";
+    document.body.classList.toggle("large-text", selectedAge === "4-6");
+
+    const visibleActivities = activities.filter(activity => {
+        // Only show activities that have an exact matching ageGroup
+        if (selectedAge !== "all") {
+            return activity.ageGroup === selectedAge;
+        }
+
+        // For "All Ages", only show general activities that have NO ageGroup
+        return !activity.ageGroup;
+    });
+
+    if (!visibleActivities.length) {
 
         activityContainer.appendChild(
             createTextElement(
                 "p",
-                "No learning activities available yet."
+                "No learning activities available for this age group yet."
             )
         );
 
@@ -283,7 +304,7 @@ function displayActivities() {
 
     }
 
-    activities.forEach(activity => {
+    visibleActivities.forEach(activity => {
 
         const card = document.createElement("button");
 
