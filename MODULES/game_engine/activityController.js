@@ -445,6 +445,11 @@ function saveProgress() {
 
 // Navigation
 function showScreen(screenID) {
+    if (screenID === "gameScreen") {
+        window.BackgroundMusic.start(currentActivity?.subject);
+    } else {
+        window.BackgroundMusic.stop();
+    }
     document.querySelectorAll(".screen").forEach(screen => {
         screen.hidden = true;
     });
