@@ -187,9 +187,20 @@ try {
 
     clearPin();
 
-    message.textContent = error.showToUser
-        ? error.message
-        : "Unable to connect to server.";
+    if (error.status === 429) {
+
+        message.textContent =
+            "Too many attempts. Please wait one minute.";
+
+    } else {
+
+        message.textContent = error.showToUser
+            ? error.message
+            : "Unable to connect to server.";
+
+    }
+
+    pinInput.focus();
 
     return;
 
@@ -212,7 +223,7 @@ try {
         clearPin();
 
         message.textContent =
-            "That PIN is not correct. Try again.";
+            "Oops! Let's try your PIN again.";
 
         pinInput.focus();
 
@@ -244,9 +255,20 @@ try {
 
 } catch (error) {
 
-    message.textContent = error.showToUser
-        ? error.message
-        : "Unable to connect to server.";
+    console.error(error);
+
+    if (error.status === 429) {
+
+        message.textContent =
+            "Too many attempts. Please wait one minute.";
+
+    } else {
+
+        message.textContent = error.showToUser
+            ? error.message
+            : "Unable to connect to server.";
+
+    }
 
     return;
 

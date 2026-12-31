@@ -79,13 +79,13 @@ test("filters lessons by student and search text", () => {
   assert.deepStrictEqual(s.filterLessons(lessons).map(l => l.id), ["2", "1"]);
 });
 
-test("ranks stars", () => {
+test("ranks correct answers", () => {
   const list = [
     { childId: "a", title: "Q", score: 2, mistakes: 2, timestamp: 1 },
     { childId: "a", title: "Q", score: 4, mistakes: 0, timestamp: 2 },
     { childId: "b", title: "Q", score: 3, mistakes: 1, timestamp: 1 }
   ];
-  assert.deepStrictEqual(s.topStars(list).map(x => x.id), ["a", "b"]);
+  assert.deepStrictEqual(s.topScores(list).map(x => x.id), ["a", "b"]);
 });
 
 test("student history keeps every try, newest first, and filters by quiz and period", () => {
@@ -122,7 +122,7 @@ test("Overall page CSVs list each question and each student", () => {
   assert.deepStrictEqual(s.questionCsvRows("Q", [{ no: 1, question: "A?", correct: 3, wrong: 1 }])[1],
     ["Q", 1, "A?", 3, 1, 75]);
   const rows = s.leaderboardCsvRows("", [
-    { name: "Ahmad", attempts: 2, stars: 5, accuracy: 63 }, { name: "Steve", attempts: 0, stars: 0, accuracy: 0 }]);
+    { name: "Ahmad", attempts: 2, correct: 5, accuracy: 63 }, { name: "Steve", attempts: 0, correct: 0, accuracy: 0 }]);
   assert.deepStrictEqual(rows.slice(1), [["Ahmad", "All quizzes", 2, 5, 63], ["Steve", "All quizzes", 0, 0, ""]]);
 });
 

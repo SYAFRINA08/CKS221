@@ -9,6 +9,7 @@ const router = express.Router();
 const lessonsFile = () => dataPath("lessons.json");
 const progressFile = () => dataPath("progress_data.json");
 const readJson = file => JSON.parse(fs.readFileSync(file, "utf-8"));
+const hasData = file => fs.existsSync(file) && fs.readFileSync(file, "utf-8").trim() !== "";
 
 router.get("/students", (req, res) =>
   res.json(users.filter(u => u.role === "Student")
@@ -44,8 +45,10 @@ function importedIds() {
 }
 
 function loadLessons() {
-  const saved = fs.existsSync(lessonsFile()) ? readJson(lessonsFile()) : [];
-  const done = importedIds();
+  // a lost or blank lessons.json is filled again with the built-in games
+  const found = hasData(lessonsFile());
+  const saved = found ? readJson(lessonsFile()) : [];
+  const done = found ? importedIds() : [];
   const fresh = readJson(activitiesFile).activities.filter(g => !done.includes(g.id));
   if (!fresh.length) return saved;
 
@@ -64,7 +67,7 @@ router.put("/lessons", (req, res) => {
   res.json({ success: true });
 });
 
-const allProgress = () => fs.existsSync(progressFile()) ? readJson(progressFile()) : [];
+const allProgress = () => hasData(progressFile()) ? readJson(progressFile()) : [];
 router.get("/progress/all", (req, res) => res.json(allProgress()));
 router.get("/students/:id/progress", (req, res) =>
   res.json(allProgress().filter(a => a.childId === req.params.id)));

@@ -32,7 +32,8 @@ showStudent();
 // Open learning activities
 function openLearning() {
 
-    window.location.href = "../game_engine/index.html";
+    window.location.href =
+        "../game_engine/index.html";
 
 }
 
@@ -55,7 +56,9 @@ async function logout() {
         });
 
         if (!response.ok) {
+
             throw new Error("Logout failed.");
+
         }
 
     } catch (error) {
@@ -67,12 +70,14 @@ async function logout() {
 
     }
 
+    // Stop text-to-speech
     if ("speechSynthesis" in window) {
 
         window.speechSynthesis.cancel();
 
     }
 
+    // Remove session information
     sessionStorage.removeItem("currentUser");
     sessionStorage.removeItem("currentRole");
     sessionStorage.removeItem("currentName");

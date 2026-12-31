@@ -403,6 +403,7 @@ body.ppdk-app {
 .mini-lesson-card.purple { background: var(--purple-soft); border-color: #d7ccff; }
 .mini-lesson-card.green { background: var(--green-soft); border-color: #bfe9bd; }
 .mini-lesson-card.yellow { background: var(--yellow-soft); border-color: #f3df9d; }
+.mini-lesson-card.blue { background: var(--blue-soft); border-color: #83b9e4; }
 .mini-lesson-card.pink { background: var(--pink-soft); border-color: #f6c5d5; }
 
 .time-pill {
@@ -1228,7 +1229,7 @@ body.ppdk-app:not(.high-contrast) button:focus-visible { outline: 4px solid #166
 /* Coloured cards use the same tints as the role buttons */
 body.ppdk-app:not(.high-contrast) .home-tile.lilac { background: var(--blue-soft); border-color: #83b9e4; box-shadow: 0 5px #83b9e4; color: var(--text); }
 body.ppdk-app:not(.high-contrast) .home-tile.mint { background: var(--green-soft); border-color: #8fc652; box-shadow: 0 5px #8fc652; color: var(--text); }
-body.ppdk-app:not(.high-contrast) .mini-lesson-card.purple { background: var(--blue-soft); border-color: var(--blue-edge); }
+body.ppdk-app:not(.high-contrast) .mini-lesson-card:is(.purple, .blue) { background: var(--blue-soft); border-color: var(--blue-edge); }
 body.ppdk-app:not(.high-contrast) .mini-lesson-card.green { background: var(--green-soft); border-color: var(--green-edge); }
 body.ppdk-app:not(.high-contrast) .mini-lesson-card.yellow { background: var(--yellow-soft); border-color: var(--yellow-edge); }
 body.ppdk-app:not(.high-contrast) .time-pill { background: var(--purple); color: #fff; }

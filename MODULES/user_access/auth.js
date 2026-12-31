@@ -1,11 +1,13 @@
-// Check user role through server
+// Verify user role through server session
 async function requireRole(requiredRole) {
 
     let user = null;
 
     try {
 
-        const response = await fetch("/api/profile");
+        const response = await fetch("/api/profile", {
+            cache: "no-store"
+        });
 
         if (response.ok) {
 
@@ -35,11 +37,16 @@ async function requireRole(requiredRole) {
 
     }
 
+    sessionStorage.removeItem("currentUser");
+    sessionStorage.removeItem("currentRole");
+    sessionStorage.removeItem("currentName");
+    sessionStorage.removeItem("currentImage");
+
     window.location.replace(
         "/MODULES/user_access/user_access.html"
     );
 
-    return false;
+    return null;
 
 }
 

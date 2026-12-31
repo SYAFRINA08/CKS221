@@ -120,8 +120,11 @@ async function refreshData() {
   state.students = st.students;
   state.lessons = le.lessons;
   state.attempts = at.attempts;
-  $("data-note").hidden = at.source !== "empty" && !le.pending;
-  $("data-note").textContent = le.pending
+  const noServer = at.source === "saved" || le.source === "saved";
+  $("data-note").hidden = at.source !== "empty" && !le.pending && !noServer;
+  $("data-note").textContent = noServer
+    ? "Cannot get data from the server. Check that npm start is still running, then refresh this page. Until then you see the last copy saved in this browser, if there is one."
+    : le.pending
     ? "Some lesson changes are not on the server yet, so students cannot see them. They will be sent when the server is available."
     : "No results yet. They appear after a student finishes an activity.";
   if (!state.students.find(s => s.id === state.selectedStudentId)) {
@@ -329,7 +332,7 @@ function renderProgress() {
       </button>
       <button class="quick-card big" data-view="class">
         <span class="quick-ico blue" aria-hidden="true">👥</span>
-        <div><strong>Overall</strong><span>Class averages and top stars</span></div>
+        <div><strong>Overall</strong><span>Class averages and correct answers</span></div>
       </button>
     </section>`;
   bindViews();
@@ -517,11 +520,11 @@ function renderClassDashboard() {
   const wrong = stats.reduce((n, r) => n + r.wrong, 0);
   const pct = right + wrong ? Math.round(right / (right + wrong) * 100) : 0;
 
-  const scores = TeacherService.topStars(state.attempts, state.starQuiz);
+  const scores = TeacherService.topScores(state.attempts, state.starQuiz);
   const board = state.students.map(s => {
     const mine = state.attempts.filter(a => a.childId === s.id && (!state.starQuiz || (a.title || a.activityId) === state.starQuiz));
-    return { ...s, ...TeacherService.summariseStudent(mine), stars: scores.find(x => x.id === s.id)?.score || 0 };
-  }).sort((a, b) => b.stars - a.stars || b.accuracy - a.accuracy);
+    return { ...s, ...TeacherService.summariseStudent(mine), correct: scores.find(x => x.id === s.id)?.score || 0 };
+  }).sort((a, b) => b.correct - a.correct || b.accuracy - a.accuracy);
 
   ROOT.innerHTML = `
     ${printHeading("Class progress report", `Quiz results: ${state.selectedQuizTitle || "none yet"} · Leaderboard: ${state.starQuiz || "All quizzes"}`)}
@@ -549,11 +552,12 @@ function renderClassDashboard() {
       <article class="panel-card">
         <div class="panel-head">
           <h2>🏆 Leaderboard</h2>
-          <select id="star-quiz" class="no-print" aria-label="Stars for">
+          <select id="star-quiz" class="no-print" aria-label="Leaderboard quiz">
             <option value="">All quizzes</option>
             ${titles.map(t => `<option ${t === state.starQuiz ? "selected" : ""}>${escapeHtml(t)}</option>`).join("")}
           </select>
         </div>
+        <p class="hint">Questions answered correctly on the first try, over all plays.</p>
         <div class="student-progress-list">
           ${board.map((s, i) => `
             <button class="leader-row" data-select-student="${s.id}">
@@ -564,7 +568,7 @@ function renderClassDashboard() {
                 <small>${s.attempts ? `${s.accuracy}% right` : "Not started yet"}</small>
                 <span class="progress-track"><span class="progress-fill" style="width:${s.accuracy}%"></span></span>
               </span>
-              <span class="points">⭐ ${s.stars}</span>
+              <span class="points">${s.correct} correct</span>
             </button>`).join("")}
         </div>
       </article>
@@ -1059,6 +1063,7 @@ function navigate(name) {
   if (name === "home") renderHome();
   else if (name === "lessons") renderLessons();
   else if (name === "progress") renderProgress();
+  shown = snapshot();
 }
 
 function downloadBlob(text, filename) {
@@ -1112,8 +1117,43 @@ window.addEventListener("focus", async () => {
 });
 window.addEventListener("online", () => TeacherService.flushQueue());
 
+/* Live results: look for new ones every 10 seconds on Home and Progress.
+   The page is redrawn only when something changed and the teacher is not
+   typing, choosing from a list or using a menu. */
+const REFRESH_MS = 10000;
+const snapshot = () => JSON.stringify([state.students, state.lessons, state.attempts]);
+let shown = ""; // the data that is on the screen now
+let checking = false;
+
+function canRedraw() {
+  return !document.hidden
+    && ["home", "progress"].includes(state.nav)
+    && !document.querySelector("dialog[open], .csv-choices:not([hidden])")
+    && !document.activeElement?.matches("input, select, textarea")
+    && !$("student-search")?.value;
+}
+
+async function checkForResults() {
+  if (checking || !canRedraw()) return;
+  checking = true;
+  try {
+    await refreshData();
+    if (snapshot() === shown || !canRedraw()) return; // if busy, the next check redraws
+    const scroll = window.scrollY;
+    const focus = document.activeElement;
+    const again = focus?.id ? "#" + focus.id
+      : ["pick", "go", "view", "selectStudent"].filter(k => focus?.dataset?.[k])
+        .map(k => `[data-${k === "selectStudent" ? "select-student" : k}="${focus.dataset[k]}"]`)[0];
+    navigate(state.nav);
+    if (again) document.querySelector(again)?.focus({ preventScroll: true });
+    window.scrollTo(0, scroll);
+    $("status").textContent = "Results updated.";
+  } finally { checking = false; }
+}
+setInterval(checkForResults, REFRESH_MS);
+
 (async function init() {
   await refreshData();
-  renderHome(); // draw first, so a missing tracker file cannot leave the page blank
+  navigate("home"); // draw first, so a missing tracker file cannot leave the page blank
   if (typeof ProgressTracker !== "undefined") ProgressTracker.syncToCloud();
 })();

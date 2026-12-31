@@ -57,6 +57,10 @@ const TeacherService = (() => {
       },
       signal: timeoutSignal()
     });
+    if (response.status === 401 && typeof window !== "undefined") {
+      // the login has ended, for example because the server was restarted
+      window.location.replace("../user_access/user_access.html");
+    }
     if (!response.ok) throw new Error("Server replied " + response.status);
     return response.json();
   }
@@ -127,7 +131,7 @@ const TeacherService = (() => {
     try { local = await LocalDb.getAll(); } catch (e) {}
 
     let combined = mergeAttempts(server, local).map(fromGame);
-    if (!combined.length) source = "empty";
+    if (!combined.length && source === "live") source = "empty"; // "saved" = server not reached
     return { attempts: combined.filter(a => !childId || a.childId === childId), source };
   }
 
@@ -298,13 +302,13 @@ const TeacherService = (() => {
   // Overall page: one CSV line per student, in leaderboard order
   function leaderboardCsvRows(quizTitle, board) {
     return [
-      ["Student", "Quiz", "Activities done", "Stars", "Accuracy (%)"],
-      ...board.map(s => [s.name, quizTitle || "All quizzes", s.attempts, s.stars, s.attempts ? s.accuracy : ""])
+      ["Student", "Quiz", "Activities done", "Correct answers (first try)", "Accuracy (%)"],
+      ...board.map(s => [s.name, quizTitle || "All quizzes", s.attempts, s.correct, s.attempts ? s.accuracy : ""])
     ];
   }
 
-  // Total score per child, for all quizzes or one quiz
-  function topStars(attempts, quizTitle = "") {
+  // Questions right on the first try per child, for all quizzes or one quiz
+  function topScores(attempts, quizTitle = "") {
     const totals = new Map();
     attempts
       .filter(a => !quizTitle || (a.title || a.activityId) === quizTitle)
@@ -384,7 +388,7 @@ const TeacherService = (() => {
     answersCsvRows,
     questionCsvRows,
     leaderboardCsvRows,
-    topStars,
+    topScores,
     isoDate,
     classSubjectAverages,
     classQuizAverages,
