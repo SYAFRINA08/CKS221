@@ -183,8 +183,9 @@ try {
     );
 
 } catch (error) {
-
     console.error(error);
+
+    clearPin();
 
     if (error.status === 429) {
 
@@ -193,10 +194,13 @@ try {
 
     } else {
 
-        message.textContent =
-            "Unable to connect to server.";
+        message.textContent = error.showToUser
+            ? error.message
+            : "Unable to connect to server.";
 
     }
+
+    pinInput.focus();
 
     return;
 
@@ -260,8 +264,9 @@ try {
 
     } else {
 
-        message.textContent =
-            "Unable to connect to server.";
+        message.textContent = error.showToUser
+            ? error.message
+            : "Unable to connect to server.";
 
     }
 

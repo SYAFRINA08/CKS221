@@ -1,6 +1,8 @@
 // Verify user role through server session
 async function requireRole(requiredRole) {
 
+    let user = null;
+
     try {
 
         const response = await fetch("/api/profile", {
@@ -9,35 +11,29 @@ async function requireRole(requiredRole) {
 
         if (response.ok) {
 
-            const user = await response.json();
-
-            if (user.role === requiredRole) {
-
-                sessionStorage.setItem(
-                    "currentUser",
-                    user.userName
-                );
-
-                sessionStorage.setItem(
-                    "currentRole",
-                    user.role
-                );
-
-                return user;
-
-            }
+            user = await response.json();
 
         }
 
     } catch (error) {
 
-        console.error("Unable to verify user access.");
+        console.log("Unable to verify user access.");
 
+        // No connection: someone already logged in on this page may go on
+        // with the saved copy. The server still checks every request.
         if (sessionStorage.getItem("currentRole") === requiredRole) {
 
             return true;
 
         }
+
+    }
+
+    if (user && user.role === requiredRole) {
+
+        rememberUser(user);
+
+        return true;
 
     }
 
@@ -53,3 +49,39 @@ async function requireRole(requiredRole) {
     return null;
 
 }
+
+// A new tab has an empty sessionStorage, so fill it from the server's session.
+// Without this, results would be saved under "guest".
+function rememberUser(user) {
+
+    const changed =
+        sessionStorage.getItem("currentUser") !== user.userName;
+
+    sessionStorage.setItem("currentUser", user.userName);
+    sessionStorage.setItem("currentRole", user.role);
+
+    if (user.role === "Student") {
+
+        sessionStorage.setItem("currentName", user.displayName);
+        sessionStorage.setItem("currentImage", user.image);
+
+    }
+
+    if (changed && typeof loadPreferences === "function") {
+
+        loadPreferences();
+
+    }
+
+}
+
+// The Back button can show a saved page after logout, so check again
+window.addEventListener("pageshow", function(event) {
+
+    if (event.persisted) {
+
+        window.location.reload();
+
+    }
+
+});

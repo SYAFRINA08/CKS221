@@ -13,6 +13,29 @@ const users = require("./users");
 const { requirePageRole, requireOwnProgress } = require("./security");
 
 const app = express();
+
+// Performance and latency monitoring
+app.use((req, res, next) => {
+
+    const startTime = process.hrtime.bigint();
+
+    res.on("finish", () => {
+
+        const endTime = process.hrtime.bigint();
+
+        const duration =
+            Number(endTime - startTime) / 1000000;
+
+        console.log(
+            `${req.method} ${req.path} | Status: ${res.statusCode} | ${duration.toFixed(2)} ms`
+        );
+
+    });
+
+    next();
+
+});
+
 const PORT = 3000;
 
 // Manage user session

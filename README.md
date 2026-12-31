@@ -42,12 +42,11 @@ These are made-up accounts for the demonstration only.
 
 | Quality | How it is built | How to show it |
 |---|---|---|
-| Usability / accessibility | Picture and PIN login, large buttons, high contrast, dark theme, calm view, read aloud. Settings are kept on every page. No penalty for a wrong answer. | Turn on Dark Theme on the welcome page, then log in and open a game: it stays on. |
-| Performance | Feedback is made in the browser. Sounds are loaded before play. | Open the browser console and answer a question: `[QA4 Latency]` shows the milliseconds. |
+| Usability / accessibility | Picture and PIN login, large buttons, high contrast, dark theme, calm view, read aloud and sound on/off. Settings are kept for each child. No penalty for a wrong answer. | Set Dark Theme as Ahmad, then log in as Khadijah and check that her preferences remain unchanged. |
+| Performance | Feedback is generated in the browser. Sounds are loaded before play. Server response time is recorded using latency monitoring middleware. | Open the browser console to check feedback latency and the server terminal to check API response time in milliseconds. |
 | Offline resilience | Results are saved in the browser first, then sent. Pages and lessons have an offline copy. | Open the game, set Network to Offline in DevTools, reload, finish an activity, go online: the badge changes to Synced. |
-| Security | Hashed passwords, server sessions, role checks on every request, a one-minute wait after 5 wrong tries. A child can only save their own results. | Log in as a student and open `/api/teacher/lessons`: Access denied. |
-| Modularity / extensibility | Each module has its own folder. New activities are data, not code. | Add an activity to `game_engine/activities.json`, or make a lesson in the dashboard: it appears in the game. |
-
+| Security | Hashed passwords, server sessions, role-based access control, a one-minute wait after 5 wrong tries and progress ownership validation. | Log in as a student and open `/api/teacher/lessons`: Access denied. |
+| Modularity / extensibility | Modular Monolith Architecture with separate modules running through a single Express server. New activities are data, not code. | Add an activity to `game_engine/activities.json`, or make a lesson in the dashboard: it appears in the game. |
 ## Differences from the Assignment 1 design
 
 | Design | Prototype | Reason |

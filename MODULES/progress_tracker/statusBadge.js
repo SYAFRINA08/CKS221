@@ -10,9 +10,11 @@ window.addEventListener("tracker-status", (e) => {
   }
 
   const state = e.detail;
+  badge.hidden = false;
+  clearTimeout(badge.hideTimer);
   if (state === "offline") {
     badge.textContent = "Status: Offline Mode – Saving Locally";
-    badge.style.background = "#b71c1c";
+    badge.style.background = "#455a64";
   } else if (state === "pending") {
     badge.textContent = "Status: Saved Locally – Pending Sync";
     badge.style.background = "#f57f17";
@@ -22,5 +24,7 @@ window.addEventListener("tracker-status", (e) => {
   } else {
     badge.textContent = "Status: Synced to Cloud";
     badge.style.background = "#2e7d32";
+    // all is well, so do not cover the activities
+    badge.hideTimer = setTimeout(() => { badge.hidden = true; }, 4000);
   }
 });

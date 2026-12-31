@@ -1,26 +1,23 @@
-// Load authenticated student profile
-async function loadStudent() {
+// Check student access, then show the student's details
+async function showStudent() {
 
-    const user = await requireRole("Student");
-
-    if (!user) {
+    if (!(await requireRole("Student"))) {
 
         return;
 
     }
 
-    // Display student name
-    document.getElementById("student-greeting")
-        .textContent =
-        "Hello, " + (user.displayName || "Student") + "!";
+    document.getElementById("student-greeting").textContent =
+        "Hello, " + (sessionStorage.getItem("currentName") || "Student") + "!";
 
-    // Display student profile picture
     const profileImage =
         document.getElementById("student-profile-image");
 
-    if (user.image) {
+    const currentImage = sessionStorage.getItem("currentImage");
 
-        profileImage.src = user.image;
+    if (currentImage) {
+
+        profileImage.src = currentImage;
 
     } else {
 
@@ -30,7 +27,7 @@ async function loadStudent() {
 
 }
 
-loadStudent();
+showStudent();
 
 // Open learning activities
 function openLearning() {
